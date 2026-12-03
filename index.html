@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>КБЖУ Трекер</title>
 <style>
@@ -18,7 +19,7 @@
   body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 60px; }
   .wrap { max-width: 480px; margin: 0 auto; }
   .tabs { display: flex; background: var(--inp); padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px; }
-  .tab { flex: 1; border: none; background: transparent; color: var(--text); padding: 12px; font-size: 16px; font-weight: 700; border-radius: 9px; }
+  .tab { flex: 1; border: none; background: transparent; color: var(--text); padding: 12px; font-size: 16px; font-weight: 700; border-radius: 9px; cursor: pointer; }
   .tab.act { background: var(--card); color: var(--blue); }
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
   .tit { font-size: 12px; text-transform: uppercase; color: var(--sec); margin: 0 0 8px 8px; font-weight: 600; }
@@ -30,7 +31,7 @@
   .box span { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; }
   .box b { font-size: 14px; }
   .btns { display: flex; gap: 8px; }
-  button.btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+  button.btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
   button.bw { background: rgba(0,162,232,0.15); color: var(--cyn); padding: 14px 4px; }
   button.br { flex: 0 0 50px; background: var(--inp); color: var(--sec); }
   .fld { margin-bottom: 14px; }
@@ -38,7 +39,7 @@
   select, input[type=number] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: none; background: var(--inp); color: var(--text); font-weight: 600; }
   input[type=range] { width: 100%; height: 36px; accent-color: var(--blue); }
   .seg { display: flex; background: var(--inp); padding: 3px; border-radius: 10px; gap: 4px; }
-  .seg button { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .seg button { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
   .seg button.act { background: var(--card); }
   .hide { display: none !important; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; display: none; align-items: flex-end; }
@@ -46,9 +47,9 @@
   .sheet { background: var(--bg); width: 100%; max-width: 480px; margin: 0 auto; height: 90vh; border-radius: 20px 20px 0 0; padding: 16px; overflow-y: auto; }
 </style>
 </head>
-<body>
+<body class="notranslate">
 <div class="wrap">
-  <div id="st" style="text-align:center; font-size:12px; color:var(--sec); margin-bottom:8px;">Загрузка v11...</div>
+  <div id="st" style="text-align:center; font-size:12px; color:#ff3b30; font-weight:700; margin-bottom:8px;">Скрипт не запущен</div>
   <div class="tabs">
     <button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
     <button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
@@ -90,7 +91,6 @@
         <label id="ll">Язык</label>
         <select id="sl" onchange="setL(this.value)">
           <option value="ru">🇷🇺 Русский</option>
-          <option value="uk">🇺🇦 Українська</option>
           <option value="pl">🇵🇱 Polski</option>
           <option value="en">🇬🇧 English</option>
           <option value="de">🇩🇪 Deutsch</option>
@@ -178,4 +178,3 @@
           <div class="fld">
             <label id="mcook">Приготовление</label>
             <select id="scook" onchange="calc()">
-              <option value="boil" id="c1">💧 Варка</option>
