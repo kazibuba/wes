@@ -20,7 +20,7 @@
       --red: #ff3b30;
       --green: #34c759;
       --cyan: #32ade6;
-      --tab-bg: rgba(255, 255, 255, 0.92);
+      --tab-bg: rgba(255, 255, 255, 0.94);
     }
 
     [data-theme="dark"] {
@@ -35,7 +35,7 @@
       --red: #ff453a;
       --green: #30d158;
       --cyan: #64d2ff;
-      --tab-bg: rgba(28, 28, 30, 0.92);
+      --tab-bg: rgba(28, 28, 30, 0.94);
     }
 
     * {
@@ -50,8 +50,7 @@
       background-color: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(90px + env(safe-area-inset-bottom));
-      transition: background-color 0.2s, color 0.2s;
+      padding-bottom: calc(95px + env(safe-area-inset-bottom));
     }
 
     .container {
@@ -115,7 +114,7 @@
     .progress-fill {
       height: 100%;
       border-radius: 99px;
-      transition: width 0.3s ease;
+      transition: width 0.25s ease;
     }
 
     .macros-grid {
@@ -192,7 +191,6 @@
       margin-top: 10px;
     }
 
-    /* Form Controls - Удобные для пальцев на iPhone */
     .form-col {
       display: flex;
       flex-direction: column;
@@ -243,7 +241,6 @@
       font-size: 16px;
       font-weight: 500;
       outline: none;
-      appearance: auto;
     }
 
     input[type="number"] {
@@ -296,12 +293,11 @@
 
     input[type="range"] {
       width: 100%;
-      height: 28px;
+      height: 30px;
       accent-color: var(--blue);
       margin-top: 4px;
     }
 
-    /* Tab Bar */
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -340,7 +336,6 @@
       line-height: 1;
     }
 
-    /* Fullscreen Modal Sheet */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -438,3 +433,6 @@
       </div>
 
       <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="openModal()">
+          <span>＋</span> <span id="t-add-meal-btn">Добавить прием пищи</span>
+        </button>
