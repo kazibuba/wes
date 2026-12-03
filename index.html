@@ -29,7 +29,7 @@ button.bw{background:rgba(0,162,232,.15);color:var(--cyn);padding:14px 4px}
 button.br{flex:0 0 50px;background:var(--inp);color:var(--sec)}
 .fld{margin-bottom:14px}
 .fld label{display:block;font-size:13px;color:var(--sec);margin-bottom:6px;font-weight:600}
-select,input[type=number]{width:100%;padding:12px;font-size:16px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
+select,input[type=number]{width:100%;padding:12px;font-size:15px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
 input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .seg{display:flex;background:var(--inp);padding:3px;border-radius:10px;gap:4px}
 .seg button{flex:1;border:none;background:transparent;color:var(--text);padding:10px 4px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
@@ -42,7 +42,6 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </head>
 <body class="notranslate">
 <div class="wrap">
-<div id="st" style="text-align:center;font-size:12px;color:#ff3b30;font-weight:700;margin-bottom:8px">Скрипт не запущен</div>
 <div class="tabs">
 <button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
 <button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
@@ -79,7 +78,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div class="card">
 <div class="fld"><label id="ll">Язык</label>
 <select id="sl" onchange="setL(this.value)">
-<option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option>
+<option value="ru">Русский</option>
+<option value="uk">Українська</option>
+<option value="pl">Polski</option>
+<option value="en">English</option>
+<option value="de">Deutsch</option>
 </select>
 </div>
 <div class="fld"><label id="lt">Тема</label>
@@ -112,7 +115,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </div>
 <div class="fld"><label id="lact">Активность</label>
 <select id="sact" onchange="setV('act',this.value)">
-<option value="1.2" id="a1">Минимальная</option><option value="1.375" id="a2">Низкая</option><option value="1.55" selected id="a3">Средняя</option><option value="1.725" id="a4">Высокая</option><option value="1.9" id="a5">Экстремальная</option>
+<option value="1.2" id="a1">Минимальная — сидячая работа, без тренировок</option>
+<option value="1.375" id="a2">Низкая — лёгкие нагрузки 1–3 раза в неделю</option>
+<option value="1.55" selected id="a3">Средняя — тренировки 3–5 раз в неделю</option>
+<option value="1.725" id="a4">Высокая — интенсивный спорт 6–7 раз в неделю</option>
+<option value="1.9" id="a5">Экстремальная — тяжёлый физ. труд + 2 трен./день</option>
 </select>
 </div>
 </div>
@@ -162,54 +169,148 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </div>
 <script>
 var DB=[
-{id:'bw',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,n:{ru:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
-{id:'rc',cat:'gr',k:344,p:6.7,f:0.7,c:78.9,r:2.8,n:{ru:'Рис белый',pl:'Ryż biały',en:'White Rice',de:'Weißer Reis'}},
-{id:'oa',cat:'gr',k:352,p:12.3,f:6.1,c:59.5,r:2.5,n:{ru:'Овсянка',pl:'Płatki owsiane',en:'Oatmeal',de:'Haferflocken'}},
-{id:'pa',cat:'gr',k:344,p:10.4,f:1.1,c:71.5,r:2.2,n:{ru:'Макароны',pl:'Makaron',en:'Pasta',de:'Nudeln'}},
-{id:'bu',cat:'gr',k:342,p:12.3,f:1.3,c:63.4,r:2.5,n:{ru:'Булгур',pl:'Kasza bulgur',en:'Bulgur',de:'Bulgur'}},
-{id:'le',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
-{id:'ch',cat:'mt',k:113,p:23.6,f:1.9,c:0.4,r:0.78,n:{ru:'Куриная грудка',pl:'Pierś z kurczaka',en:'Chicken Breast',de:'Hähnchenbrust'}},
-{id:'th',cat:'mt',k:185,p:19.7,f:11.6,c:0,r:0.75,n:{ru:'Куриное бедро',pl:'Udko z kurczaka',en:'Chicken Thigh',de:'Hähnchenschenkel'}},
-{id:'tu',cat:'mt',k:115,p:24,f:2,c:0,r:0.78,n:{ru:'Индейка филе',pl:'Pierś z indyka',en:'Turkey Breast',de:'Putenbrust'}},
-{id:'bf',cat:'mt',k:158,p:22.2,f:7.1,c:0,r:0.75,n:{ru:'Говядина постная',pl:'Wołowina chuda',en:'Lean Beef',de:'Mageres Rindfleisch'}},
-{id:'pk',cat:'mt',k:142,p:21,f:6.2,c:0,r:0.75,n:{ru:'Свиная вырезка',pl:'Polędwiczka',en:'Pork Tenderloin',de:'Schweinefilet'}},
-{id:'sa',cat:'sf',k:208,p:20,f:13,c:0,r:0.82,n:{ru:'Лосось / Семга',pl:'Łosoś',en:'Salmon',de:'Lachs'}},
-{id:'co',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:0.8,n:{ru:'Треска',pl:'Dorsz',en:'Cod',de:'Kabeljau'}},
-{id:'sh',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
-{id:'eg',cat:'da',k:157,p:12.7,f:11.5,c:0.7,r:1,n:{ru:'Яйцо куриное',pl:'Jajko kurze',en:'Chicken Egg',de:'Hühnerei'}},
-{id:'ct',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',pl:'Twaróg 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
-{id:'yo',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт',pl:'Jogurt grecki',en:'Greek Yogurt',de:'Griechischer Joghurt'}},
-{id:'cz',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
-{id:'po',cat:'vg',k:77,p:2,f:0.4,c:16.3,r:0.95,n:{ru:'Картофель',pl:'Ziemniaki',en:'Potato',de:'Kartoffeln'}},
-{id:'cu',cat:'vg',k:15,p:0.8,f:0.1,c:2.8,r:1,n:{ru:'Огурец',pl:'Ogórek',en:'Cucumber',de:'Gurke'}},
-{id:'tm',cat:'vg',k:20,p:1.1,f:0.2,c:3.7,r:1,n:{ru:'Помидор',pl:'Pomidor',en:'Tomato',de:'Tomate'}},
-{id:'br',cat:'vg',k:34,p:2.8,f:0.4,c:6.6,r:0.95,n:{ru:'Брокколи',pl:'Brokuły',en:'Broccoli',de:'Brokkoli'}},
-{id:'av',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
-{id:'bn',cat:'fr',k:96,p:1.5,f:0.5,c:21,r:1,n:{ru:'Банан',pl:'Banan',en:'Banana',de:'Banane'}},
-{id:'ap',cat:'fr',k:47,p:0.4,f:0.4,c:9.8,r:1,n:{ru:'Яблоко',pl:'Jabłko',en:'Apple',de:'Apfel'}},
-{id:'tn',cat:'cn',k:96,p:21,f:1.2,c:0,r:1,n:{ru:'Тунец в собств. соку',pl:'Tuńczyk',en:'Canned Tuna',de:'Thunfisch'}},
-{id:'bd',cat:'bk',k:265,p:7.6,f:3.2,c:49,r:1,n:{ru:'Хлеб белый',pl:'Chleb pszenny',en:'White Bread',de:'Weißbrot'}},
-{id:'lv',cat:'bk',k:277,p:8.1,f:1,c:56,r:1,n:{ru:'Лаваш',pl:'Lawasz',en:'Lavash',de:'Fladenbrot'}},
-{id:'cc',cat:'sw',k:539,p:6.2,f:35.4,c:48.2,r:1,n:{ru:'Шоколад горький',pl:'Czekolada gorzka',en:'Dark Chocolate',de:'Zartbitterschokolade'}},
-{id:'pb',cat:'sw',k:588,p:25,f:50,c:20,r:1,n:{ru:'Арахисовая паста',pl:'Masło orzechowe',en:'Peanut Butter',de:'Erdnussbutter'}},
-{id:'wh',cat:'sp',k:380,p:78,f:6,c:5,r:1,n:{ru:'Протеин Whey',pl:'Białko Whey',en:'Whey Protein',de:'Whey Protein'}},
-{id:'is',cat:'sp',k:360,p:86,f:1.5,c:1.5,r:1,n:{ru:'Изолят протеина',pl:'Izolat białka',en:'Whey Isolate',de:'Whey Isolat'}},
-{id:'gn',cat:'sp',k:385,p:20,f:4,c:67,r:1,n:{ru:'Гейнер',pl:'Gainer',en:'Mass Gainer',de:'Weight Gainer'}},
-{id:'cr',cat:'sp',k:0,p:0,f:0,c:0,r:1,n:{ru:'Креатин',pl:'Kreatyna',en:'Creatine',de:'Kreatin'}},
-{id:'bc',cat:'sp',k:360,p:85,f:0,c:5,r:1,n:{ru:'BCAA',pl:'BCAA',en:'BCAA',de:'BCAA'}},
-{id:'om',cat:'sp',k:900,p:0,f:100,c:0,r:1,n:{ru:'Омега-3',pl:'Omega-3',en:'Omega-3',de:'Omega-3'}},
-{id:'pb2',cat:'sp',k:340,p:33,f:11,c:28,r:1,n:{ru:'Протеиновый батончик',pl:'Baton proteinowy',en:'Protein Bar',de:'Proteinriegel'}}
+{id:'g1',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,n:{ru:'Гречка',uk:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
+{id:'g2',cat:'gr',k:344,p:6.7,f:0.7,c:78.9,r:2.8,n:{ru:'Рис белый',uk:'Рис білий',pl:'Ryż biały',en:'White Rice',de:'Weißer Reis'}},
+{id:'g3',cat:'gr',k:337,p:7.4,f:1.8,c:72.9,r:2.6,n:{ru:'Рис бурый',uk:'Рис бурий',pl:'Ryż brązowy',en:'Brown Rice',de:'Naturreis'}},
+{id:'g4',cat:'gr',k:350,p:7.1,f:0.7,c:77.2,r:2.7,n:{ru:'Рис басмати',uk:'Рис басматі',pl:'Ryż basmati',en:'Basmati Rice',de:'Basmatireis'}},
+{id:'g5',cat:'gr',k:356,p:7.5,f:0.4,c:79,r:2.7,n:{ru:'Рис жасмин',uk:'Рис жасмин',pl:'Ryż jaśminowy',en:'Jasmine Rice',de:'Jasminreis'}},
+{id:'g6',cat:'gr',k:352,p:12.3,f:6.1,c:59.5,r:2.5,n:{ru:'Овсянка (хлопья)',uk:'Вівсянка (пластівці)',pl:'Płatki owsiane',en:'Oatmeal',de:'Haferflocken'}},
+{id:'g7',cat:'gr',k:344,p:10.4,f:1.1,c:71.5,r:2.2,n:{ru:'Макароны твердых сортов',uk:'Макарони твердих сортів',pl:'Makaron durum',en:'Durum Pasta',de:'Hartweizennudeln'}},
+{id:'g8',cat:'gr',k:350,p:12,f:1.5,c:70,r:2.2,n:{ru:'Спагетти цельнозерновые',uk:'Спагеті цільнозернові',pl:'Makaron pełnoziarnisty',en:'Whole Wheat Pasta',de:'Vollkornnudeln'}},
+{id:'g9',cat:'gr',k:342,p:12.3,f:1.3,c:63.4,r:2.5,n:{ru:'Булгур',uk:'Булгур',pl:'Kasza bulgur',en:'Bulgur',de:'Bulgur'}},
+{id:'g10',cat:'gr',k:376,p:12.8,f:0.6,c:72.4,r:2.3,n:{ru:'Кускус',uk:'Кускус',pl:'Kuskus',en:'Couscous',de:'Couscous'}},
+{id:'g11',cat:'gr',k:368,p:14.1,f:6.1,c:64.2,r:2.6,n:{ru:'Киноа',uk:'Кіноа',pl:'Komosa ryżowa',en:'Quinoa',de:'Quinoa'}},
+{id:'g12',cat:'gr',k:316,p:9.3,f:1.1,c:66.9,r:2.6,n:{ru:'Перловка',uk:'Перловка',pl:'Kasza pęczak',en:'Pearl Barley',de:'Graupen'}},
+{id:'g13',cat:'gr',k:348,p:11,f:2.9,c:68.5,r:2.5,n:{ru:'Пшено',uk:'Пшоно',pl:'Kasza jaglana',en:'Millet',de:'Hirse'}},
+{id:'g14',cat:'gr',k:333,p:10.3,f:1,c:67.4,r:2.8,n:{ru:'Манная крупа',uk:'Манна крупа',pl:'Kasza manna',en:'Semolina',de:'Grieß'}},
+{id:'g15',cat:'gr',k:337,p:8.3,f:1.2,c:71,r:2.5,n:{ru:'Полента / Кукурузная крупа',uk:'Полента / Кукурудзяна крупа',pl:'Kasza kukurydziana',en:'Polenta / Cornmeal',de:'Polenta'}},
+{id:'g16',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица красная/зеленая',uk:'Сочевиця червона/зелена',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
+{id:'g17',cat:'gr',k:364,p:19.3,f:6,c:60.7,r:2.3,n:{ru:'Нут',uk:'Нут',pl:'Ciecierzyca',en:'Chickpeas',de:'Kichererbsen'}},
+{id:'g18',cat:'gr',k:298,p:21,f:2,c:47,r:2.3,n:{ru:'Фасоль сухая',uk:'Квасоля суха',pl:'Fasola sucha',en:'Dry Beans',de:'Trockene Bohnen'}},
+{id:'g19',cat:'gr',k:298,p:20.5,f:2,c:49.5,r:2.4,n:{ru:'Горох сухой',uk:'Горох сухий',pl:'Groch',en:'Dry Peas',de:'Erbsen'}},
+{id:'m1',cat:'mt',k:113,p:23.6,f:1.9,c:0.4,r:0.78,n:{ru:'Куриная грудка (филе)',uk:'Куряча грудка (філе)',pl:'Pierś z kurczaka',en:'Chicken Breast',de:'Hähnchenbrust'}},
+{id:'m2',cat:'mt',k:185,p:19.7,f:11.6,c:0,r:0.75,n:{ru:'Куриное бедро без кожи',uk:'Куряче стегно без шкіри',pl:'Udko z kurczaka',en:'Chicken Thigh',de:'Hähnchenschenkel'}},
+{id:'m3',cat:'mt',k:140,p:20.5,f:6.3,c:0,r:0.76,n:{ru:'Куриная голень',uk:'Куряча гомілка',pl:'Podudzie z kurczaka',en:'Chicken Drumstick',de:'Hähnchenkeule'}},
+{id:'m4',cat:'mt',k:211,p:19.2,f:14.7,c:0,r:0.74,n:{ru:'Куриные крылья',uk:'Курячі крила',pl:'Skrzydełka z kurczaka',en:'Chicken Wings',de:'Hähnchenflügel'}},
+{id:'m5',cat:'mt',k:115,p:24,f:2,c:0,r:0.78,n:{ru:'Индейка филе грудки',uk:'Індичка філе грудки',pl:'Pierś z indyka',en:'Turkey Breast',de:'Putenbrust'}},
+{id:'m6',cat:'mt',k:144,p:19.5,f:7.2,c:0,r:0.76,n:{ru:'Индейка бедро',uk:'Індичка стегно',pl:'Udko z indyka',en:'Turkey Thigh',de:'Putenschenkel'}},
+{id:'m7',cat:'mt',k:158,p:22.2,f:7.1,c:0,r:0.75,n:{ru:'Говядина постная (вырезка)',uk:'Яловичина пісна (вирізка)',pl:'Polędwica wołowa',en:'Lean Beef',de:'Rinderfilet'}},
+{id:'m8',cat:'mt',k:250,p:17.5,f:20,c:0,r:0.72,n:{ru:'Говяжий фарш (80/20)',uk:'Яловичий фарш (80/20)',pl:'Mięso mielone wołowe',en:'Ground Beef 80/20',de:'Rinderhackfleisch'}},
+{id:'m9',cat:'mt',k:131,p:21,f:5,c:0,r:0.75,n:{ru:'Телятина',uk:'Телятина',pl:'Cielęcina',en:'Veal',de:'Kalbfleisch'}},
+{id:'m10',cat:'mt',k:142,p:21,f:6.2,c:0,r:0.75,n:{ru:'Свиная вырезка постная',uk:'Свиняча вирізка пісна',pl:'Polędwiczka wieprzowa',en:'Pork Tenderloin',de:'Schweinefilet'}},
+{id:'m11',cat:'mt',k:259,p:16,f:21.6,c:0,r:0.72,n:{ru:'Свиная шея / корейка',uk:'Свиняча шия / корейка',pl:'Karkówka wieprzowa',en:'Pork Neck',de:'Schweinenacken'}},
+{id:'m12',cat:'mt',k:156,p:21.2,f:7.8,c:0,r:0.76,n:{ru:'Кролик',uk:'Кролик',pl:'Królik',en:'Rabbit',de:'Kaninchen'}},
+{id:'m13',cat:'mt',k:246,p:18.3,f:19,c:0,r:0.74,n:{ru:'Утка филе без кожи',uk:'Качка філе без шкіри',pl:'Pierś z kaczki',en:'Duck Breast',de:'Entenbrust'}},
+{id:'m14',cat:'mt',k:137,p:20,f:3.7,c:4.7,r:0.78,n:{ru:'Печень куриная',uk:'Печінка куряча',pl:'Wątróbka drobiowa',en:'Chicken Liver',de:'Hähnchenleber'}},
+{id:'m15',cat:'mt',k:127,p:20,f:3.7,c:3.9,r:0.78,n:{ru:'Печень говяжья',uk:'Печінка яловича',pl:'Wątróbka wołowa',en:'Beef Liver',de:'Rinderleber'}},
+{id:'s1',cat:'sf',k:208,p:20,f:13,c:0,r:0.82,n:{ru:'Лосось / Семга',uk:'Лосось / Сьомга',pl:'Łosoś',en:'Salmon',de:'Lachs'}},
+{id:'s2',cat:'sf',k:148,p:20.5,f:7.2,c:0,r:0.82,n:{ru:'Форель',uk:'Форель',pl:'Pstrąg',en:'Trout',de:'Forelle'}},
+{id:'s3',cat:'sf',k:205,p:18.6,f:13.9,c:0,r:0.8,n:{ru:'Скумбрия',uk:'Скумбрія',pl:'Makrela',en:'Mackerel',de:'Makrele'}},
+{id:'s4',cat:'sf',k:158,p:17.7,f:9,c:0,r:0.8,n:{ru:'Сельдь свежая',uk:'Оселедець свіжий',pl:'Śledź świeży',en:'Herring',de:'Hering'}},
+{id:'s5',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:0.8,n:{ru:'Треска',uk:'Тріска',pl:'Dorsz',en:'Cod',de:'Kabeljau'}},
+{id:'s6',cat:'sf',k:72,p:15.9,f:0.9,c:0,r:0.8,n:{ru:'Минтай',uk:'Мінтай',pl:'Mintaj',en:'Pollock',de:'Seelachs'}},
+{id:'s7',cat:'sf',k:86,p:16.6,f:2.2,c:0,r:0.8,n:{ru:'Хек',uk:'Хек',pl:'Morszczuk',en:'Hake',de:'Seehecht'}},
+{id:'s8',cat:'sf',k:98,p:18.4,f:2.6,c:0,r:0.82,n:{ru:'Дорадо / Сибас',uk:'Дорадо / Сібас',pl:'Dorada / Labraks',en:'Sea Bream',de:'Dorade'}},
+{id:'s9',cat:'sf',k:108,p:23.4,f:1,c:0,r:0.82,n:{ru:'Тунец свежий (стейк)',uk:'Тунець свіжий (стейк)',pl:'Tuńczyk świeży',en:'Fresh Tuna Steak',de:'Thunfischsteak'}},
+{id:'s10',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',uk:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
+{id:'s11',cat:'sf',k:100,p:18,f:2.2,c:2,r:0.72,n:{ru:'Кальмары',uk:'Кальмари',pl:'Kalmary',en:'Squid',de:'Tintenfisch'}},
+{id:'s12',cat:'sf',k:86,p:11.9,f:2,c:3.7,r:0.75,n:{ru:'Мидии',uk:'Мідії',pl:'Małże / Mule',en:'Mussels',de:'Miesmuscheln'}},
+{id:'d1',cat:'da',k:157,p:12.7,f:11.5,c:0.7,r:1,n:{ru:'Яйцо куриное целое',uk:'Яйце куряче ціле',pl:'Jajko kurze całe',en:'Whole Egg',de:'Hühnerei'}},
+{id:'d2',cat:'da',k:48,p:11.1,f:0.2,c:0.7,r:1,n:{ru:'Яичный белок',uk:'Яєчний білок',pl:'Białko jaja',en:'Egg White',de:'Eiweiß'}},
+{id:'d3',cat:'da',k:352,p:16.2,f:31.2,c:1.4,r:1,n:{ru:'Яичный желток',uk:'Яєчний жовток',pl:'Żółtko jaja',en:'Egg Yolk',de:'Eigelb'}},
+{id:'d4',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',uk:'Сир кисломолочний 5%',pl:'Twaróg półtłusty 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
+{id:'d5',cat:'da',k:88,p:18,f:0.5,c:1.8,r:1,n:{ru:'Творог обезжиренный 0%',uk:'Сир знежирений 0%',pl:'Twaróg chudy 0%',en:'Fat-Free Quark 0%',de:'Magerquark 0%'}},
+{id:'d6',cat:'da',k:159,p:16.7,f:9,c:2,r:1,n:{ru:'Творог 9%',uk:'Сир кисломолочний 9%',pl:'Twaróg tłusty 9%',en:'Cottage Cheese 9%',de:'Quark 9%'}},
+{id:'d7',cat:'da',k:98,p:11.1,f:4.3,c:3.4,r:1,n:{ru:'Зерненый творог (Cottage)',uk:'Зернистий сир (Cottage)',pl:'Serek wiejski',en:'Cottage Cheese',de:'Hüttenkäse'}},
+{id:'d8',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт 2%',uk:'Грецький йогурт 2%',pl:'Jogurt grecki 2%',en:'Greek Yogurt 2%',de:'Griechischer Joghurt 2%'}},
+{id:'d9',cat:'da',k:60,p:11,f:0.2,c:3.5,r:1,n:{ru:'Скир (Skyr)',uk:'Скір (Skyr)',pl:'Skyr naturalny',en:'Skyr',de:'Skyr'}},
+{id:'d10',cat:'da',k:52,p:2.8,f:2.5,c:4.7,r:1,n:{ru:'Молоко 2.5%',uk:'Молоко 2.5%',pl:'Mleko 2.5%',en:'Milk 2.5%',de:'Milch 2.5%'}},
+{id:'d11',cat:'da',k:50,p:2.9,f:2.5,c:4,r:1,n:{ru:'Кефир 2.5%',uk:'Кефір 2.5%',pl:'Kefir 2.5%',en:'Kefir 2.5%',de:'Kefir 2.5%'}},
+{id:'d12',cat:'da',k:160,p:2.8,f:15,c:3.6,r:1,n:{ru:'Сметана 15%',uk:'Сметана 15%',pl:'Śmietana 15%',en:'Sour Cream 15%',de:'Schmand 15%'}},
+{id:'d13',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый (Гауда/Чеддер)',uk:'Сир твердий (Гауда/Чеддер)',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
+{id:'d14',cat:'da',k:240,p:18,f:18,c:1,r:1,n:{ru:'Моцарелла',uk:'Моцарела',pl:'Mozzarella',en:'Mozzarella',de:'Mozzarella'}},
+{id:'d15',cat:'da',k:264,p:14.2,f:21.3,c:4.1,r:1,n:{ru:'Фета / Брынза',uk:'Фета / Бринза',pl:'Ser feta',en:'Feta Cheese',de:'Feta'}},
+{id:'d16',cat:'da',k:392,p:35.8,f:25.8,c:3.2,r:1,n:{ru:'Пармезан',uk:'Пармезан',pl:'Parmezan',en:'Parmesan',de:'Parmesan'}},
+{id:'d17',cat:'da',k:748,p:0.5,f:82.5,c:0.8,r:1,n:{ru:'Масло сливочное 82.5%',uk:'Масло вершкове 82.5%',pl:'Masło 82.5%',en:'Butter 82.5%',de:'Butter 82.5%'}},
+{id:'v1',cat:'vg',k:77,p:2,f:0.4,c:16.3,r:0.95,n:{ru:'Картофель',uk:'Картопля',pl:'Ziemniaki',en:'Potato',de:'Kartoffeln'}},
+{id:'v2',cat:'vg',k:86,p:1.6,f:0.1,c:20.1,r:0.92,n:{ru:'Батат (сладкий картофель)',uk:'Батат (солодка картопля)',pl:'Bataty',en:'Sweet Potato',de:'Süßkartoffel'}},
+{id:'v3',cat:'vg',k:15,p:0.8,f:0.1,c:2.8,r:1,n:{ru:'Огурец',uk:'Огірок',pl:'Ogórek',en:'Cucumber',de:'Gurke'}},
+{id:'v4',cat:'vg',k:20,p:1.1,f:0.2,c:3.7,r:1,n:{ru:'Помидор',uk:'Помідор',pl:'Pomidor',en:'Tomato',de:'Tomate'}},
+{id:'v5',cat:'vg',k:34,p:2.8,f:0.4,c:6.6,r:0.95,n:{ru:'Брокколи',uk:'Броколі',pl:'Brokuły',en:'Broccoli',de:'Brokkoli'}},
+{id:'v6',cat:'vg',k:25,p:1.9,f:0.3,c:5,r:0.95,n:{ru:'Цветная капуста',uk:'Цвітна капуста',pl:'Kalafior',en:'Cauliflower',de:'Blumenkohl'}},
+{id:'v7',cat:'vg',k:27,p:1.8,f:0.1,c:4.7,r:1,n:{ru:'Капуста белокочанная',uk:'Капуста білокачанна',pl:'Kapusta biała',en:'Cabbage',de:'Weißkohl'}},
+{id:'v8',cat:'vg',k:43,p:1.8,f:0.2,c:8.8,r:0.95,n:{ru:'Брюссельская капуста',uk:'Брюссельська капуста',pl:'Brukselka',en:'Brussels Sprouts',de:'Rosenkohl'}},
+{id:'v9',cat:'vg',k:24,p:0.6,f:0.3,c:4.6,r:0.85,n:{ru:'Кабачок / Цукини',uk:'Кабачок / Цукіні',pl:'Cukinia',en:'Zucchini',de:'Zucchini'}},
+{id:'v10',cat:'vg',k:24,p:1.2,f:0.1,c:4.5,r:0.85,n:{ru:'Баклажан',uk:'Баклажан',pl:'Bakłażan',en:'Eggplant',de:'Aubergine'}},
+{id:'v11',cat:'vg',k:27,p:1.3,f:0.1,c:5.3,r:0.9,n:{ru:'Перец болгарский',uk:'Перець болгарський',pl:'Papryka',en:'Bell Pepper',de:'Paprika'}},
+{id:'v12',cat:'vg',k:35,p:1.3,f:0.1,c:6.9,r:0.95,n:{ru:'Морковь',uk:'Морква',pl:'Marchew',en:'Carrot',de:'Karotte'}},
+{id:'v13',cat:'vg',k:43,p:1.5,f:0.1,c:8.8,r:0.95,n:{ru:'Свекла',uk:'Буряк',pl:'Burak',en:'Beetroot',de:'Rote Bete'}},
+{id:'v14',cat:'vg',k:41,p:1.4,f:0.2,c:8.2,r:0.9,n:{ru:'Лук репчатый',uk:'Цибуля ріпчаста',pl:'Cebula',en:'Onion',de:'Zwiebel'}},
+{id:'v15',cat:'vg',k:23,p:2.9,f:0.4,c:3.6,r:0.9,n:{ru:'Шпинат',uk:'Шпинат',pl:'Szpinak',en:'Spinach',de:'Spinat'}},
+{id:'v16',cat:'vg',k:31,p:1.8,f:0.2,c:7,r:0.95,n:{ru:'Стручковая фасоль',uk:'Стручкова квасоля',pl:'Fasolka szparagowa',en:'Green Beans',de:'Grüne Bohnen'}},
+{id:'v17',cat:'vg',k:27,p:3.1,f:0.3,c:3.3,r:0.75,n:{ru:'Шампиньоны',uk:'Печериці',pl:'Pieczarki',en:'Mushrooms',de:'Champignons'}},
+{id:'v18',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',uk:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
+{id:'f1',cat:'fr',k:96,p:1.5,f:0.5,c:21,r:1,n:{ru:'Банан',uk:'Банан',pl:'Banan',en:'Banana',de:'Banane'}},
+{id:'f2',cat:'fr',k:47,p:0.4,f:0.4,c:9.8,r:1,n:{ru:'Яблоко',uk:'Яблуко',pl:'Jabłko',en:'Apple',de:'Apfel'}},
+{id:'f3',cat:'fr',k:47,p:0.4,f:0.3,c:10.3,r:1,n:{ru:'Груша',uk:'Груша',pl:'Gruszka',en:'Pear',de:'Birne'}},
+{id:'f4',cat:'fr',k:43,p:0.9,f:0.2,c:8.1,r:1,n:{ru:'Апельсин',uk:'Апельсин',pl:'Pomarańcza',en:'Orange',de:'Orange'}},
+{id:'f5',cat:'fr',k:38,p:0.8,f:0.2,c:7.5,r:1,n:{ru:'Мандарин',uk:'Мандарин',pl:'Mandarynka',en:'Mandarin',de:'Mandarine'}},
+{id:'f6',cat:'fr',k:35,p:0.7,f:0.2,c:6.5,r:1,n:{ru:'Грейпфрут',uk:'Грейпфрут',pl:'Grejpfrut',en:'Grapefruit',de:'Grapefruit'}},
+{id:'f7',cat:'fr',k:47,p:0.8,f:0.4,c:8.1,r:1,n:{ru:'Киви',uk:'Ківі',pl:'Kiwi',en:'Kiwi',de:'Kiwi'}},
+{id:'f8',cat:'fr',k:32,p:0.7,f:0.3,c:7.7,r:1,n:{ru:'Клубника',uk:'Полуниця',pl:'Truskawki',en:'Strawberry',de:'Erdbeeren'}},
+{id:'f9',cat:'fr',k:57,p:0.7,f:0.3,c:14.5,r:1,n:{ru:'Голубика / Черника',uk:'Лохина / Чорниця',pl:'Borówka',en:'Blueberries',de:'Heidelbeeren'}},
+{id:'f10',cat:'fr',k:46,p:0.8,f:0.5,c:8.3,r:1,n:{ru:'Малина',uk:'Малина',pl:'Maliny',en:'Raspberries',de:'Himbeeren'}},
+{id:'f11',cat:'fr',k:65,p:0.6,f:0.2,c:15.4,r:1,n:{ru:'Виноград',uk:'Виноград',pl:'Winogrona',en:'Grapes',de:'Weintrauben'}},
+{id:'f12',cat:'fr',k:30,p:0.6,f:0.1,c:5.8,r:1,n:{ru:'Арбуз',uk:'Кавун',pl:'Arbuz',en:'Watermelon',de:'Wassermelone'}},
+{id:'f13',cat:'fr',k:50,p:0.5,f:0.1,c:13.1,r:1,n:{ru:'Ананас',uk:'Ананас',pl:'Ananas',en:'Pineapple',de:'Ananas'}},
+{id:'c1',cat:'cn',k:96,p:21,f:1.2,c:0,r:1,n:{ru:'Тунец в собственном соку',uk:'Тунець у власному соку',pl:'Tuńczyk w sosie własnym',en:'Canned Tuna in Water',de:'Thunfisch im eigenen Saft'}},
+{id:'c2',cat:'cn',k:198,p:17.5,f:14,c:0,r:1,n:{ru:'Тунец в масле',uk:'Тунець в олії',pl:'Tuńczyk w oleju',en:'Canned Tuna in Oil',de:'Thunfisch in Öl'}},
+{id:'c3',cat:'cn',k:168,p:19,f:10,c:0,r:1,n:{ru:'Сардины в масле',uk:'Сардини в олії',pl:'Sardynki w oleju',en:'Canned Sardines',de:'Sardinen'}},
+{id:'c4',cat:'cn',k:86,p:2.9,f:1.2,c:18.7,r:1,n:{ru:'Кукуруза консервированная',uk:'Кукурудза консервована',pl:'Kukurydza konserwowa',en:'Canned Corn',de:'Dosenmais'}},
+{id:'c5',cat:'cn',k:55,p:3.1,f:0.4,c:9.8,r:1,n:{ru:'Горошек зеленый консерв.',uk:'Горошок зелений консерв.',pl:'Groszek konserwowy',en:'Canned Peas',de:'Erbsen aus der Dose'}},
+{id:'c6',cat:'cn',k:99,p:6.7,f:0.5,c:17.4,r:1,n:{ru:'Фасоль красная консерв.',uk:'Квасоля червона консерв.',pl:'Fasola czerwona',en:'Canned Red Beans',de:'Kidneybohnen'}},
+{id:'c7',cat:'cn',k:119,p:6.2,f:2.1,c:18.3,r:1,n:{ru:'Нут консервированный',uk:'Нут консервований',pl:'Ciecierzyca konserwowa',en:'Canned Chickpeas',de:'Kichererbsen Dose'}},
+{id:'c8',cat:'cn',k:115,p:0.8,f:10.7,c:3.8,r:1,n:{ru:'Оливки / Маслины',uk:'Оливки / Маслини',pl:'Oliwki',en:'Olives',de:'Oliven'}},
+{id:'b1',cat:'bk',k:265,p:7.6,f:3.2,c:49,r:1,n:{ru:'Хлеб белый / Батон',uk:'Хліб білий / Батон',pl:'Chleb pszenny',en:'White Bread',de:'Weißbrot'}},
+{id:'b2',cat:'bk',k:214,p:6.6,f:1.2,c:40.7,r:1,n:{ru:'Хлеб ржаной / Бородинский',uk:'Хліб житній / Бородінський',pl:'Chleb żytni',en:'Rye Bread',de:'Roggenbrot'}},
+{id:'b3',cat:'bk',k:247,p:13,f:3.4,c:41,r:1,n:{ru:'Хлеб цельнозерновой',uk:'Хліб цільнозерновий',pl:'Chleb pełnoziarnisty',en:'Whole Grain Bread',de:'Vollkornbrot'}},
+{id:'b4',cat:'bk',k:277,p:8.1,f:1,c:56,r:1,n:{ru:'Лаваш тонкий / Тортилья',uk:'Лаваш тонкий / Тортилья',pl:'Lawasz / Tortilla',en:'Lavash / Tortilla',de:'Fladenbrot / Tortilla'}},
+{id:'b5',cat:'bk',k:310,p:10,f:2.5,c:62,r:1,n:{ru:'Хлебцы цельнозерновые',uk:'Хлібці цільнозернові',pl:'Pieczywo chrupkie',en:'Crispbread',de:'Knäckebrot'}},
+{id:'b6',cat:'bk',k:387,p:8,f:1,c:81.5,r:1,n:{ru:'Рисовые хлебцы',uk:'Рисові хлібці',pl:'Wafle ryżowe',en:'Rice Cakes',de:'Reiswaffeln'}},
+{id:'b7',cat:'bk',k:406,p:8.2,f:21,c:45.8,r:1,n:{ru:'Круассан',uk:'Круасан',pl:'Croissant',en:'Croissant',de:'Croissant'}},
+{id:'sw1',cat:'sw',k:539,p:6.2,f:35.4,c:48.2,r:1,n:{ru:'Шоколад горький 70%',uk:'Шоколад гіркий 70%',pl:'Czekolada gorzka 70%',en:'Dark Chocolate 70%',de:'Zartbitterschokolade'}},
+{id:'sw2',cat:'sw',k:550,p:6.9,f:35.7,c:52.4,r:1,n:{ru:'Шоколад молочный',uk:'Шоколад молочний',pl:'Czekolada mleczna',en:'Milk Chocolate',de:'Vollmilchschokolade'}},
+{id:'sw3',cat:'sw',k:304,p:0.3,f:0,c:82.4,r:1,n:{ru:'Мед',uk:'Мед',pl:'Miód',en:'Honey',de:'Honig'}},
+{id:'sw4',cat:'sw',k:326,p:0.5,f:0.1,c:79.5,r:1,n:{ru:'Зефир / Мармелад',uk:'Зефір / Мармелад',pl:'Zefir / Galaretki',en:'Marshmallow / Jelly',de:'Marshmallow'}},
+{id:'sw5',cat:'sw',k:588,p:25,f:50,c:20,r:1,n:{ru:'Арахисовая паста',uk:'Арахісова паста',pl:'Masło orzechowe',en:'Peanut Butter',de:'Erdnussbutter'}},
+{id:'sw6',cat:'sw',k:579,p:21.2,f:49.9,c:21.6,r:1,n:{ru:'Миндаль',uk:'Мигдаль',pl:'Migdały',en:'Almonds',de:'Mandeln'}},
+{id:'sw7',cat:'sw',k:654,p:15.2,f:65.2,c:13.7,r:1,n:{ru:'Грецкий орех',uk:'Волоський горіх',pl:'Orzechy włoskie',en:'Walnuts',de:'Walnüsse'}},
+{id:'sw8',cat:'sw',k:553,p:18.2,f:43.8,c:30.2,r:1,n:{ru:'Кешью',uk:'Кешью',pl:'Orzechy nerkowca',en:'Cashews',de:'Cashewkerne'}},
+{id:'sw9',cat:'sw',k:628,p:15,f:60.8,c:16.7,r:1,n:{ru:'Фундук',uk:'Фундук',pl:'Orzechy laskowe',en:'Hazelnuts',de:'Haselnüsse'}},
+{id:'sw10',cat:'sw',k:551,p:26.3,f:45.2,c:9.9,r:1,n:{ru:'Арахис жареный',uk:'Арахіс смажений',pl:'Orzeszki ziemne',en:'Peanuts',de:'Erdnüsse'}},
+{id:'sp1',cat:'sp',k:380,p:78,f:6,c:5,r:1,n:{ru:'Сывороточный протеин (Whey)',uk:'Сироватковий протеїн (Whey)',pl:'Białko serwatkowe Whey',en:'Whey Protein',de:'Whey Protein'}},
+{id:'sp2',cat:'sp',k:360,p:86,f:1.5,c:1.5,r:1,n:{ru:'Изолят протеина (Isolate)',uk:'Ізолят протеїну (Isolate)',pl:'Izolat białka Whey',en:'Whey Isolate',de:'Whey Isolat'}},
+{id:'sp3',cat:'sp',k:355,p:80,f:1.5,c:4,r:1,n:{ru:'Казеин (Casein)',uk:'Казеїн (Casein)',pl:'Kazeina',en:'Casein Protein',de:'Casein'}},
+{id:'sp4',cat:'sp',k:370,p:75,f:4,c:8,r:1,n:{ru:'Растительный протеин (Vegan)',uk:'Рослинний протеїн (Vegan)',pl:'Białko roślinne Vegan',en:'Vegan Protein',de:'Veganes Protein'}},
+{id:'sp5',cat:'sp',k:385,p:20,f:4,c:67,r:1,n:{ru:'Гейнер (Mass Gainer)',uk:'Гейнер (Mass Gainer)',pl:'Gainer na masę',en:'Mass Gainer',de:'Weight Gainer'}},
+{id:'sp6',cat:'sp',k:0,p:0,f:0,c:0,r:1,n:{ru:'Креатин моногидрат',uk:'Креатин моногідрат',pl:'Monohydrat kreatyny',en:'Creatine Monohydrate',de:'Kreatin Monohydrat'}},
+{id:'sp7',cat:'sp',k:360,p:85,f:0,c:5,r:1,n:{ru:'BCAA / EAA аминокислоты',uk:'BCAA / EAA амінокислоти',pl:'Aminokwasy BCAA / EAA',en:'BCAA / EAA',de:'BCAA / EAA'}},
+{id:'sp8',cat:'sp',k:320,p:70,f:0,c:10,r:1,n:{ru:'L-Глютамин',uk:'L-Глютамін',pl:'L-Glutamina',en:'L-Glutamine',de:'L-Glutamin'}},
+{id:'sp9',cat:'sp',k:900,p:0,f:100,c:0,r:1,n:{ru:'Омега-3 (рыбий жир)',uk:'Омега-3 (риб`ячий жир)',pl:'Omega-3',en:'Omega-3 Fish Oil',de:'Omega-3 Fischöl'}},
+{id:'sp10',cat:'sp',k:340,p:33,f:11,c:28,r:1,n:{ru:'Протеиновый батончик',uk:'Протеїновий батончик',pl:'Baton proteinowy',en:'Protein Bar',de:'Proteinriegel'}},
+{id:'sp11',cat:'sp',k:360,p:90,f:0,c:0,r:1,n:{ru:'Коллаген',uk:'Колаген',pl:'Kolagen',en:'Collagen',de:'Kollagen'}}
 ];
 var T={
-ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Калории:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваша норма',nw:'💧 Норма воды:',bd:'Параметры тела',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',we:'Вес',kg:'кг',he:'Рост',cm:'см',ac:'Цель и активность',gl:'Цель',g1:'Похудение',g2:'Поддержание',g3:'Набор массы',at:'Активность',a1:'Минимальная',a2:'Низкая',a3:'Средняя',a4:'Высокая',a5:'Экстремальная',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',mn:'✍️ Ручной ввод БЖУ',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
-pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Kalorie:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twoja norma',nw:'💧 Norma wody:',bd:'Parametry ciała',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',we:'Waga',kg:'kg',he:'Wzrost',cm:'cm',ac:'Cel i aktywność',gl:'Cel',g1:'Redukcja',g2:'Utrzymanie',g3:'Masa',at:'Aktywność',a1:'Minimalna',a2:'Niska',a3:'Średnia',a4:'Wysoka',a5:'Ekstremalna',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',mn:'✍️ Ręczne wpisanie',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze',sp:'💊 Suplementy'}},
-en:{td:'🍴 Diary',tp:'👤 Profile',sf:'Nutrition Today',cal:'🔥 Calories:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',g:'g',add:'＋ Add Food',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',app:'Language & Theme',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',nm:'Your Norm',nw:'💧 Water norm:',bd:'Body Parameters',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',we:'Weight',kg:'kg',he:'Height',cm:'cm',ac:'Goal & Activity',gl:'Goal',g1:'Lose',g2:'Maintain',g3:'Gain',at:'Activity',a1:'Sedentary',a2:'Light',a3:'Moderate',a4:'Active',a5:'Very Active',cn:'Cancel',mt:'Add Food',ok:'Add',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',w1:'Dry / Raw',w2:'Cooked',gr:'Weight (g)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',mn:'✍️ Manual Entry',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',sp:'💊 Supplements'}},
-de:{td:'🍴 Tagebuch',tp:'👤 Profil',sf:'Ernährung heute',cal:'🔥 Kalorien:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',g:'g',add:'＋ Essen hinzufügen',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',app:'Sprache & Design',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',nm:'Ihr Bedarf',nw:'💧 Wasserbedarf:',bd:'Körperdaten',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',we:'Gewicht',kg:'kg',he:'Größe',cm:'cm',ac:'Ziel & Aktivität',gl:'Ziel',g1:'Abnehmen',g2:'Halten',g3:'Zunehmen',at:'Aktivität',a1:'Minimal',a2:'Leicht',a3:'Mittel',a4:'Hoch',a5:'Extrem',cn:'Abbrechen',mt:'Essen hinzufügen',ok:'Hinzufügen',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht (g)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',mn:'✍️ Manuell',cats:{gr:'🌾 Getreide',mt:'🥩 Fleisch',sf:'🐟 Fisch',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes',sp:'💊 Supplemente'}}
+ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Калории:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваша норма',nw:'💧 Норма воды:',bd:'Параметры тела',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',we:'Вес',kg:'кг',he:'Рост',cm:'см',ac:'Цель и активность',gl:'Цель',g1:'Похудение',g2:'Поддержание',g3:'Набор массы',at:'Активность',a1:'Минимальная — сидячая работа, без тренировок',a2:'Низкая — лёгкие нагрузки 1–3 раза в неделю',a3:'Средняя — тренировки 3–5 раз в неделю',a4:'Высокая — интенсивный спорт 6–7 раз в неделю',a5:'Экстремальная — тяжёлый физ. труд + 2 трен./день',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',mn:'✍️ Ручной ввод БЖУ',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
+uk:{td:'🍴 Щоденник',tp:'👤 Профіль',sf:'Харчування сьогодні',cal:'🔥 Калорії:',kc:'ккал',p:'Білки',f:'Жири',c:'Вуглеводи',g:'г',add:'＋ Додати їжу',sw:'Водний баланс',wt:'💧 Випито сьогодні:',l:'л',ml:'мл',app:'Мова та тема',lg:'Мова',th:'Тема',thl:'Світла',thd:'Темна',nm:'Ваша норма',nw:'💧 Норма води:',bd:'Параметри тіла',gn:'Стать',gm:'Чоловіча',gf:'Жіноча',ag:'Вік',yr:'років',we:'Вага',kg:'кг',he:'Зріст',cm:'см',ac:'Ціль та активність',gl:'Ціль',g1:'Схуднення',g2:'Підтримка',g3:'Набір маси',at:'Активність',a1:'Мінімальна — сидяча робота, без тренувань',a2:'Низька — легкі навантаження 1–3 рази на тиждень',a3:'Середня — тренування 3–5 разів на тиждень',a4:'Висока — інтенсивний спорт 6–7 разів на тиждень',a5:'Екстремальна — важка фіз. праця + 2 трен./день',cn:'Скасувати',mt:'Додати їжу',ok:'Додати',ct:'Розділ',pr:'Продукт',ck:'Приготування',c1:'💧 Варіння',c2:'🍳 Смаження',c3:'♨️ Запікання',c4:'🥩 Електрогриль',c5:'🌪️ Аерогриль',w1:'Сухий / Сирий',w2:'Готовий',gr:'Маса (г)',rr:'У сухому / сирому:',rc:'У готовому:',p1r:'На 100 г сирого:',p1c:'На 100 г готового:',tt:'Разом за порцію:',mn:'✍️ Ручне введення БЖВ',cats:{gr:'🌾 Крупи та макарони',mt:'🥩 М`ясо та птиця',sf:'🐟 Риба та морепродукти',da:'🥚 Молочка та яйця',vg:'🥦 Овочі',fr:'🍎 Фрукти',cn:'🥫 Консерви',bk:'🥐 Випічка',sw:'🍫 Солодощі та горіхи',sp:'💊 Суплементи'}},
+pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Kalorie:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twoja norma',nw:'💧 Norma wody:',bd:'Parametry ciała',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',we:'Waga',kg:'kg',he:'Wzrost',cm:'cm',ac:'Cel i aktywność',gl:'Cel',g1:'Redukcja',g2:'Utrzymanie',g3:'Masa',at:'Aktywność',a1:'Minimalna — praca siedząca, brak treningów',a2:'Niska — lekkie treningi 1–3 razy w tygodniu',a3:'Średnia — treningi 3–5 razy w tygodniu',a4:'Wysoka — intensywny sport 6–7 razy w tygodniu',a5:'Ekstremalna — ciężka praca fizyczna + 2 tren./dzień',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',mn:'✍️ Ręczne wpisanie',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby i owoce morza',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze i orzechy',sp:'💊 Suplementy'}},
+en:{td:'🍴 Diary',tp:'👤 Profile',sf:'Nutrition Today',cal:'🔥 Calories:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',g:'g',add:'＋ Add Food',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',app:'Language & Theme',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',nm:'Your Norm',nw:'💧 Water norm:',bd:'Body Parameters',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',we:'Weight',kg:'kg',he:'Height',cm:'cm',ac:'Goal & Activity',gl:'Goal',g1:'Lose',g2:'Maintain',g3:'Gain',at:'Activity',a1:'Sedentary — desk job, no workouts',a2:'Light — light exercise 1–3 days/week',a3:'Moderate — workouts 3–5 days/week',a4:'Active — intense sport 6–7 days/week',a5:'Extreme — heavy labor + 2 workouts/day',cn:'Cancel',mt:'Add Food',ok:'Add',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',w1:'Dry / Raw',w2:'Cooked',gr:'Weight (g)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',mn:'✍️ Manual Entry',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',sp:'💊 Supplements'}},
+de:{td:'🍴 Tagebuch',tp:'👤 Profil',sf:'Ernährung heute',cal:'🔥 Kalorien:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',g:'g',add:'＋ Essen hinzufügen',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',app:'Sprache & Design',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',nm:'Ihr Bedarf',nw:'💧 Wasserbedarf:',bd:'Körperdaten',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',we:'Gewicht',kg:'kg',he:'Größe',cm:'cm',ac:'Ziel & Aktivität',gl:'Ziel',g1:'Abnehmen',g2:'Halten',g3:'Zunehmen',at:'Aktivität',a1:'Minimal — Bürojob, kein Sport',a2:'Leicht — leichter Sport 1–3x/Woche',a3:'Mittel — Training 3–5x/Woche',a4:'Hoch — intensiver Sport 6–7x/Woche',a5:'Extrem — schwere Arbeit + 2x Training/Tag',cn:'Abbrechen',mt:'Essen hinzufügen',ok:'Hinzufügen',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht (g)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',mn:'✍️ Manuell',cats:{gr:'🌾 Getreide & Nudeln',mt:'🥩 Fleisch & Geflügel',sf:'🐟 Fisch & Meeresfrüchte',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes & Nüsse',sp:'💊 Supplemente'}}
 };
 var S={lang:'ru',theme:'light',gender:'male',age:25,weight:75,height:175,act:1.55,goal:'maintain',water:0,cal:0,p:0,f:0,c:0},ws='raw',cur={k:0,p:0,f:0,c:0};
-try{var d=localStorage.getItem('kbju15');if(d){var ps=JSON.parse(d);for(var k in ps)S[k]=ps[k]}}catch(e){}
+try{var d=localStorage.getItem('kbju17');if(d){var ps=JSON.parse(d);for(var k in ps)S[k]=ps[k]}}catch(e){}
 if(!T[S.lang])S.lang='ru';
-function sv(){try{localStorage.setItem('kbju15',JSON.stringify(S))}catch(e){}}
+function sv(){try{localStorage.setItem('kbju17',JSON.stringify(S))}catch(e){}}
 function tab(t){document.getElementById('pd').classList.toggle('hide',t!=='d');document.getElementById('pp').classList.toggle('hide',t!=='p');document.getElementById('td').classList.toggle('act',t==='d');document.getElementById('tp').classList.toggle('act',t==='p')}
 function setL(l){S.lang=l;sv();rnd()}
 function setT(t,e){S.theme=t;sv();document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('#sth button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act')}
@@ -264,7 +365,7 @@ var L=T[S.lang]||T.ru,p=Math.round(parseFloat(document.getElementById('mp').valu
 cur={k:k,p:p,f:f,c:c};document.getElementById('okcal').innerText=k+' '+L.kc;document.getElementById('op').innerText=p+' '+L.g;document.getElementById('of').innerText=f+' '+L.g;document.getElementById('oc').innerText=c+' '+L.g;
 }
 function addM(){S.cal+=cur.k;S.p+=cur.p;S.f+=cur.f;S.c+=cur.c;sv();rnd();closeM()}
-rnd();document.getElementById('st').innerText='Всё работает';document.getElementById('st').style.color='#34c759';
+rnd();
 </script>
 </body>
 </html>
