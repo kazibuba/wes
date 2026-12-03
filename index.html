@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>КБЖУ v6</title>
+<title>КБЖУ v7</title>
 <style>
   :root {
     --bg: #f2f2f7; --card: #ffffff; --text: #000000; --sec: #8e8e93;
@@ -15,10 +15,10 @@
     --input: #2c2c2e; --blue: #0a84ff;
   }
   * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
-  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 60px; }
   .wrap { max-width: 480px; margin: 0 auto; }
-  .tabs { display: flex; background: var(--input); padding: 4px; border-radius: 12px; margin-bottom: 16px; }
-  .tab { flex: 1; text-align: center; padding: 12px; font-weight: 700; border-radius: 9px; cursor: pointer; }
+  .tabs { display: flex; background: var(--input); padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px; }
+  .tab { flex: 1; border: none; background: transparent; color: var(--text); padding: 12px; font-size: 16px; font-weight: 700; border-radius: 9px; cursor: pointer; }
   .tab.active { background: var(--card); color: var(--blue); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
   .title { font-size: 13px; text-transform: uppercase; color: var(--sec); margin: 0 0 8px 8px; font-weight: 600; }
@@ -30,16 +30,16 @@
   .box span { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; }
   .box b { font-size: 14px; }
   .btns { display: flex; gap: 8px; }
-  .btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; text-align: center; cursor: pointer; }
-  .btn-w { background: rgba(0,162,232,0.15); color: var(--cyan); padding: 14px 4px; }
-  .btn-r { flex: 0 0 50px; background: var(--input); color: var(--sec); }
+  button.btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  button.btn-w { background: rgba(0,162,232,0.15); color: var(--cyan); padding: 14px 4px; }
+  button.btn-r { flex: 0 0 50px; background: var(--input); color: var(--sec); }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 13px; color: var(--sec); margin-bottom: 6px; font-weight: 600; }
   select, input[type="number"] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: none; background: var(--input); color: var(--text); font-weight: 600; }
   input[type="range"] { width: 100%; height: 36px; accent-color: var(--blue); }
   .seg { display: flex; background: var(--input); padding: 3px; border-radius: 10px; gap: 4px; }
-  .seg div { flex: 1; text-align: center; padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .seg div.active { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+  .seg button { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .seg button.active { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
   .hide { display: none !important; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; display: none; align-items: flex-end; }
   .modal.show { display: flex; }
@@ -49,11 +49,11 @@
 <body>
 
 <div class="wrap">
-  <div style="text-align:center; font-size:11px; color:var(--sec); margin-bottom:8px;">Версия 6.0 (Готова к работе)</div>
+  <div style="text-align:center; font-size:11px; color:var(--sec); margin-bottom:8px;">Версия 7.0</div>
 
   <div class="tabs">
-    <div class="tab active" id="t-diary" onclick="openTab('diary')">🍴 Дневник</div>
-    <div class="tab" id="t-prof" onclick="openTab('prof')">👤 Профиль</div>
+    <button type="button" class="tab active" id="t-diary" onclick="openTab('diary')">🍴 Дневник</button>
+    <button type="button" class="tab" id="t-prof" onclick="openTab('prof')">👤 Профиль</button>
   </div>
 
   <!-- ДНЕВНИК -->
@@ -68,8 +68,8 @@
         <div class="box" style="background:rgba(52,199,89,0.12)"><span id="l-c">Углеводы</span><b id="v-c" style="color:var(--green)">0 / 250 г</b></div>
       </div>
       <div class="btns">
-        <div class="btn" onclick="openModal()" id="b-add">＋ Добавить еду</div>
-        <div class="btn btn-r" onclick="resetFood()">↺</div>
+        <button type="button" class="btn" onclick="openModal()" id="b-add">＋ Добавить еду</button>
+        <button type="button" class="btn btn-r" onclick="resetFood()">↺</button>
       </div>
     </div>
 
@@ -78,10 +78,10 @@
       <div class="row"><b style="color:var(--cyan)" id="l-wt">💧 Выпито сегодня:</b><b id="v-wt" style="color:var(--cyan)">0.00 / 2.6 л</b></div>
       <div class="bar"><div class="fill" id="b-wt" style="background:var(--cyan)"></div></div>
       <div class="btns">
-        <div class="btn btn-w" onclick="addW(200)" id="w200">+200 мл</div>
-        <div class="btn btn-w" onclick="addW(350)" id="w350">+350 мл</div>
-        <div class="btn btn-w" onclick="addW(500)" id="w500">+500 мл</div>
-        <div class="btn btn-r" onclick="resetW()">↺</div>
+        <button type="button" class="btn btn-w" onclick="addW(200)" id="w200">+200 мл</button>
+        <button type="button" class="btn btn-w" onclick="addW(350)" id="w350">+350 мл</button>
+        <button type="button" class="btn btn-w" onclick="addW(500)" id="w500">+500 мл</button>
+        <button type="button" class="btn btn-r" onclick="resetW()">↺</button>
       </div>
     </div>
   </div>
@@ -103,8 +103,8 @@
       <div class="field">
         <label id="l-th">Тема</label>
         <div class="seg" id="seg-th">
-          <div class="active" onclick="changeTheme('light', this)" id="th-l">Светлая</div>
-          <div onclick="changeTheme('dark', this)" id="th-d">Тёмная</div>
+          <button type="button" class="active" onclick="changeTheme('light', this)" id="th-l">Светлая</button>
+          <button type="button" onclick="changeTheme('dark', this)" id="th-d">Тёмная</button>
         </div>
       </div>
     </div>
@@ -125,8 +125,8 @@
       <div class="field">
         <label id="l-gen">Пол</label>
         <div class="seg" id="seg-gen">
-          <div class="active" onclick="setGender('male', this)" id="g-m">Мужской</div>
-          <div onclick="setGender('female', this)" id="g-f">Женский</div>
+          <button type="button" class="active" onclick="setGender('male', this)" id="g-m">Мужской</button>
+          <button type="button" onclick="setGender('female', this)" id="g-f">Женский</button>
         </div>
       </div>
       <div class="field">
@@ -148,9 +148,9 @@
       <div class="field">
         <label id="l-goal">Цель</label>
         <div class="seg" id="seg-goal">
-          <div onclick="setGoal('lose', this)" id="gl-l">Похудение</div>
-          <div class="active" onclick="setGoal('maintain', this)" id="gl-m">Поддержание</div>
-          <div onclick="setGoal('gain', this)" id="gl-g">Набор массы</div>
+          <button type="button" onclick="setGoal('lose', this)" id="gl-l">Похудение</button>
+          <button type="button" class="active" onclick="setGoal('maintain', this)" id="gl-m">Поддержание</button>
+          <button type="button" onclick="setGoal('gain', this)" id="gl-g">Набор массы</button>
         </div>
       </div>
       <div class="field">
@@ -171,18 +171,5 @@
 <div class="modal" id="modal">
   <div class="sheet">
     <div class="row" style="padding-bottom:12px; border-bottom:1px solid var(--input);">
-      <div class="btn btn-r" style="flex:0 0 80px; padding:8px;" onclick="closeModal()" id="m-can">Отмена</div>
+      <button type="button" class="btn btn-r" style="flex:0 0 85px; padding:8px;" onclick="closeModal()" id="m-can">Отмена</button>
       <b id="m-tit">Добавить еду</b>
-      <div class="btn" style="flex:0 0 90px; padding:8px;" onclick="addMeal()" id="m-ok">Добавить</div>
-    </div>
-
-    <div class="card">
-      <div class="field">
-        <label id="m-cat">Раздел</label>
-        <select id="s-cat" onchange="changeCat()"></select>
-      </div>
-
-      <div id="db-box">
-        <div class="field">
-          <label id="m-prod">Продукт</label>
-          <select id="s-prod" onchange="calc()"></select>
