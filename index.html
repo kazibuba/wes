@@ -4,435 +4,336 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="КБЖУ Трекер" />
-  <title>КБЖУ и Вода</title>
+  <title>КБЖУ Трекер</title>
   <style>
     :root {
       --bg: #f2f2f7;
       --card: #ffffff;
       --text: #000000;
-      --text-sec: #8e8e93;
-      --border: #e5e5ea;
-      --input-bg: #f2f2f7;
+      --text-sec: #6e6e73;
+      --border: #d1d1d6;
+      --input-bg: #e5e5ea;
       --blue: #007aff;
       --orange: #ff9500;
       --red: #ff3b30;
       --green: #34c759;
-      --cyan: #32ade6;
-      --tab-bg: rgba(255, 255, 255, 0.94);
+      --cyan: #00a2e8;
     }
-
     [data-theme="dark"] {
       --bg: #000000;
       --card: #1c1c1e;
       --text: #ffffff;
       --text-sec: #98989f;
-      --border: #2c2c2e;
+      --border: #38383a;
       --input-bg: #2c2c2e;
       --blue: #0a84ff;
       --orange: #ff9f0a;
       --red: #ff453a;
       --green: #30d158;
       --cyan: #64d2ff;
-      --tab-bg: rgba(28, 28, 30, 0.94);
     }
-
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(95px + env(safe-area-inset-bottom));
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
       padding: 16px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
     }
-
-    h1 {
-      font-size: 32px;
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .top-nav {
+      display: flex;
+      background: var(--input-bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .top-nav button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px;
+      font-size: 16px;
       font-weight: 700;
-      margin: 8px 0 18px 4px;
-      letter-spacing: -0.5px;
+      border-radius: 9px;
+      cursor: pointer;
     }
-
-    .section-title {
+    .top-nav button.active {
+      background: var(--card);
+      color: var(--blue);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 14px 4px;
+    }
+    .sec-title {
       font-size: 13px;
       text-transform: uppercase;
       color: var(--text-sec);
-      margin: 20px 0 8px 12px;
+      margin: 18px 0 6px 8px;
       font-weight: 600;
     }
-
     .card {
-      background-color: var(--card);
+      background: var(--card);
       border-radius: 16px;
       padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      margin-bottom: 14px;
     }
-
-    .row-between {
+    .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
     }
-
-    .label-bold {
-      font-size: 17px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .value-bold {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .progress-track {
+    .bar-bg {
       width: 100%;
       height: 10px;
-      background-color: var(--input-bg);
+      background: var(--input-bg);
       border-radius: 99px;
       overflow: hidden;
       margin-bottom: 14px;
     }
-
-    .progress-fill {
+    .bar-fill {
       height: 100%;
-      border-radius: 99px;
-      transition: width 0.25s ease;
+      width: 0%;
+      transition: width 0.25s;
     }
-
-    .macros-grid {
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-
-    .macro-badge {
-      padding: 10px 6px;
-      border-radius: 12px;
+    .badge {
+      padding: 10px 4px;
+      border-radius: 10px;
       text-align: center;
     }
-
-    .macro-badge .m-title {
+    .badge div:first-child {
       font-size: 12px;
       color: var(--text-sec);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-
-    .macro-badge .m-val {
+    .badge div:last-child {
       font-size: 14px;
       font-weight: 700;
     }
-
-    .btn-row {
+    .btn-group {
       display: flex;
       gap: 8px;
     }
-
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 12px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
-
-    .btn:active {
-      opacity: 0.7;
-    }
-
-    .btn-primary {
+    .btn-blue {
       flex: 1;
-      background-color: rgba(0, 122, 255, 0.15);
+      background: rgba(0,122,255,0.15);
       color: var(--blue);
     }
-
     .btn-water {
       flex: 1;
-      background-color: rgba(50, 173, 230, 0.15);
+      background: rgba(0,162,232,0.15);
       color: var(--cyan);
-      padding: 11px 6px;
-      font-size: 14px;
+      padding: 12px 4px;
     }
-
-    .btn-reset {
-      background-color: var(--input-bg);
+    .btn-gray {
+      background: var(--input-bg);
       color: var(--text-sec);
-      padding: 11px 14px;
+      padding: 12px 16px;
     }
-
-    .goal-done {
-      text-align: center;
-      color: var(--green);
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    .field label {
+      display: block;
       font-size: 13px;
+      color: var(--text-sec);
+      margin-bottom: 6px;
       font-weight: 600;
-      margin-top: 10px;
     }
-
-    .form-col {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .form-col:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .form-col:first-child {
-      padding-top: 0;
-    }
-
-    .form-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .form-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .form-row:first-child {
-      padding-top: 0;
-    }
-
-    .field-label {
-      font-size: 13px;
-      color: var(--text-sec);
-      font-weight: 500;
-    }
-
-    select {
+    select, input[type="number"] {
       width: 100%;
-      background-color: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
+      padding: 12px;
       font-size: 16px;
-      font-weight: 500;
-      outline: none;
-    }
-
-    input[type="number"] {
-      background-color: var(--input-bg);
-      color: var(--text);
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 17px;
-      font-weight: 700;
-      text-align: right;
-      width: 120px;
-      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+      font-weight: 600;
     }
-
-    .segmented {
-      display: flex;
-      background-color: var(--input-bg);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
+    input[type="range"] {
       width: 100%;
+      height: 32px;
+      accent-color: var(--blue);
     }
-
-    .seg-btn {
+    .seg {
+      display: flex;
+      background: var(--input-bg);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .seg button {
       flex: 1;
       border: none;
       background: transparent;
       color: var(--text);
-      padding: 9px 6px;
+      padding: 10px 4px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
-      border-radius: 8px;
       cursor: pointer;
     }
-
-    .seg-btn.active {
-      background-color: var(--card);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    .seg button.active {
+      background: var(--card);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
-
-    .slider-block {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+    .hidden {
+      display: none !important;
     }
-
-    .slider-block:last-child {
-      border-bottom: none;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      height: 30px;
-      accent-color: var(--blue);
-      margin-top: 4px;
-    }
-
-    .tab-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background-color: var(--tab-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      padding-top: 8px;
-      padding-bottom: calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
-    }
-
-    .tab-item {
-      flex: 1;
-      border: none;
-      background: none;
-      color: var(--text-sec);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-item.active {
-      color: var(--blue);
-    }
-
-    .tab-icon {
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .modal-backdrop {
+    /* Modal */
+    .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0,0,0,0.6);
+      z-index: 999;
       display: none;
       align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
     }
-
-    .modal-backdrop.open {
+    .modal.open {
       display: flex;
     }
-
-    .modal-sheet {
-      background-color: var(--bg);
+    .modal-box {
+      background: var(--bg);
       width: 100%;
-      max-width: 540px;
-      height: 92vh;
-      border-radius: 22px 22px 0 0;
-      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+      max-width: 500px;
+      margin: 0 auto;
+      height: 90vh;
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
-
-    .modal-header {
+    .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
-      position: sticky;
-      top: 0;
-      background-color: var(--bg);
-      z-index: 10;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--blue);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 6px 8px;
-    }
-
-    .info-caption {
-      font-size: 12px;
-      color: var(--text-sec);
-      line-height: 1.5;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .hidden {
-      display: none !important;
     }
   </style>
 </head>
 <body>
 
+<div class="container">
+  <!-- ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК -->
+  <div class="top-nav">
+    <button type="button" id="nav-diary" class="active" onclick="showTab('diary')">🍴 Дневник</button>
+    <button type="button" id="nav-profile" onclick="showTab('profile')">👤 Профиль</button>
+  </div>
+
   <!-- ВКЛАДКА 1: ДНЕВНИК -->
-  <div id="view-diary" class="container">
-    <h1 id="t-diary-title">Дневник</h1>
-
-    <div class="section-title" id="t-sec-nutrition">Питание сегодня</div>
+  <div id="tab-diary">
+    <div class="sec-title" id="lbl-sec-food">Питание сегодня</div>
     <div class="card">
-      <div class="row-between">
-        <span class="label-bold" style="color: var(--orange);">🔥 <span id="t-cal-label">Калории:</span></span>
-        <span class="value-bold" id="diary-cal-text">0 / 2000 ккал</span>
+      <div class="row">
+        <strong style="color:var(--orange)" id="lbl-cal">🔥 Калории:</strong>
+        <strong id="txt-cal">0 / 2000 ккал</strong>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="diary-cal-bar" style="width: 0%; background-color: var(--orange);"></div>
-      </div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-cal" style="background:var(--orange)"></div></div>
 
-      <div class="macros-grid">
-        <div class="macro-badge" style="background: rgba(255, 59, 48, 0.12);">
-          <div class="m-title" id="t-p-title">Белки</div>
-          <div class="m-val" id="diary-p-text" style="color: var(--red);">0 / 120 г</div>
+      <div class="grid-3">
+        <div class="badge" style="background:rgba(255,59,48,0.12)">
+          <div id="lbl-p">Белки</div>
+          <div id="txt-p" style="color:var(--red)">0 / 120 г</div>
         </div>
-        <div class="macro-badge" style="background: rgba(255, 149, 0, 0.12);">
-          <div class="m-title" id="t-f-title">Жиры</div>
-          <div class="m-val" id="diary-f-text" style="color: var(--orange);">0 / 65 г</div>
+        <div class="badge" style="background:rgba(255,149,0,0.12)">
+          <div id="lbl-f">Жиры</div>
+          <div id="txt-f" style="color:var(--orange)">0 / 65 г</div>
         </div>
-        <div class="macro-badge" style="background: rgba(52, 199, 89, 0.12);">
-          <div class="m-title" id="t-c-title">Углеводы</div>
-          <div class="m-val" id="diary-c-text" style="color: var(--green);">0 / 250 г</div>
+        <div class="badge" style="background:rgba(52,199,89,0.12)">
+          <div id="lbl-c">Углеводы</div>
+          <div id="txt-c" style="color:var(--green)">0 / 250 г</div>
         </div>
       </div>
 
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="openModal()">
-          <span>＋</span> <span id="t-add-meal-btn">Добавить прием пищи</span>
-        </button>
+      <div class="btn-group">
+        <button type="button" class="btn btn-blue" onclick="openAddModal()" id="btn-open-add">＋ Добавить прием пищи</button>
+        <button type="button" class="btn btn-gray" onclick="resetFood()">↺</button>
+      </div>
+    </div>
+
+    <div class="sec-title" id="lbl-sec-water">Водный баланс</div>
+    <div class="card">
+      <div class="row">
+        <strong style="color:var(--cyan)" id="lbl-water">💧 Выпито сегодня:</strong>
+        <strong style="color:var(--cyan)" id="txt-water">0.00 / 2.6 л</strong>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-water" style="background:var(--cyan)"></div></div>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-water" onclick="addWater(200)" id="bw-200">+200 мл</button>
+        <button type="button" class="btn btn-water" onclick="addWater(350)" id="bw-350">+350 мл</button>
+        <button type="button" class="btn btn-water" onclick="addWater(500)" id="bw-500">+500 мл</button>
+        <button type="button" class="btn btn-gray" onclick="resetWater()">↺</button>
+      </div>
+      <div id="txt-water-done" class="hidden" style="text-align:center;color:var(--green);font-weight:700;margin-top:10px;font-size:13px;">
+        Дневная норма воды выполнена!
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ПРОФИЛЬ -->
+  <div id="tab-profile" class="hidden">
+    <div class="sec-title" id="lbl-sec-app">Язык и тема</div>
+    <div class="card">
+      <div class="field">
+        <label id="lbl-lang">Язык приложения</label>
+        <select id="sel-lang" onchange="setLang(this.value)">
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="pl">🇵🇱 Polski</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lbl-theme">Тема оформления</label>
+        <div class="seg" id="seg-theme">
+          <button type="button" data-v="system" onclick="setTheme('system')" id="th-sys">Системная</button>
+          <button type="button" data-v="light" onclick="setTheme('light')" id="th-light">Светлая</button>
+          <button type="button" data-v="dark" onclick="setTheme('dark')" id="th-dark">Тёмная</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title" id="lbl-sec-norm">Ваша суточная норма</div>
+    <div class="card">
+      <div class="row">
+        <strong id="lbl-norm-cal">Калории:</strong>
+        <strong style="color:var(--blue);font-size:18px" id="norm-cal">2000 ккал</strong>
+      </div>
+      <div class="grid-3">
+        <div class="badge" style="background:rgba(255,59,48,0.12)"><div id="np-lbl">Белки</div><div id="norm-p" style="color:var(--red)">120 г</div></div>
+        <div class="badge" style="background:rgba(255,149,0,0.12)"><div id="nf-lbl">Жиры</div><div id="norm-f" style="color:var(--orange)">65 г</div></div>
+        <div class="badge" style="background:rgba(52,199,89,0.12)"><div id="nc-lbl">Углеводы</div><div id="norm-c" style="color:var(--green)">250 г</div></div>
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <strong style="color:var(--cyan)" id="lbl-norm-w">💧 Норма воды:</strong>
