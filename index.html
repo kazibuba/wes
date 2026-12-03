@@ -3,260 +3,268 @@
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>КБЖУ Трекер</title>
 <style>
-  :root {
-    --bg: #f2f2f7; --card: #ffffff; --text: #000000; --sec: #8e8e93;
-    --inp: #e5e5ea; --blue: #007aff; --org: #ff9500; --red: #ff3b30;
-    --grn: #34c759; --cyn: #00a2e8;
-  }
-  body.dark {
-    --bg: #000000; --card: #1c1c1e; --text: #ffffff; --sec: #98989f;
-    --inp: #2c2c2e; --blue: #0a84ff;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
-  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 60px; }
-  .wrap { max-width: 480px; margin: 0 auto; }
-  .tabs { display: flex; background: var(--inp); padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px; }
-  .tab { flex: 1; border: none; background: transparent; color: var(--text); padding: 12px; font-size: 16px; font-weight: 700; border-radius: 9px; cursor: pointer; }
-  .tab.act { background: var(--card); color: var(--blue); }
-  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-  .tit { font-size: 12px; text-transform: uppercase; color: var(--sec); margin: 0 0 8px 8px; font-weight: 600; }
-  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .bar { height: 10px; background: var(--inp); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
-  .fill { height: 100%; width: 0%; transition: 0.2s; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .box { padding: 10px 4px; border-radius: 10px; text-align: center; }
-  .box span { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; }
-  .box b { font-size: 14px; }
-  .btns { display: flex; gap: 8px; }
-  button.btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
-  button.bw { background: rgba(0,162,232,0.15); color: var(--cyn); padding: 14px 4px; }
-  button.br { flex: 0 0 50px; background: var(--inp); color: var(--sec); }
-  .fld { margin-bottom: 14px; }
-  .fld label { display: block; font-size: 13px; color: var(--sec); margin-bottom: 6px; font-weight: 600; }
-  select, input[type=number] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: none; background: var(--inp); color: var(--text); font-weight: 600; }
-  input[type=range] { width: 100%; height: 36px; accent-color: var(--blue); }
-  .seg { display: flex; background: var(--inp); padding: 3px; border-radius: 10px; gap: 4px; }
-  .seg button { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .seg button.act { background: var(--card); }
-  .hide { display: none !important; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; display: none; align-items: flex-end; }
-  .modal.show { display: flex; }
-  .sheet { background: var(--bg); width: 100%; max-width: 480px; margin: 0 auto; height: 90vh; border-radius: 20px 20px 0 0; padding: 16px; overflow-y: auto; }
+:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sec:#8e8e93;--inp:#e5e5ea;--blue:#007aff;--org:#ff9500;--red:#ff3b30;--grn:#34c759;--cyn:#00a2e8}
+body.dark{--bg:#000;--card:#1c1c1e;--text:#fff;--sec:#98989f;--inp:#2c2c2e;--blue:#0a84ff}
+*{box-sizing:border-box;font-family:-apple-system,sans-serif}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);padding-bottom:60px}
+.wrap{max-width:480px;margin:0 auto}
+.tabs{display:flex;background:var(--inp);padding:4px;border-radius:12px;margin-bottom:16px;gap:4px}
+.tab{flex:1;border:none;background:transparent;color:var(--text);padding:12px;font-size:16px;font-weight:700;border-radius:9px;cursor:pointer}
+.tab.act{background:var(--card);color:var(--blue)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.tit{font-size:12px;text-transform:uppercase;color:var(--sec);margin:0 0 8px 8px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bar{height:10px;background:var(--inp);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.fill{height:100%;width:0%;transition:.2s}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.box{padding:10px 4px;border-radius:10px;text-align:center}
+.box span{display:block;font-size:12px;color:var(--sec);margin-bottom:4px}
+.box b{font-size:14px}
+.btns{display:flex;gap:8px}
+button.btn{flex:1;background:rgba(0,122,255,.15);color:var(--blue);border:none;padding:14px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+button.bw{background:rgba(0,162,232,.15);color:var(--cyn);padding:14px 4px}
+button.br{flex:0 0 50px;background:var(--inp);color:var(--sec)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:var(--sec);margin-bottom:6px;font-weight:600}
+select,input[type=number]{width:100%;padding:12px;font-size:16px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
+input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+.seg{display:flex;background:var(--inp);padding:3px;border-radius:10px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;color:var(--text);padding:10px 4px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.act{background:var(--card)}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:none;align-items:flex-end}
+.modal.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:480px;margin:0 auto;height:90vh;border-radius:20px 20px 0 0;padding:16px;overflow-y:auto}
 </style>
 </head>
 <body class="notranslate">
 <div class="wrap">
-  <div id="st" style="text-align:center; font-size:12px; color:#ff3b30; font-weight:700; margin-bottom:8px;">Скрипт не запущен</div>
-  <div class="tabs">
-    <button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
-    <button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
-  </div>
-
-  <div id="pd">
-    <div class="tit" id="lf">Питание сегодня</div>
-    <div class="card">
-      <div class="row"><b style="color:var(--org)" id="lc">🔥 Калории:</b><b id="vc">0 / 2000 ккал</b></div>
-      <div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
-      <div class="grid">
-        <div class="box" style="background:rgba(255,59,48,0.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
-        <div class="box" style="background:rgba(255,149,0,0.12)"><span id="lfa">Жиры</span><b id="vf" style="color:var(--org)">0 / 65 г</b></div>
-        <div class="box" style="background:rgba(52,199,89,0.12)"><span id="lca">Углеводы</span><b id="vca" style="color:var(--grn)">0 / 250 г</b></div>
-      </div>
-      <div class="btns">
-        <button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
-        <button type="button" class="btn br" onclick="rstF()">↺</button>
-      </div>
-    </div>
-
-    <div class="tit" id="lw">Водный баланс</div>
-    <div class="card">
-      <div class="row"><b style="color:var(--cyn)" id="lwt">💧 Выпито сегодня:</b><b id="vwt" style="color:var(--cyn)">0.00 / 2.6 л</b></div>
-      <div class="bar"><div class="fill" id="bwt" style="background:var(--cyn)"></div></div>
-      <div class="btns">
-        <button type="button" class="btn bw" onclick="addW(200)" id="w2">+200 мл</button>
-        <button type="button" class="btn bw" onclick="addW(350)" id="w3">+350 мл</button>
-        <button type="button" class="btn bw" onclick="addW(500)" id="w5">+500 мл</button>
-        <button type="button" class="btn br" onclick="rstW()">↺</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="pp" class="hide">
-    <div class="tit" id="la">Язык и тема</div>
-    <div class="card">
-      <div class="fld">
-        <label id="ll">Язык</label>
-        <select id="sl" onchange="setL(this.value)">
-          <option value="ru">🇷🇺 Русский</option>
-          <option value="pl">🇵🇱 Polski</option>
-          <option value="en">🇬🇧 English</option>
-          <option value="de">🇩🇪 Deutsch</option>
-        </select>
-      </div>
-      <div class="fld">
-        <label id="lt">Тема</label>
-        <div class="seg" id="sth">
-          <button type="button" class="act" onclick="setT('light',this)" id="thl">Светлая</button>
-          <button type="button" onclick="setT('dark',this)" id="thd">Тёмная</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="tit" id="ln">Ваша норма</div>
-    <div class="card">
-      <div class="row"><b id="lnc">Калории:</b><b style="color:var(--blue); font-size:18px" id="nc">2000 ккал</b></div>
-      <div class="grid">
-        <div class="box" style="background:rgba(255,59,48,0.12)"><span id="np">Белки</span><b id="npv" style="color:var(--red)">120 г</b></div>
-        <div class="box" style="background:rgba(255,149,0,0.12)"><span id="nf">Жиры</span><b id="nfv" style="color:var(--org)">65 г</b></div>
-        <div class="box" style="background:rgba(52,199,89,0.12)"><span id="nca">Углеводы</span><b id="ncv" style="color:var(--grn)">250 г</b></div>
-      </div>
-      <div class="row" style="margin:0"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
-    </div>
-
-    <div class="tit" id="lb">Параметры тела</div>
-    <div class="card">
-      <div class="fld">
-        <label id="lg">Пол</label>
-        <div class="seg" id="sgen">
-          <button type="button" class="act" onclick="setG('male',this)" id="gm">Мужской</button>
-          <button type="button" onclick="setG('female',this)" id="gf">Женский</button>
-        </div>
-      </div>
-      <div class="fld">
-        <div class="row"><label id="lage" style="margin:0">Возраст</label><b id="vage">25 лет</b></div>
-        <input type="range" id="rage" min="10" max="100" value="25" oninput="setV('age',this.value)">
-      </div>
-      <div class="fld">
-        <div class="row"><label id="lwei" style="margin:0">Вес</label><b id="vwei">75 кг</b></div>
-        <input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)">
-      </div>
-      <div class="fld">
-        <div class="row"><label id="lhei" style="margin:0">Рост</label><b id="vhei">175 см</b></div>
-        <input type="range" id="rhei" min="120" max="230" value="175" oninput="setV('height',this.value)">
-      </div>
-    </div>
-
-    <div class="tit" id="lacs">Цель и активность</div>
-    <div class="card">
-      <div class="fld">
-        <label id="lgl">Цель</label>
-        <div class="seg" id="sgl">
-          <button type="button" onclick="setGl('lose',this)" id="gl1">Похудение</button>
-          <button type="button" class="act" onclick="setGl('maintain',this)" id="gl2">Поддержание</button>
-          <button type="button" onclick="setGl('gain',this)" id="gl3">Набор массы</button>
-        </div>
-      </div>
-      <div class="fld">
-        <label id="lact">Активность</label>
-        <select id="sact" onchange="setV('act',this.value)">
-          <option value="1.2" id="a1">Минимальная</option>
-          <option value="1.375" id="a2">Низкая</option>
-          <option value="1.55" selected id="a3">Средняя</option>
-          <option value="1.725" id="a4">Высокая</option>
-          <option value="1.9" id="a5">Экстремальная</option>
-        </select>
-      </div>
-    </div>
-  </div>
+<div id="st" style="text-align:center;font-size:12px;color:#ff3b30;font-weight:700;margin-bottom:8px">Скрипт не запущен</div>
+<div class="tabs">
+<button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
+<button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
 </div>
-
+<div id="pd">
+<div class="tit" id="lf">Питание сегодня</div>
+<div class="card">
+<div class="row"><b style="color:var(--org)" id="lc">🔥 Калории:</b><b id="vc">0 / 2000 ккал</b></div>
+<div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
+<div class="grid">
+<div class="box" style="background:rgba(255,59,48,.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
+<div class="box" style="background:rgba(255,149,0,.12)"><span id="lfa">Жиры</span><b id="vf" style="color:var(--org)">0 / 65 г</b></div>
+<div class="box" style="background:rgba(52,199,89,.12)"><span id="lca">Углеводы</span><b id="vca" style="color:var(--grn)">0 / 250 г</b></div>
+</div>
+<div class="btns">
+<button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
+<button type="button" class="btn br" onclick="rstF()">↺</button>
+</div>
+</div>
+<div class="tit" id="lw">Водный баланс</div>
+<div class="card">
+<div class="row"><b style="color:var(--cyn)" id="lwt">💧 Выпито сегодня:</b><b id="vwt" style="color:var(--cyn)">0.00 / 2.6 л</b></div>
+<div class="bar"><div class="fill" id="bwt" style="background:var(--cyn)"></div></div>
+<div class="btns">
+<button type="button" class="btn bw" onclick="addW(200)" id="w2">+200 мл</button>
+<button type="button" class="btn bw" onclick="addW(350)" id="w3">+350 мл</button>
+<button type="button" class="btn bw" onclick="addW(500)" id="w5">+500 мл</button>
+<button type="button" class="btn br" onclick="rstW()">↺</button>
+</div>
+</div>
+</div>
+<div id="pp" class="hide">
+<div class="tit" id="la">Язык и тема</div>
+<div class="card">
+<div class="fld"><label id="ll">Язык</label>
+<select id="sl" onchange="setL(this.value)">
+<option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option>
+</select>
+</div>
+<div class="fld"><label id="lt">Тема</label>
+<div class="seg" id="sth"><button type="button" class="act" onclick="setT('light',this)" id="thl">Светлая</button><button type="button" onclick="setT('dark',this)" id="thd">Тёмная</button></div>
+</div>
+</div>
+<div class="tit" id="ln">Ваша норма</div>
+<div class="card">
+<div class="row"><b id="lnc">Калории:</b><b style="color:var(--blue);font-size:18px" id="nc">2000 ккал</b></div>
+<div class="grid">
+<div class="box" style="background:rgba(255,59,48,.12)"><span id="np">Белки</span><b id="npv" style="color:var(--red)">120 г</b></div>
+<div class="box" style="background:rgba(255,149,0,.12)"><span id="nf">Жиры</span><b id="nfv" style="color:var(--org)">65 г</b></div>
+<div class="box" style="background:rgba(52,199,89,.12)"><span id="nca">Углеводы</span><b id="ncv" style="color:var(--grn)">250 г</b></div>
+</div>
+<div class="row" style="margin:0"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
+</div>
+<div class="tit" id="lb">Параметры тела</div>
+<div class="card">
+<div class="fld"><label id="lg">Пол</label>
+<div class="seg" id="sgen"><button type="button" class="act" onclick="setG('male',this)" id="gm">Мужской</button><button type="button" onclick="setG('female',this)" id="gf">Женский</button></div>
+</div>
+<div class="fld"><div class="row"><label id="lage" style="margin:0">Возраст</label><b id="vage">25 лет</b></div><input type="range" id="rage" min="10" max="100" value="25" oninput="setV('age',this.value)"></div>
+<div class="fld"><div class="row"><label id="lwei" style="margin:0">Вес</label><b id="vwei">75 кг</b></div><input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)"></div>
+<div class="fld"><div class="row"><label id="lhei" style="margin:0">Рост</label><b id="vhei">175 см</b></div><input type="range" id="rhei" min="120" max="230" value="175" oninput="setV('height',this.value)"></div>
+</div>
+<div class="tit" id="lacs">Цель и активность</div>
+<div class="card">
+<div class="fld"><label id="lgl">Цель</label>
+<div class="seg" id="sgl"><button type="button" onclick="setGl('lose',this)" id="gl1">Похудение</button><button type="button" class="act" onclick="setGl('maintain',this)" id="gl2">Поддержание</button><button type="button" onclick="setGl('gain',this)" id="gl3">Набор массы</button></div>
+</div>
+<div class="fld"><label id="lact">Активность</label>
+<select id="sact" onchange="setV('act',this.value)">
+<option value="1.2" id="a1">Минимальная</option><option value="1.375" id="a2">Низкая</option><option value="1.55" selected id="a3">Средняя</option><option value="1.725" id="a4">Высокая</option><option value="1.9" id="a5">Экстремальная</option>
+</select>
+</div>
+</div>
+</div>
+</div>
 <div class="modal" id="mod">
-  <div class="sheet">
-    <div class="row" style="padding-bottom:12px; border-bottom:1px solid var(--inp)">
-      <button type="button" class="btn br" style="flex:0 0 85px; padding:8px" onclick="closeM()" id="mcan">Отмена</button>
-      <b id="mtit">Добавить еду</b>
-      <button type="button" class="btn" style="flex:0 0 95px; padding:8px" onclick="addM()" id="mok">Добавить</button>
-    </div>
-    <div class="card">
-      <div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
-      <div id="dbbox">
-        <div class="fld"><label id="mprod">Продукт</label><select id="sprod" onchange="calc()"></select></div>
-        <div id="thbox">
-          <div class="fld">
-            <label id="mcook">Приготовление</label>
-            <select id="scook" onchange="calc()">
-              <option value="boil" id="c1">💧 Варка</option>
-              <option value="fry" id="c2">🍳 Жарка</option>
-              <option value="bake" id="c3">♨️ Запекание</option>
-              <option value="egrill" id="c4">🥩 Электрогриль</option>
-              <option value="air" id="c5">🌪️ Аэрогриль</option>
-            </select>
-          </div>
-          <div class="fld">
-            <div class="seg" id="sws">
-              <button type="button" class="act" onclick="setWS('raw',this)" id="ws1">Сухой / Сырой</button>
-              <button type="button" onclick="setWS('cook',this)" id="ws2">Готовый</button>
-            </div>
-          </div>
-        </div>
-        <div class="fld"><label id="mgr">Масса (г)</label><input type="number" id="igr" value="100" oninput="calc()"></div>
-      </div>
-      <div id="manbox" class="hide">
-        <div class="fld"><label id="mpl">Белки (г)</label><input type="number" id="mp" placeholder="0" oninput="calcM()"></div>
-        <div class="fld"><label id="mfl">Жиры (г)</label><input type="number" id="mf" placeholder="0" oninput="calcM()"></div>
-        <div class="fld"><label id="mcl">Углеводы (г)</label><input type="number" id="mc" placeholder="0" oninput="calcM()"></div>
-      </div>
-    </div>
-    <div class="card">
-      <div id="thres">
-        <div class="row"><span style="color:var(--sec)" id="rrawl">В сухом / сыром:</span><b id="oraw">100 г</b></div>
-        <div class="row"><span style="color:var(--sec)" id="rcookl">В готовом:</span><b id="ocook">250 г</b></div>
-      </div>
-      <div id="o100" style="font-size:12px; color:var(--sec); margin-bottom:12px; line-height:1.4"></div>
-      <div class="row"><b id="rtot">Итого за порцию:</b><b style="color:var(--org); font-size:20px" id="okcal">313 ккал</b></div>
-      <div class="grid" style="margin:0">
-        <div class="box" style="background:rgba(255,59,48,0.12)"><span id="rp">Белки</span><b id="op" style="color:var(--red)">13 г</b></div>
-        <div class="box" style="background:rgba(255,149,0,0.12)"><span id="rf">Жиры</span><b id="of" style="color:var(--org)">3 г</b></div>
-        <div class="box" style="background:rgba(52,199,89,0.12)"><span id="rc">Углеводы</span><b id="oc" style="color:var(--grn)">62 г</b></div>
-      </div>
-    </div>
-  </div>
+<div class="sheet">
+<div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--inp)">
+<button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeM()" id="mcan">Отмена</button>
+<b id="mtit">Добавить еду</b>
+<button type="button" class="btn" style="flex:0 0 95px;padding:8px" onclick="addM()" id="mok">Добавить</button>
 </div>
-
+<div class="card">
+<div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
+<div id="dbbox">
+<div class="fld"><label id="mprod">Продукт</label><select id="sprod" onchange="calc()"></select></div>
+<div id="thbox">
+<div class="fld"><label id="mcook">Приготовление</label>
+<select id="scook" onchange="calc()">
+<option value="boil" id="c1">💧 Варка</option><option value="fry" id="c2">🍳 Жарка</option><option value="bake" id="c3">♨️ Запекание</option><option value="egrill" id="c4">🥩 Электрогриль</option><option value="air" id="c5">🌪️ Аэрогриль</option>
+</select>
+</div>
+<div class="fld"><div class="seg" id="sws"><button type="button" class="act" onclick="setWS('raw',this)" id="ws1">Сухой / Сырой</button><button type="button" onclick="setWS('cook',this)" id="ws2">Готовый</button></div></div>
+</div>
+<div class="fld"><label id="mgr">Масса (г)</label><input type="number" id="igr" value="100" oninput="calc()"></div>
+</div>
+<div id="manbox" class="hide">
+<div class="fld"><label id="mpl">Белки (г)</label><input type="number" id="mp" placeholder="0" oninput="calcM()"></div>
+<div class="fld"><label id="mfl">Жиры (г)</label><input type="number" id="mf" placeholder="0" oninput="calcM()"></div>
+<div class="fld"><label id="mcl">Углеводы (г)</label><input type="number" id="mc" placeholder="0" oninput="calcM()"></div>
+</div>
+</div>
+<div class="card">
+<div id="thres">
+<div class="row"><span style="color:var(--sec)" id="rrawl">В сухом / сыром:</span><b id="oraw">100 г</b></div>
+<div class="row"><span style="color:var(--sec)" id="rcookl">В готовом:</span><b id="ocook">250 г</b></div>
+</div>
+<div id="o100" style="font-size:12px;color:var(--sec);margin-bottom:12px;line-height:1.4"></div>
+<div class="row"><b id="rtot">Итого за порцию:</b><b style="color:var(--org);font-size:20px" id="okcal">313 ккал</b></div>
+<div class="grid" style="margin:0">
+<div class="box" style="background:rgba(255,59,48,.12)"><span id="rp">Белки</span><b id="op" style="color:var(--red)">13 г</b></div>
+<div class="box" style="background:rgba(255,149,0,.12)"><span id="rf">Жиры</span><b id="of" style="color:var(--org)">3 г</b></div>
+<div class="box" style="background:rgba(52,199,89,.12)"><span id="rc">Углеводы</span><b id="oc" style="color:var(--grn)">62 г</b></div>
+</div>
+</div>
+</div>
+</div>
 <script>
-var DB = [
-  {id:'bw',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,n:{ru:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
-  {id:'rc',cat:'gr',k:344,p:6.7,f:0.7,c:78.9,r:2.8,n:{ru:'Рис белый',pl:'Ryż biały',en:'White Rice',de:'Weißer Reis'}},
-  {id:'oa',cat:'gr',k:352,p:12.3,f:6.1,c:59.5,r:2.5,n:{ru:'Овсянка',pl:'Płatki owsiane',en:'Oatmeal',de:'Haferflocken'}},
-  {id:'pa',cat:'gr',k:344,p:10.4,f:1.1,c:71.5,r:2.2,n:{ru:'Макароны',pl:'Makaron',en:'Pasta',de:'Nudeln'}},
-  {id:'bu',cat:'gr',k:342,p:12.3,f:1.3,c:63.4,r:2.5,n:{ru:'Булгур',pl:'Kasza bulgur',en:'Bulgur',de:'Bulgur'}},
-  {id:'le',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
-  {id:'ch',cat:'mt',k:113,p:23.6,f:1.9,c:0.4,r:0.78,n:{ru:'Куриная грудка',pl:'Pierś z kurczaka',en:'Chicken Breast',de:'Hähnchenbrust'}},
-  {id:'th',cat:'mt',k:185,p:19.7,f:11.6,c:0,r:0.75,n:{ru:'Куриное бедро',pl:'Udko z kurczaka',en:'Chicken Thigh',de:'Hähnchenschenkel'}},
-  {id:'tu',cat:'mt',k:115,p:24,f:2,c:0,r:0.78,n:{ru:'Индейка филе',pl:'Pierś z indyka',en:'Turkey Breast',de:'Putenbrust'}},
-  {id:'bf',cat:'mt',k:158,p:22.2,f:7.1,c:0,r:0.75,n:{ru:'Говядина постная',pl:'Wołowina chuda',en:'Lean Beef',de:'Mageres Rindfleisch'}},
-  {id:'pk',cat:'mt',k:142,p:21,f:6.2,c:0,r:0.75,n:{ru:'Свиная вырезка',pl:'Polędwiczka',en:'Pork Tenderloin',de:'Schweinefilet'}},
-  {id:'sa',cat:'sf',k:208,p:20,f:13,c:0,r:0.82,n:{ru:'Лосось / Семга',pl:'Łosoś',en:'Salmon',de:'Lachs'}},
-  {id:'co',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:0.8,n:{ru:'Треска',pl:'Dorsz',en:'Cod',de:'Kabeljau'}},
-  {id:'sh',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
-  {id:'eg',cat:'da',k:157,p:12.7,f:11.5,c:0.7,r:1,n:{ru:'Яйцо куриное',pl:'Jajko kurze',en:'Chicken Egg',de:'Hühnerei'}},
-  {id:'ct',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',pl:'Twaróg 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
-  {id:'yo',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт',pl:'Jogurt grecki',en:'Greek Yogurt',de:'Griechischer Joghurt'}},
-  {id:'cz',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
-  {id:'po',cat:'vg',k:77,p:2,f:0.4,c:16.3,r:0.95,n:{ru:'Картофель',pl:'Ziemniaki',en:'Potato',de:'Kartoffeln'}},
-  {id:'cu',cat:'vg',k:15,p:0.8,f:0.1,c:2.8,r:1,n:{ru:'Огурец',pl:'Ogórek',en:'Cucumber',de:'Gurke'}},
-  {id:'tm',cat:'vg',k:20,p:1.1,f:0.2,c:3.7,r:1,n:{ru:'Помидор',pl:'Pomidor',en:'Tomato',de:'Tomate'}},
-  {id:'br',cat:'vg',k:34,p:2.8,f:0.4,c:6.6,r:0.95,n:{ru:'Брокколи',pl:'Brokuły',en:'Broccoli',de:'Brokkoli'}},
-  {id:'av',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
-  {id:'bn',cat:'fr',k:96,p:1.5,f:0.5,c:21,r:1,n:{ru:'Банан',pl:'Banan',en:'Banana',de:'Banane'}},
-  {id:'ap',cat:'fr',k:47,p:0.4,f:0.4,c:9.8,r:1,n:{ru:'Яблоко',pl:'Jabłko',en:'Apple',de:'Apfel'}},
-  {id:'tn',cat:'cn',k:96,p:21,f:1.2,c:0,r:1,n:{ru:'Тунец в собств. соку',pl:'Tuńczyk',en:'Canned Tuna',de:'Thunfisch'}},
-  {id:'bd',cat:'bk',k:265,p:7.6,f:3.2,c:49,r:1,n:{ru:'Хлеб белый',pl:'Chleb pszenny',en:'White Bread',de:'Weißbrot'}},
-  {id:'lv',cat:'bk',k:277,p:8.1,f:1,c:56,r:1,n:{ru:'Лаваш',pl:'Lawasz',en:'Lavash',de:'Fladenbrot'}},
-  {id:'cc',cat:'sw',k:539,p:6.2,f:35.4,c:48.2,r:1,n:{ru:'Шоколад горький',pl:'Czekolada gorzka',en:'Dark Chocolate',de:'Zartbitterschokolade'}},
-  {id:'pb',cat:'sw',k:588,p:25,f:50,c:20,r:1,n:{ru:'Арахисовая паста',pl:'Masło orzechowe',en:'Peanut Butter',de:'Erdnussbutter'}},
-  {id:'wh',cat:'sp',k:380,p:78,f:6,c:5,r:1,n:{ru:'Протеин Whey',pl:'Białko Whey',en:'Whey Protein',de:'Whey Protein'}},
-  {id:'is',cat:'sp',k:360,p:86,f:1.5,c:1.5,r:1,n:{ru:'Изолят протеина',pl:'Izolat białka',en:'Whey Isolate',de:'Whey Isolat'}},
-  {id:'gn',cat:'sp',k:385,p:20,f:4,c:67,r:1,n:{ru:'Гейнер',pl:'Gainer',en:'Mass Gainer',de:'Weight Gainer'}},
-  {id:'cr',cat:'sp',k:0,p:0,f:0,c:0,r:1,n:{ru:'Креатин',pl:'Kreatyna',en:'Creatine',de:'Kreatin'}},
-  {id:'bc',cat:'sp',k:360,p:85,f:0,c:5,r:1,n:{ru:'BCAA',pl:'BCAA',en:'BCAA',de:'BCAA'}},
-  {id:'om',cat:'sp',k:900,p:0,f:100,c:0,r:1,n:{ru:'Омега-3',pl:'Omega-3',en:'Omega-3',de:'Omega-3'}},
-  {id:'pb2',cat:'sp',k:340,p:33,f:11,c:28,r:1,n:{ru:'Протеиновый батончик',pl:'Baton proteinowy',en:'Protein Bar',de:'Proteinriegel'}}
+var DB=[
+{id:'bw',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,n:{ru:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
+{id:'rc',cat:'gr',k:344,p:6.7,f:0.7,c:78.9,r:2.8,n:{ru:'Рис белый',pl:'Ryż biały',en:'White Rice',de:'Weißer Reis'}},
+{id:'oa',cat:'gr',k:352,p:12.3,f:6.1,c:59.5,r:2.5,n:{ru:'Овсянка',pl:'Płatki owsiane',en:'Oatmeal',de:'Haferflocken'}},
+{id:'pa',cat:'gr',k:344,p:10.4,f:1.1,c:71.5,r:2.2,n:{ru:'Макароны',pl:'Makaron',en:'Pasta',de:'Nudeln'}},
+{id:'bu',cat:'gr',k:342,p:12.3,f:1.3,c:63.4,r:2.5,n:{ru:'Булгур',pl:'Kasza bulgur',en:'Bulgur',de:'Bulgur'}},
+{id:'le',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
+{id:'ch',cat:'mt',k:113,p:23.6,f:1.9,c:0.4,r:0.78,n:{ru:'Куриная грудка',pl:'Pierś z kurczaka',en:'Chicken Breast',de:'Hähnchenbrust'}},
+{id:'th',cat:'mt',k:185,p:19.7,f:11.6,c:0,r:0.75,n:{ru:'Куриное бедро',pl:'Udko z kurczaka',en:'Chicken Thigh',de:'Hähnchenschenkel'}},
+{id:'tu',cat:'mt',k:115,p:24,f:2,c:0,r:0.78,n:{ru:'Индейка филе',pl:'Pierś z indyka',en:'Turkey Breast',de:'Putenbrust'}},
+{id:'bf',cat:'mt',k:158,p:22.2,f:7.1,c:0,r:0.75,n:{ru:'Говядина постная',pl:'Wołowina chuda',en:'Lean Beef',de:'Mageres Rindfleisch'}},
+{id:'pk',cat:'mt',k:142,p:21,f:6.2,c:0,r:0.75,n:{ru:'Свиная вырезка',pl:'Polędwiczka',en:'Pork Tenderloin',de:'Schweinefilet'}},
+{id:'sa',cat:'sf',k:208,p:20,f:13,c:0,r:0.82,n:{ru:'Лосось / Семга',pl:'Łosoś',en:'Salmon',de:'Lachs'}},
+{id:'co',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:0.8,n:{ru:'Треска',pl:'Dorsz',en:'Cod',de:'Kabeljau'}},
+{id:'sh',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
+{id:'eg',cat:'da',k:157,p:12.7,f:11.5,c:0.7,r:1,n:{ru:'Яйцо куриное',pl:'Jajko kurze',en:'Chicken Egg',de:'Hühnerei'}},
+{id:'ct',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',pl:'Twaróg 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
+{id:'yo',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт',pl:'Jogurt grecki',en:'Greek Yogurt',de:'Griechischer Joghurt'}},
+{id:'cz',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
+{id:'po',cat:'vg',k:77,p:2,f:0.4,c:16.3,r:0.95,n:{ru:'Картофель',pl:'Ziemniaki',en:'Potato',de:'Kartoffeln'}},
+{id:'cu',cat:'vg',k:15,p:0.8,f:0.1,c:2.8,r:1,n:{ru:'Огурец',pl:'Ogórek',en:'Cucumber',de:'Gurke'}},
+{id:'tm',cat:'vg',k:20,p:1.1,f:0.2,c:3.7,r:1,n:{ru:'Помидор',pl:'Pomidor',en:'Tomato',de:'Tomate'}},
+{id:'br',cat:'vg',k:34,p:2.8,f:0.4,c:6.6,r:0.95,n:{ru:'Брокколи',pl:'Brokuły',en:'Broccoli',de:'Brokkoli'}},
+{id:'av',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
+{id:'bn',cat:'fr',k:96,p:1.5,f:0.5,c:21,r:1,n:{ru:'Банан',pl:'Banan',en:'Banana',de:'Banane'}},
+{id:'ap',cat:'fr',k:47,p:0.4,f:0.4,c:9.8,r:1,n:{ru:'Яблоко',pl:'Jabłko',en:'Apple',de:'Apfel'}},
+{id:'tn',cat:'cn',k:96,p:21,f:1.2,c:0,r:1,n:{ru:'Тунец в собств. соку',pl:'Tuńczyk',en:'Canned Tuna',de:'Thunfisch'}},
+{id:'bd',cat:'bk',k:265,p:7.6,f:3.2,c:49,r:1,n:{ru:'Хлеб белый',pl:'Chleb pszenny',en:'White Bread',de:'Weißbrot'}},
+{id:'lv',cat:'bk',k:277,p:8.1,f:1,c:56,r:1,n:{ru:'Лаваш',pl:'Lawasz',en:'Lavash',de:'Fladenbrot'}},
+{id:'cc',cat:'sw',k:539,p:6.2,f:35.4,c:48.2,r:1,n:{ru:'Шоколад горький',pl:'Czekolada gorzka',en:'Dark Chocolate',de:'Zartbitterschokolade'}},
+{id:'pb',cat:'sw',k:588,p:25,f:50,c:20,r:1,n:{ru:'Арахисовая паста',pl:'Masło orzechowe',en:'Peanut Butter',de:'Erdnussbutter'}},
+{id:'wh',cat:'sp',k:380,p:78,f:6,c:5,r:1,n:{ru:'Протеин Whey',pl:'Białko Whey',en:'Whey Protein',de:'Whey Protein'}},
+{id:'is',cat:'sp',k:360,p:86,f:1.5,c:1.5,r:1,n:{ru:'Изолят протеина',pl:'Izolat białka',en:'Whey Isolate',de:'Whey Isolat'}},
+{id:'gn',cat:'sp',k:385,p:20,f:4,c:67,r:1,n:{ru:'Гейнер',pl:'Gainer',en:'Mass Gainer',de:'Weight Gainer'}},
+{id:'cr',cat:'sp',k:0,p:0,f:0,c:0,r:1,n:{ru:'Креатин',pl:'Kreatyna',en:'Creatine',de:'Kreatin'}},
+{id:'bc',cat:'sp',k:360,p:85,f:0,c:5,r:1,n:{ru:'BCAA',pl:'BCAA',en:'BCAA',de:'BCAA'}},
+{id:'om',cat:'sp',k:900,p:0,f:100,c:0,r:1,n:{ru:'Омега-3',pl:'Omega-3',en:'Omega-3',de:'Omega-3'}},
+{id:'pb2',cat:'sp',k:340,p:33,f:11,c:28,r:1,n:{ru:'Протеиновый батончик',pl:'Baton proteinowy',en:'Protein Bar',de:'Proteinriegel'}}
 ];
-
-var T = {
-  ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Калории:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваша норма',nw:'💧 Норма воды:',bd:'Параметры тела',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',we:'Вес',kg:'кг',he:'Рост',cm:'см',ac:'Цель и активность',gl:'Цель',g1:'Похудение',g2:'Поддержание',g3:'Набор массы',at:'Активность',a1:'Минимальная',a2:'Низкая',a3:'Средняя',a4:'Высокая',a5:'Экстремальная',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',mn:'✍️ Ручной ввод БЖУ',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
-  pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Kalorie:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twoja norma',nw:'💧 Norma wody:',bd:'Parametry ciała',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',we:'Waga',kg:'kg',he:'Wzrost',cm:'cm',ac:'Cel i aktywność',gl:'Cel',g1:'Redukcja',g2:'Utrzymanie',g3:'Masa',at:'Aktywność',a1:'Minimalna',a2:'Niska',a3:'Średnia',a4:'Wysoka',a5:'Ekstremalna',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',mn:'✍️ Ręczne wpisanie',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze',sp:'💊 Suplementy'}},
+var T={
+ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Калории:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваша норма',nw:'💧 Норма воды:',bd:'Параметры тела',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',we:'Вес',kg:'кг',he:'Рост',cm:'см',ac:'Цель и активность',gl:'Цель',g1:'Похудение',g2:'Поддержание',g3:'Набор массы',at:'Активность',a1:'Минимальная',a2:'Низкая',a3:'Средняя',a4:'Высокая',a5:'Экстремальная',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',mn:'✍️ Ручной ввод БЖУ',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
+pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Kalorie:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twoja norma',nw:'💧 Norma wody:',bd:'Parametry ciała',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',we:'Waga',kg:'kg',he:'Wzrost',cm:'cm',ac:'Cel i aktywność',gl:'Cel',g1:'Redukcja',g2:'Utrzymanie',g3:'Masa',at:'Aktywność',a1:'Minimalna',a2:'Niska',a3:'Średnia',a4:'Wysoka',a5:'Ekstremalna',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',mn:'✍️ Ręczne wpisanie',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze',sp:'💊 Suplementy'}},
+en:{td:'🍴 Diary',tp:'👤 Profile',sf:'Nutrition Today',cal:'🔥 Calories:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',g:'g',add:'＋ Add Food',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',app:'Language & Theme',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',nm:'Your Norm',nw:'💧 Water norm:',bd:'Body Parameters',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',we:'Weight',kg:'kg',he:'Height',cm:'cm',ac:'Goal & Activity',gl:'Goal',g1:'Lose',g2:'Maintain',g3:'Gain',at:'Activity',a1:'Sedentary',a2:'Light',a3:'Moderate',a4:'Active',a5:'Very Active',cn:'Cancel',mt:'Add Food',ok:'Add',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',w1:'Dry / Raw',w2:'Cooked',gr:'Weight (g)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',mn:'✍️ Manual Entry',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',sp:'💊 Supplements'}},
+de:{td:'🍴 Tagebuch',tp:'👤 Profil',sf:'Ernährung heute',cal:'🔥 Kalorien:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',g:'g',add:'＋ Essen hinzufügen',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',app:'Sprache & Design',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',nm:'Ihr Bedarf',nw:'💧 Wasserbedarf:',bd:'Körperdaten',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',we:'Gewicht',kg:'kg',he:'Größe',cm:'cm',ac:'Ziel & Aktivität',gl:'Ziel',g1:'Abnehmen',g2:'Halten',g3:'Zunehmen',at:'Aktivität',a1:'Minimal',a2:'Leicht',a3:'Mittel',a4:'Hoch',a5:'Extrem',cn:'Abbrechen',mt:'Essen hinzufügen',ok:'Hinzufügen',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht (g)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',mn:'✍️ Manuell',cats:{gr:'🌾 Getreide',mt:'🥩 Fleisch',sf:'🐟 Fisch',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes',sp:'💊 Supplemente'}}
+};
+var S={lang:'ru',theme:'light',gender:'male',age:25,weight:75,height:175,act:1.55,goal:'maintain',water:0,cal:0,p:0,f:0,c:0},ws='raw',cur={k:0,p:0,f:0,c:0};
+try{var d=localStorage.getItem('kbju15');if(d){var ps=JSON.parse(d);for(var k in ps)S[k]=ps[k]}}catch(e){}
+if(!T[S.lang])S.lang='ru';
+function sv(){try{localStorage.setItem('kbju15',JSON.stringify(S))}catch(e){}}
+function tab(t){document.getElementById('pd').classList.toggle('hide',t!=='d');document.getElementById('pp').classList.toggle('hide',t!=='p');document.getElementById('td').classList.toggle('act',t==='d');document.getElementById('tp').classList.toggle('act',t==='p')}
+function setL(l){S.lang=l;sv();rnd()}
+function setT(t,e){S.theme=t;sv();document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('#sth button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act')}
+function setG(g,e){S.gender=g;sv();document.querySelectorAll('#sgen button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
+function setGl(g,e){S.goal=g;sv();document.querySelectorAll('#sgl button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
+function setV(k,v){S[k]=Number(v);sv();rnd()}
+function addW(m){S.water+=m;sv();rnd()}
+function rstW(){S.water=0;sv();rnd()}
+function rstF(){S.cal=0;S.p=0;S.f=0;S.c=0;sv();rnd()}
+function rnd(){
+var L=T[S.lang]||T.ru;document.body.classList.toggle('dark',S.theme==='dark');document.getElementById('sl').value=S.lang;
+var bmr=10*S.weight+6.25*S.height-5*S.age+(S.gender==='male'?5:-161),gm=S.goal==='lose'?.85:(S.goal==='gain'?1.15:1),nC=Math.max(0,Math.round(bmr*S.act*gm)),nP=Math.round(S.weight*(S.goal==='lose'?2:1.6)),nF=Math.round(S.weight*.9),nCa=Math.round(Math.max(0,nC-nP*4-nF*9)/4),nW=S.weight*(S.gender==='male'?35:31)+(S.act>=1.725?500:0);
+var ids={td:L.td,tp:L.tp,lf:L.sf,lc:L.cal,lp:L.p,lfa:L.f,lca:L.c,ba:L.add,lw:L.sw,lwt:L.wt,w2:'+200 '+L.ml,w3:'+350 '+L.ml,w5:'+500 '+L.ml,la:L.app,ll:L.lg,lt:L.th,thl:L.thl,thd:L.thd,ln:L.nm,lnc:L.cal,np:L.p,nf:L.f,nca:L.c,lnw:L.nw,lb:L.bd,lg:L.gn,gm:L.gm,gf:L.gf,lage:L.ag,lwei:L.we,lhei:L.he,lacs:L.ac,lgl:L.gl,gl1:L.g1,gl2:L.g2,gl3:L.g3,lact:L.at,a1:L.a1,a2:L.a2,a3:L.a3,a4:L.a4,a5:L.a5};
+for(var k in ids)document.getElementById(k).innerText=ids[k];
+document.getElementById('vc').innerText=S.cal+' / '+nC+' '+L.kc;document.getElementById('bc').style.width=Math.min(100,S.cal/nC*100)+'%';
+document.getElementById('vp').innerText=S.p+' / '+nP+' '+L.g;document.getElementById('vf').innerText=S.f+' / '+nF+' '+L.g;document.getElementById('vca').innerText=S.c+' / '+nCa+' '+L.g;
+document.getElementById('vwt').innerText=(S.water/1000).toFixed(2)+' / '+(nW/1000).toFixed(1)+' '+L.l;document.getElementById('bwt').style.width=Math.min(100,S.water/nW*100)+'%';
+document.getElementById('nc').innerText=nC+' '+L.kc;document.getElementById('npv').innerText=nP+' '+L.g;document.getElementById('nfv').innerText=nF+' '+L.g;document.getElementById('ncv').innerText=nCa+' '+L.g;document.getElementById('nwv').innerText=(nW/1000).toFixed(1)+' '+L.l;
+document.getElementById('rage').value=S.age;document.getElementById('vage').innerText=S.age+' '+L.yr;document.getElementById('rwei').value=S.weight;document.getElementById('vwei').innerText=S.weight+' '+L.kg;document.getElementById('rhei').value=S.height;document.getElementById('vhei').innerText=S.height+' '+L.cm;document.getElementById('sact').value=S.act;
+}
+function openM(){
+var L=T[S.lang]||T.ru,ids={mcan:L.cn,mtit:L.mt,mok:L.ok,mcat:L.ct,mprod:L.pr,mcook:L.ck,c1:L.c1,c2:L.c2,c3:L.c3,c4:L.c4,c5:L.c5,ws1:L.w1,ws2:L.w2,mgr:L.gr,rrawl:L.rr,rcookl:L.rc,rtot:L.tt,rp:L.p,rf:L.f,rc:L.c,mpl:L.p,mfl:L.f,mcl:L.c};
+for(var k in ids)document.getElementById(k).innerText=ids[k];
+var sc=document.getElementById('scat');sc.innerHTML='';
+for(var k in L.cats){var o=document.createElement('option');o.value=k;o.innerText=L.cats[k];sc.appendChild(o)}
+var mo=document.createElement('option');mo.value='man';mo.innerText=L.mn;sc.appendChild(mo);
+document.getElementById('mod').classList.add('show');chCat();
+}
+function closeM(){document.getElementById('mod').classList.remove('show')}
+function chCat(){
+var c=document.getElementById('scat').value,m=c==='man';
+document.getElementById('dbbox').classList.toggle('hide',m);document.getElementById('manbox').classList.toggle('hide',!m);document.getElementById('thres').classList.toggle('hide',m);document.getElementById('o100').classList.toggle('hide',m);
+if(m){calcM();return}
+var sp=document.getElementById('sprod');sp.innerHTML='';
+DB.filter(function(x){return x.cat===c}).forEach(function(i){var o=document.createElement('option');o.value=i.id;o.innerText=i.n[S.lang]||i.n.en;sp.appendChild(o)});
+var th=['gr','mt','sf','vg'].indexOf(c)!==-1;document.getElementById('thbox').classList.toggle('hide',!th);document.getElementById('thres').classList.toggle('hide',!th);document.getElementById('scook').value=c==='gr'?'boil':'egrill';document.getElementById('igr').value=c==='sp'?30:100;calc();
+}
+function setWS(m,e){ws=m;document.querySelectorAll('#sws button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');calc()}
+function calc(){
+var L=T[S.lang]||T.ru,pid=document.getElementById('sprod').value,i=DB.find(function(x){return x.id===pid});if(!i)return;
+var th=['gr','mt','sf','vg'].indexOf(i.cat)!==-1,m=document.getElementById('scook').value,r=i.r;
+if(th){if(i.cat==='gr')r=m==='boil'?i.r:(m==='bake'?i.r*.9:(m==='fry'?1.15:.95));else if(i.cat==='vg')r=m==='boil'?.95:(m==='bake'?.82:(m==='egrill'?.78:(m==='fry'?.75:.72)));else r=m==='boil'?i.r:(m==='bake'?i.r*.95:(m==='egrill'?i.r*.91:(m==='fry'?i.r*.89:i.r*.87)))}
+var gr=parseFloat(String(document.getElementById('igr').value).replace(',','.'))||0,rw=gr,ck=gr*r;if(th&&ws==='cook'){ck=gr;rw=r>0?gr/r:gr}
+var k=rw/100;cur={k:Math.round(i.k*k),p:Math.round(i.p*k),f:Math.round(i.f*k),c:Math.round(i.c*k)};
+document.getElementById('oraw').innerText=Math.round(rw)+' '+L.g;document.getElementById('ocook').innerText=Math.round(ck)+' '+L.g+' (x'+r.toFixed(2)+')';
+var inf=L.p1r+' '+i.k+' '+L.kc+' ('+L.p[0]+':'+i.p+' '+L.f[0]+':'+i.f+' '+L.c[0]+':'+i.c+')';
+if(th&&r!==1){var cf=1/r;inf+=' | '+L.p1c+' '+Math.round(i.k*cf)+' '+L.kc+' ('+L.p[0]+':'+(i.p*cf).toFixed(1)+' '+L.f[0]+':'+(i.f*cf).toFixed(1)+' '+L.c[0]+':'+(i.c*cf).toFixed(1)+')'}
+document.getElementById('o100').innerText=inf;document.getElementById('okcal').innerText=cur.k+' '+L.kc;document.getElementById('op').innerText=cur.p+' '+L.g;document.getElementById('of').innerText=cur.f+' '+L.g;document.getElementById('oc').innerText=cur.c+' '+L.g;
+}
+function calcM(){
+var L=T[S.lang]||T.ru,p=Math.round(parseFloat(document.getElementById('mp').value)||0),f=Math.round(parseFloat(document.getElementById('mf').value)||0),c=Math.round(parseFloat(document.getElementById('mc').value)||0),k=p*4+f*9+c*4;
+cur={k:k,p:p,f:f,c:c};document.getElementById('okcal').innerText=k+' '+L.kc;document.getElementById('op').innerText=p+' '+L.g;document.getElementById('of').innerText=f+' '+L.g;document.getElementById('oc').innerText=c+' '+L.g;
+}
+function addM(){S.cal+=cur.k;S.p+=cur.p;S.f+=cur.f;S.c+=cur.c;sv();rnd();closeM()}
+rnd();document.getElementById('st').innerText='Всё работает';document.getElementById('st').style.color='#34c759';
+</script>
+</body>
+</html>
