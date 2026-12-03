@@ -35,6 +35,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
@@ -48,6 +49,16 @@
     .container {
       max-width: 500px;
       margin: 0 auto;
+    }
+    #err-box {
+      display: none;
+      background: #ff3b30;
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
     }
     .top-nav {
       display: flex;
@@ -208,7 +219,7 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.65);
       z-index: 999;
       display: none;
       align-items: flex-end;
@@ -221,7 +232,7 @@
       width: 100%;
       max-width: 500px;
       margin: 0 auto;
-      height: 90vh;
+      height: 92vh;
       border-radius: 20px 20px 0 0;
       padding: 16px;
       overflow-y: auto;
@@ -236,10 +247,21 @@
       margin-bottom: 12px;
     }
   </style>
+  <script>
+    window.onerror = function(msg, url, line) {
+      var box = document.getElementById("err-box");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Ошибка: " + msg + " (строка " + line + ")";
+      }
+    };
+  </script>
 </head>
 <body>
 
 <div class="container">
+  <div id="err-box"></div>
+
   <div class="top-nav">
     <button type="button" id="nav-diary" class="active">🍴 Дневник</button>
     <button type="button" id="nav-profile">👤 Профиль</button>
@@ -329,14 +351,3 @@
       <div class="grid-3">
         <div class="badge" style="background:rgba(255,59,48,0.12)"><div id="np-lbl">Белки</div><div id="norm-p" style="color:var(--red)">120 г</div></div>
         <div class="badge" style="background:rgba(255,149,0,0.12)"><div id="nf-lbl">Жиры</div><div id="norm-f" style="color:var(--orange)">65 г</div></div>
-        <div class="badge" style="background:rgba(52,199,89,0.12)"><div id="nc-lbl">Углеводы</div><div id="norm-c" style="color:var(--green)">250 г</div></div>
-      </div>
-      <div class="row" style="margin-bottom:0">
-        <strong style="color:var(--cyan)" id="lbl-norm-w">💧 Норма воды:</strong>
-        <strong style="color:var(--cyan)" id="norm-w">2.6 л</strong>
-      </div>
-    </div>
-
-    <div class="sec-title" id="lbl-sec-body">Параметры тела</div>
-    <div class="card">
-      <div class="field">
