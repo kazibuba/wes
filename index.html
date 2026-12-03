@@ -2,157 +2,180 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>КБЖУ Трекер</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sec:#8e8e93;--inp:#e5e5ea;--blue:#007aff;--org:#ff9500;--red:#ff3b30;--grn:#34c759;--cyn:#00a2e8}
-body.dark{--bg:#000;--card:#1c1c1e;--text:#fff;--sec:#98989f;--inp:#2c2c2e;--blue:#0a84ff}
-*{box-sizing:border-box;font-family:-apple-system,sans-serif}
-body{margin:0;padding:16px;background:var(--bg);color:var(--text);padding-bottom:60px}
-.wrap{max-width:480px;margin:0 auto}
-.tabs{display:flex;background:var(--inp);padding:4px;border-radius:12px;margin-bottom:16px;gap:4px}
-.tab{flex:1;border:none;background:transparent;color:var(--text);padding:12px;font-size:16px;font-weight:700;border-radius:9px}
-.tab.act{background:var(--card);color:var(--blue)}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
-.tit{font-size:12px;text-transform:uppercase;color:var(--sec);margin:0 0 8px 8px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.bar{height:10px;background:var(--inp);border-radius:10px;overflow:hidden;margin-bottom:14px}
-.fill{height:100%;width:0%;transition:.2s}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-.box{padding:10px 4px;border-radius:10px;text-align:center}
-.box span{display:block;font-size:12px;color:var(--sec);margin-bottom:4px}
-.box b{font-size:14px}
-.btns{display:flex;gap:8px}
-button.btn{flex:1;background:rgba(0,122,255,.15);color:var(--blue);border:none;padding:14px;border-radius:12px;font-weight:700;font-size:15px}
-button.bw{background:rgba(0,162,232,.15);color:var(--cyn);padding:14px 4px}
-button.br{flex:0 0 50px;background:var(--inp);color:var(--sec)}
-.fld{margin-bottom:14px}
-.fld label{display:block;font-size:13px;color:var(--sec);margin-bottom:6px;font-weight:600}
-select,input[type=number]{width:100%;padding:12px;font-size:16px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
-input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
-.seg{display:flex;background:var(--inp);padding:3px;border-radius:10px;gap:4px}
-.seg button{flex:1;border:none;background:transparent;color:var(--text);padding:10px 4px;border-radius:8px;font-size:13px;font-weight:600}
-.seg button.act{background:var(--card)}
-.hide{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:none;align-items:flex-end}
-.modal.show{display:flex}
-.sheet{background:var(--bg);width:100%;max-width:480px;margin:0 auto;height:90vh;border-radius:20px 20px 0 0;padding:16px;overflow-y:auto}
+  :root {
+    --bg: #f2f2f7; --card: #ffffff; --text: #000000; --sec: #8e8e93;
+    --inp: #e5e5ea; --blue: #007aff; --org: #ff9500; --red: #ff3b30;
+    --grn: #34c759; --cyn: #00a2e8;
+  }
+  body.dark {
+    --bg: #000000; --card: #1c1c1e; --text: #ffffff; --sec: #98989f;
+    --inp: #2c2c2e; --blue: #0a84ff;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .tabs { display: flex; background: var(--inp); padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px; }
+  .tab { flex: 1; border: none; background: transparent; color: var(--text); padding: 12px; font-size: 16px; font-weight: 700; border-radius: 9px; }
+  .tab.act { background: var(--card); color: var(--blue); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .tit { font-size: 12px; text-transform: uppercase; color: var(--sec); margin: 0 0 8px 8px; font-weight: 600; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .bar { height: 10px; background: var(--inp); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+  .fill { height: 100%; width: 0%; transition: 0.2s; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .box { padding: 10px 4px; border-radius: 10px; text-align: center; }
+  .box span { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; }
+  .box b { font-size: 14px; }
+  .btns { display: flex; gap: 8px; }
+  button.btn { flex: 1; background: rgba(0,122,255,0.15); color: var(--blue); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+  button.bw { background: rgba(0,162,232,0.15); color: var(--cyn); padding: 14px 4px; }
+  button.br { flex: 0 0 50px; background: var(--inp); color: var(--sec); }
+  .fld { margin-bottom: 14px; }
+  .fld label { display: block; font-size: 13px; color: var(--sec); margin-bottom: 6px; font-weight: 600; }
+  select, input[type=number] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: none; background: var(--inp); color: var(--text); font-weight: 600; }
+  input[type=range] { width: 100%; height: 36px; accent-color: var(--blue); }
+  .seg { display: flex; background: var(--inp); padding: 3px; border-radius: 10px; gap: 4px; }
+  .seg button { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .seg button.act { background: var(--card); }
+  .hide { display: none !important; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; display: none; align-items: flex-end; }
+  .modal.show { display: flex; }
+  .sheet { background: var(--bg); width: 100%; max-width: 480px; margin: 0 auto; height: 90vh; border-radius: 20px 20px 0 0; padding: 16px; overflow-y: auto; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<div id="st" style="text-align:center;font-size:11px;color:var(--sec);margin-bottom:8px">Загрузка...</div>
-<div class="tabs">
-<button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
-<button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
-</div>
+  <div id="st" style="text-align:center; font-size:12px; color:var(--sec); margin-bottom:8px;">Загрузка v11...</div>
+  <div class="tabs">
+    <button type="button" class="tab act" id="td" onclick="tab('d')">🍴 Дневник</button>
+    <button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
+  </div>
 
-<div id="pd">
-<div class="tit" id="lf">Питание сегодня</div>
-<div class="card">
-<div class="row"><b style="color:var(--org)" id="lc">🔥 Калории:</b><b id="vc">0 / 2000 ккал</b></div>
-<div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
-<div class="grid">
-<div class="box" style="background:rgba(255,59,48,.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
-<div class="box" style="background:rgba(255,149,0,.12)"><span id="lfa">Жиры</span><b id="vf" style="color:var(--org)">0 / 65 г</b></div>
-<div class="box" style="background:rgba(52,199,89,.12)"><span id="lca">Углеводы</span><b id="vca" style="color:var(--grn)">0 / 250 г</b></div>
-</div>
-<div class="btns">
-<button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
-<button type="button" class="btn br" onclick="rstF()">↺</button>
-</div>
-</div>
-<div class="tit" id="lw">Водный баланс</div>
-<div class="card">
-<div class="row"><b style="color:var(--cyn)" id="lwt">💧 Выпито сегодня:</b><b id="vwt" style="color:var(--cyn)">0.00 / 2.6 л</b></div>
-<div class="bar"><div class="fill" id="bwt" style="background:var(--cyn)"></div></div>
-<div class="btns">
-<button type="button" class="btn bw" onclick="addW(200)" id="w2">+200 мл</button>
-<button type="button" class="btn bw" onclick="addW(350)" id="w3">+350 мл</button>
-<button type="button" class="btn bw" onclick="addW(500)" id="w5">+500 мл</button>
-<button type="button" class="btn br" onclick="rstW()">↺</button>
-</div>
-</div>
-</div>
+  <div id="pd">
+    <div class="tit" id="lf">Питание сегодня</div>
+    <div class="card">
+      <div class="row"><b style="color:var(--org)" id="lc">🔥 Калории:</b><b id="vc">0 / 2000 ккал</b></div>
+      <div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
+      <div class="grid">
+        <div class="box" style="background:rgba(255,59,48,0.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
+        <div class="box" style="background:rgba(255,149,0,0.12)"><span id="lfa">Жиры</span><b id="vf" style="color:var(--org)">0 / 65 г</b></div>
+        <div class="box" style="background:rgba(52,199,89,0.12)"><span id="lca">Углеводы</span><b id="vca" style="color:var(--grn)">0 / 250 г</b></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
+        <button type="button" class="btn br" onclick="rstF()">↺</button>
+      </div>
+    </div>
 
-<div id="pp" class="hide">
-<div class="tit" id="la">Язык и тема</div>
-<div class="card">
-<div class="fld"><label id="ll">Язык</label>
-<select id="sl" onchange="setL(this.value)">
-<option value="ru">🇷🇺 Русский</option><option value="uk">🇺🇦 Українська</option><option value="pl">🇵🇱 Polski</option><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option>
-</select>
-</div>
-<div class="fld"><label id="lt">Тема</label>
-<div class="seg" id="sth"><button type="button" class="act" onclick="setT('light',this)" id="thl">Светлая</button><button type="button" onclick="setT('dark',this)" id="thd">Тёмная</button></div>
-</div>
-</div>
+    <div class="tit" id="lw">Водный баланс</div>
+    <div class="card">
+      <div class="row"><b style="color:var(--cyn)" id="lwt">💧 Выпито сегодня:</b><b id="vwt" style="color:var(--cyn)">0.00 / 2.6 л</b></div>
+      <div class="bar"><div class="fill" id="bwt" style="background:var(--cyn)"></div></div>
+      <div class="btns">
+        <button type="button" class="btn bw" onclick="addW(200)" id="w2">+200 мл</button>
+        <button type="button" class="btn bw" onclick="addW(350)" id="w3">+350 мл</button>
+        <button type="button" class="btn bw" onclick="addW(500)" id="w5">+500 мл</button>
+        <button type="button" class="btn br" onclick="rstW()">↺</button>
+      </div>
+    </div>
+  </div>
 
-<div class="tit" id="ln">Ваша норма</div>
-<div class="card">
-<div class="row"><b id="lnc">Калории:</b><b style="color:var(--blue);font-size:18px" id="nc">2000 ккал</b></div>
-<div class="grid">
-<div class="box" style="background:rgba(255,59,48,.12)"><span id="np">Белки</span><b id="npv" style="color:var(--red)">120 г</b></div>
-<div class="box" style="background:rgba(255,149,0,.12)"><span id="nf">Жиры</span><b id="nfv" style="color:var(--org)">65 г</b></div>
-<div class="box" style="background:rgba(52,199,89,.12)"><span id="nca">Углеводы</span><b id="ncv" style="color:var(--grn)">250 г</b></div>
-</div>
-<div class="row" style="margin:0"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
-</div>
+  <div id="pp" class="hide">
+    <div class="tit" id="la">Язык и тема</div>
+    <div class="card">
+      <div class="fld">
+        <label id="ll">Язык</label>
+        <select id="sl" onchange="setL(this.value)">
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="pl">🇵🇱 Polski</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label id="lt">Тема</label>
+        <div class="seg" id="sth">
+          <button type="button" class="act" onclick="setT('light',this)" id="thl">Светлая</button>
+          <button type="button" onclick="setT('dark',this)" id="thd">Тёмная</button>
+        </div>
+      </div>
+    </div>
 
-<div class="tit" id="lb">Параметры тела</div>
-<div class="card">
-<div class="fld"><label id="lg">Пол</label>
-<div class="seg" id="sgen"><button type="button" class="act" onclick="setG('male',this)" id="gm">Мужской</button><button type="button" onclick="setG('female',this)" id="gf">Женский</button></div>
-</div>
-<div class="fld"><div class="row"><label id="lage" style="margin:0">Возраст</label><b id="vage">25 лет</b></div><input type="range" id="rage" min="10" max="100" value="25" oninput="setV('age',this.value)"></div>
-<div class="fld"><div class="row"><label id="lwei" style="margin:0">Вес</label><b id="vwei">75 кг</b></div><input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)"></div>
-<div class="fld"><div class="row"><label id="lhei" style="margin:0">Рост</label><b id="vhei">175 см</b></div><input type="range" id="rhei" min="120" max="230" value="175" oninput="setV('height',this.value)"></div>
-</div>
+    <div class="tit" id="ln">Ваша норма</div>
+    <div class="card">
+      <div class="row"><b id="lnc">Калории:</b><b style="color:var(--blue); font-size:18px" id="nc">2000 ккал</b></div>
+      <div class="grid">
+        <div class="box" style="background:rgba(255,59,48,0.12)"><span id="np">Белки</span><b id="npv" style="color:var(--red)">120 г</b></div>
+        <div class="box" style="background:rgba(255,149,0,0.12)"><span id="nf">Жиры</span><b id="nfv" style="color:var(--org)">65 г</b></div>
+        <div class="box" style="background:rgba(52,199,89,0.12)"><span id="nca">Углеводы</span><b id="ncv" style="color:var(--grn)">250 г</b></div>
+      </div>
+      <div class="row" style="margin:0"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
+    </div>
 
-<div class="tit" id="lacs">Цель и активность</div>
-<div class="card">
-<div class="fld"><label id="lgl">Цель</label>
-<div class="seg" id="sgl"><button type="button" onclick="setGl('lose',this)" id="gl1">Похудение</button><button type="button" class="act" onclick="setGl('maintain',this)" id="gl2">Поддержание</button><button type="button" onclick="setGl('gain',this)" id="gl3">Набор массы</button></div>
-</div>
-<div class="fld"><label id="lact">Активность</label>
-<select id="sact" onchange="setV('act',this.value)">
-<option value="1.2" id="a1">Минимальная</option><option value="1.375" id="a2">Низкая</option><option value="1.55" selected id="a3">Средняя</option><option value="1.725" id="a4">Высокая</option><option value="1.9" id="a5">Экстремальная</option>
-</select>
-</div>
-</div>
-</div>
+    <div class="tit" id="lb">Параметры тела</div>
+    <div class="card">
+      <div class="fld">
+        <label id="lg">Пол</label>
+        <div class="seg" id="sgen">
+          <button type="button" class="act" onclick="setG('male',this)" id="gm">Мужской</button>
+          <button type="button" onclick="setG('female',this)" id="gf">Женский</button>
+        </div>
+      </div>
+      <div class="fld">
+        <div class="row"><label id="lage" style="margin:0">Возраст</label><b id="vage">25 лет</b></div>
+        <input type="range" id="rage" min="10" max="100" value="25" oninput="setV('age',this.value)">
+      </div>
+      <div class="fld">
+        <div class="row"><label id="lwei" style="margin:0">Вес</label><b id="vwei">75 кг</b></div>
+        <input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)">
+      </div>
+      <div class="fld">
+        <div class="row"><label id="lhei" style="margin:0">Рост</label><b id="vhei">175 см</b></div>
+        <input type="range" id="rhei" min="120" max="230" value="175" oninput="setV('height',this.value)">
+      </div>
+    </div>
+
+    <div class="tit" id="lacs">Цель и активность</div>
+    <div class="card">
+      <div class="fld">
+        <label id="lgl">Цель</label>
+        <div class="seg" id="sgl">
+          <button type="button" onclick="setGl('lose',this)" id="gl1">Похудение</button>
+          <button type="button" class="act" onclick="setGl('maintain',this)" id="gl2">Поддержание</button>
+          <button type="button" onclick="setGl('gain',this)" id="gl3">Набор массы</button>
+        </div>
+      </div>
+      <div class="fld">
+        <label id="lact">Активность</label>
+        <select id="sact" onchange="setV('act',this.value)">
+          <option value="1.2" id="a1">Минимальная</option>
+          <option value="1.375" id="a2">Низкая</option>
+          <option value="1.55" selected id="a3">Средняя</option>
+          <option value="1.725" id="a4">Высокая</option>
+          <option value="1.9" id="a5">Экстремальная</option>
+        </select>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="modal" id="mod">
-<div class="sheet">
-<div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--inp)">
-<button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeM()" id="mcan">Отмена</button>
-<b id="mtit">Добавить еду</b>
-<button type="button" class="btn" style="flex:0 0 95px;padding:8px" onclick="addM()" id="mok">Добавить</button>
-</div>
-<div class="card">
-<div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
-<div id="dbbox">
-<div class="fld"><label id="mprod">Продукт</label><select id="sprod" onchange="calc()"></select></div>
-<div id="thbox">
-<div class="fld"><label id="mcook">Приготовление</label>
-<select id="scook" onchange="calc()">
-<option value="boil" id="c1">💧 Варка</option><option value="fry" id="c2">🍳 Жарка</option><option value="bake" id="c3">♨️ Запекание</option><option value="egrill" id="c4">🥩 Электрогриль</option><option value="air" id="c5">🌪️ Аэрогриль</option>
-</select>
-</div>
-<div class="fld"><div class="seg" id="sws"><button type="button" class="act" onclick="setWS('raw',this)" id="ws1">Сухой / Сырой</button><button type="button" onclick="setWS('cook',this)" id="ws2">Готовый</button></div></div>
-</div>
-<div class="fld"><label id="mgr">Масса (г)</label><input type="number" id="igr" value="100" oninput="calc()"></div>
-</div>
-<div id="manbox" class="hide">
-<div class="fld"><label id="mpl">Белки (г)</label><input type="number" id="mp" placeholder="0" oninput="calcM()"></div>
-<div class="fld"><label id="mfl">Жиры (г)</label><input type="number" id="mf" placeholder="0" oninput="calcM()"></div>
-<div class="fld"><label id="mcl">Углеводы (г)</label><input type="number" id="mc" placeholder="0" oninput="calcM()"></div>
-</div>
-</div>
-<div class="card">
-<div id="thres">
-<div class="row"><span style="color:var(--sec)" id="rrawl">В сухом / сыром:</span><b id="oraw">100 г</b></div>
-<div class="row"><span style="color:var(--sec)" id="rcookl">В готовом:</span><b id="ocook">250 г</b></div>
-</div>
-<div id="o100" style="font-size:12px;color:var(--sec);margin-bottom:12px;line-height:1.4"></div>
+  <div class="sheet">
+    <div class="row" style="padding-bottom:12px; border-bottom:1px solid var(--inp)">
+      <button type="button" class="btn br" style="flex:0 0 85px; padding:8px" onclick="closeM()" id="mcan">Отмена</button>
+      <b id="mtit">Добавить еду</b>
+      <button type="button" class="btn" style="flex:0 0 95px; padding:8px" onclick="addM()" id="mok">Добавить</button>
+    </div>
+    <div class="card">
+      <div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
+      <div id="dbbox">
+        <div class="fld"><label id="mprod">Продукт</label><select id="sprod" onchange="calc()"></select></div>
+        <div id="thbox">
+          <div class="fld">
+            <label id="mcook">Приготовление</label>
+            <select id="scook" onchange="calc()">
+              <option value="boil" id="c1">💧 Варка</option>
