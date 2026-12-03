@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>КБЖУ Трекер</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sec:#8e8e93;--inp:#e5e5ea;--blue:#007aff;--org:#ff9500;--red:#ff3b30;--grn:#34c759;--cyn:#00a2e8}
-body.dark{--bg:#000;--card:#1c1c1e;--text:#fff;--sec:#98989f;--inp:#2c2c2e;--blue:#0a84ff}
+:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sec:#8e8e93;--inp:#e5e5ea;--blue:#007aff;--org:#ff9500;--red:#ff3b30;--grn:#34c759;--cyn:#00a2e8;--pur:#af52de;--ind:#5856d6}
+body.dark{--bg:#000;--card:#1c1c1e;--text:#fff;--sec:#98989f;--inp:#2c2c2e;--blue:#0a84ff;--ind:#5e5ce6}
 *{box-sizing:border-box;font-family:-apple-system,sans-serif}
 body{margin:0;padding:16px;background:var(--bg);color:var(--text);padding-bottom:60px}
 .wrap{max-width:480px;margin:0 auto}
@@ -16,20 +16,22 @@ body{margin:0;padding:16px;background:var(--bg);color:var(--text);padding-bottom
 .tab.act{background:var(--card);color:var(--blue)}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
 .tit{font-size:12px;text-transform:uppercase;color:var(--sec);margin:0 0 8px 8px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.bar{height:10px;background:var(--inp);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bar{height:10px;background:var(--inp);border-radius:10px;overflow:hidden;margin:10px 0 14px}
 .fill{height:100%;width:0%;transition:.2s}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .box{padding:10px 4px;border-radius:10px;text-align:center}
 .box span{display:block;font-size:12px;color:var(--sec);margin-bottom:4px}
 .box b{font-size:14px}
 .btns{display:flex;gap:8px}
-button.btn{flex:1;background:rgba(0,122,255,.15);color:var(--blue);border:none;padding:14px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
-button.bw{background:rgba(0,162,232,.15);color:var(--cyn);padding:14px 4px}
-button.br{flex:0 0 50px;background:var(--inp);color:var(--sec)}
+button.btn{flex:1;background:rgba(0,122,255,.15);color:var(--blue);border:none;padding:13px 6px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+button.bw{background:rgba(0,162,232,.15);color:var(--cyn)}
+button.bg{background:rgba(52,199,89,.15);color:var(--grn)}
+button.bp{background:rgba(175,82,222,.15);color:var(--pur)}
+button.br{flex:0 0 46px;background:var(--inp);color:var(--sec)}
 .fld{margin-bottom:14px}
 .fld label{display:block;font-size:13px;color:var(--sec);margin-bottom:6px;font-weight:600}
-select,input[type=number]{width:100%;padding:12px;font-size:15px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
+select,input[type=number],input[type=text]{width:100%;padding:11px;font-size:15px;border-radius:10px;border:none;background:var(--inp);color:var(--text);font-weight:600}
 input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .seg{display:flex;background:var(--inp);padding:3px;border-radius:10px;gap:4px}
 .seg button{flex:1;border:none;background:transparent;color:var(--text);padding:10px 4px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
@@ -38,6 +40,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:none;align-items:flex-end}
 .modal.show{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:480px;margin:0 auto;height:90vh;border-radius:20px 20px 0 0;padding:16px;overflow-y:auto}
+.wrow{display:flex;gap:8px;align-items:center}
+.wrow input{flex:1}
+.sub{font-size:12px;color:var(--sec);margin-bottom:10px;line-height:1.35}
+.pill{display:flex;justify-content:space-between;background:var(--inp);padding:8px 12px;border-radius:10px;font-size:12px;margin-bottom:6px}
 </style>
 </head>
 <body class="notranslate">
@@ -49,7 +55,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div id="pd">
 <div class="tit" id="lf">Питание сегодня</div>
 <div class="card">
-<div class="row"><b style="color:var(--org)" id="lc">🔥 Калории:</b><b id="vc">0 / 2000 ккал</b></div>
+<div class="row"><b style="color:var(--org)" id="lc">🔥 Съедено / Итого план:</b><b id="vc">0 / 2000 ккал</b></div>
+<div class="pill"><span id="lbasep">Основной план:</span><b id="vbasep">2000 ккал</b></div>
+<div class="pill" style="background:rgba(52,199,89,.12);color:var(--grn)"><span id="lactp">+ Активность сегодня:</span><b id="vactp">+0 ккал</b></div>
 <div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
 <div class="grid">
 <div class="box" style="background:rgba(255,59,48,.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
@@ -60,6 +68,17 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
 <button type="button" class="btn br" onclick="rstF()">↺</button>
 </div>
+</div>
+<div class="tit" id="lda">Дополнительная активность за день</div>
+<div class="card">
+<div class="row"><b style="color:var(--grn)" id="ldat">🏃 Бонус к плану:</b><b id="vda" style="color:var(--grn)">+0 ккал</b></div>
+<div class="sub" id="dasum">Шаги: 0 • Тренировки: 0 мин</div>
+<div class="btns" style="margin-bottom:8px">
+<button type="button" class="btn bg" onclick="addSt(2000)" id="st2">+2000 шагов</button>
+<button type="button" class="btn bg" onclick="addSt(5000)" id="st5">+5000 шагов</button>
+<button type="button" class="btn br" onclick="rstDA()">↺</button>
+</div>
+<button type="button" class="btn bg" style="width:100%" onclick="openA()" id="bada">＋ Шаги / Тренировка</button>
 </div>
 <div class="tit" id="lw">Водный баланс</div>
 <div class="card">
@@ -72,54 +91,67 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <button type="button" class="btn br" onclick="rstW()">↺</button>
 </div>
 </div>
+<div class="tit" id="lslp">Восстановление и сон</div>
+<div class="card">
+<div class="row"><b style="color:var(--ind)" id="lslpt">😴 Рекомендуемый сон:</b><b id="vslpd" style="color:var(--ind)">7.5–8.5 ч</b></div>
+<div class="sub" style="margin:0" id="slpnote">С учётом возраста и дневной нагрузки</div>
+</div>
+<div class="tit" id="lwp">Прогресс веса</div>
+<div class="card">
+<div class="row"><b style="color:var(--pur)" id="lwst">⚖️ Путь к цели:</b><b id="vwpr" style="color:var(--pur)">75.0 → 70.0 кг (0%)</b></div>
+<div class="bar"><div class="fill" id="bwp" style="background:var(--pur)"></div></div>
+<div class="sub" id="wdiff">Старт: 75.0 кг • Осталось: 5.0 кг</div>
+<div class="wrow">
+<input type="number" step="0.1" id="iwcur" placeholder="75.0">
+<button type="button" class="btn bp" style="flex:0 0 120px" onclick="logW()" id="bwlog">Записать</button>
+<button type="button" class="btn br" onclick="rstWP()">↺</button>
+</div>
+</div>
 </div>
 <div id="pp" class="hide">
 <div class="tit" id="la">Язык и тема</div>
 <div class="card">
 <div class="fld"><label id="ll">Язык</label>
 <select id="sl" onchange="setL(this.value)">
-<option value="ru">Русский</option>
-<option value="uk">Українська</option>
-<option value="pl">Polski</option>
-<option value="en">English</option>
-<option value="de">Deutsch</option>
+<option value="ru">Русский</option><option value="uk">Українська</option><option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option>
 </select>
 </div>
 <div class="fld"><label id="lt">Тема</label>
 <div class="seg" id="sth"><button type="button" class="act" onclick="setT('light',this)" id="thl">Светлая</button><button type="button" onclick="setT('dark',this)" id="thd">Тёмная</button></div>
 </div>
 </div>
-<div class="tit" id="ln">Ваша норма</div>
+<div class="tit" id="ln">Ваш основной план (без доп. тренировок)</div>
 <div class="card">
-<div class="row"><b id="lnc">Калории:</b><b style="color:var(--blue);font-size:18px" id="nc">2000 ккал</b></div>
+<div class="row"><b id="lnc">Калории (основной план):</b><b style="color:var(--blue);font-size:18px" id="nc">2000 ккал</b></div>
+<div class="sub" id="gplan">План: -5.0 кг за 10 нед (-550 ккал/день)</div>
 <div class="grid">
 <div class="box" style="background:rgba(255,59,48,.12)"><span id="np">Белки</span><b id="npv" style="color:var(--red)">120 г</b></div>
 <div class="box" style="background:rgba(255,149,0,.12)"><span id="nf">Жиры</span><b id="nfv" style="color:var(--org)">65 г</b></div>
 <div class="box" style="background:rgba(52,199,89,.12)"><span id="nca">Углеводы</span><b id="ncv" style="color:var(--grn)">250 г</b></div>
 </div>
-<div class="row" style="margin:0"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
+<div class="row"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
+<div class="row" style="margin:0"><b style="color:var(--ind)" id="lnslp">😴 Рекомендуемый сон:</b><b style="color:var(--ind)" id="nslpv">7.5–8.5 ч</b></div>
 </div>
-<div class="tit" id="lb">Параметры тела</div>
+<div class="tit" id="lb">Параметры и план по весу</div>
 <div class="card">
 <div class="fld"><label id="lg">Пол</label>
 <div class="seg" id="sgen"><button type="button" class="act" onclick="setG('male',this)" id="gm">Мужской</button><button type="button" onclick="setG('female',this)" id="gf">Женский</button></div>
 </div>
 <div class="fld"><div class="row"><label id="lage" style="margin:0">Возраст</label><b id="vage">25 лет</b></div><input type="range" id="rage" min="10" max="100" value="25" oninput="setV('age',this.value)"></div>
-<div class="fld"><div class="row"><label id="lwei" style="margin:0">Вес</label><b id="vwei">75 кг</b></div><input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)"></div>
 <div class="fld"><div class="row"><label id="lhei" style="margin:0">Рост</label><b id="vhei">175 см</b></div><input type="range" id="rhei" min="120" max="230" value="175" oninput="setV('height',this.value)"></div>
+<div class="fld"><div class="row"><label id="lswei" style="margin:0">Начальный вес (со скольки)</label><b id="vswei">75 кг</b></div><input type="range" id="rswei" min="30" max="250" value="75" oninput="setSW(this.value)"></div>
+<div class="fld"><div class="row"><label id="lwei" style="margin:0">Текущий вес</label><b id="vwei">75 кг</b></div><input type="range" id="rwei" min="30" max="250" value="75" oninput="setV('weight',this.value)"></div>
+<div class="fld"><div class="row"><label id="ltwei" style="margin:0">Целевой вес (до скольки)</label><b id="vtwei">70 кг</b></div><input type="range" id="rtwei" min="30" max="250" value="70" oninput="setV('tweight',this.value)"></div>
+<div class="fld"><div class="row"><label id="lwks" style="margin:0">Срок достижения цели</label><b id="vwks">10 нед</b></div><input type="range" id="rwks" min="2" max="52" value="10" oninput="setV('weeks',this.value)"></div>
 </div>
-<div class="tit" id="lacs">Цель и активность</div>
+<div class="tit" id="lacs">Диета и образ жизни</div>
 <div class="card">
-<div class="fld"><label id="lgl">Цель</label>
-<div class="seg" id="sgl"><button type="button" onclick="setGl('lose',this)" id="gl1">Похудение</button><button type="button" class="act" onclick="setGl('maintain',this)" id="gl2">Поддержание</button><button type="button" onclick="setGl('gain',this)" id="gl3">Набор массы</button></div>
+<div class="fld"><label id="ldiet">Режим питания</label>
+<div class="seg" id="sdiet"><button type="button" class="act" onclick="setDiet('std',this)" id="dt1">Стандартный</button><button type="button" onclick="setDiet('hp',this)" id="dt2">Высокобелковая (2.2 г/кг)</button></div>
 </div>
-<div class="fld"><label id="lact">Активность</label>
+<div class="fld"><label id="lact">Базовый образ жизни (работа без учёта тренировок)</label>
 <select id="sact" onchange="setV('act',this.value)">
-<option value="1.2" id="a1">Минимальная — сидячая работа, без тренировок</option>
-<option value="1.375" id="a2">Низкая — лёгкие нагрузки 1–3 раза в неделю</option>
-<option value="1.55" selected id="a3">Средняя — тренировки 3–5 раз в неделю</option>
-<option value="1.725" id="a4">Высокая — интенсивный спорт 6–7 раз в неделю</option>
-<option value="1.9" id="a5">Экстремальная — тяжёлый физ. труд + 2 трен./день</option>
+<option value="1.2" id="a1"></option><option value="1.3" id="a2"></option><option value="1.4" id="a3"></option><option value="1.5" id="a4"></option><option value="1.6" id="a5"></option>
 </select>
 </div>
 </div>
@@ -135,21 +167,32 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div class="card">
 <div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
 <div id="dbbox">
-<div class="fld"><label id="mprod">Продукт</label><select id="sprod" onchange="calc()"></select></div>
+<div class="fld">
+<div class="row" style="margin-bottom:4px">
+<label id="mprod" style="margin:0">Продукт</label>
+<button type="button" id="bdelc" class="hide" style="border:none;background:none;color:var(--red);font-size:12px;font-weight:700;cursor:pointer" onclick="delCust()">🗑 Удалить</button>
+</div>
+<select id="sprod" onchange="calc()"></select>
+</div>
 <div id="thbox">
 <div class="fld"><label id="mcook">Приготовление</label>
 <select id="scook" onchange="calc()">
 <option value="boil" id="c1">💧 Варка</option><option value="fry" id="c2">🍳 Жарка</option><option value="bake" id="c3">♨️ Запекание</option><option value="egrill" id="c4">🥩 Электрогриль</option><option value="air" id="c5">🌪️ Аэрогриль</option>
 </select>
 </div>
-<div class="fld"><div class="seg" id="sws"><button type="button" class="act" onclick="setWS('raw',this)" id="ws1">Сухой / Сырой</button><button type="button" onclick="setWS('cook',this)" id="ws2">Готовый</button></div></div>
+<div class="fld"><div class="seg" id="sws"><button type="button" class="act" onclick="setWS('raw',this)" id="ws1">Сухой / Сырой</button><button type="button" class="act" onclick="setWS('cook',this)" id="ws2">Готовый</button></div></div>
 </div>
 <div class="fld"><label id="mgr">Масса (г)</label><input type="number" id="igr" value="100" oninput="calc()"></div>
 </div>
-<div id="manbox" class="hide">
-<div class="fld"><label id="mpl">Белки (г)</label><input type="number" id="mp" placeholder="0" oninput="calcM()"></div>
-<div class="fld"><label id="mfl">Жиры (г)</label><input type="number" id="mf" placeholder="0" oninput="calcM()"></div>
-<div class="fld"><label id="mcl">Углеводы (г)</label><input type="number" id="mc" placeholder="0" oninput="calcM()"></div>
+<div id="newbox" class="hide">
+<div class="fld"><label id="mnml">Название продукта</label><input type="text" id="mnm" placeholder="Например: Творожный сырок"></div>
+<div class="fld"><label id="mkcl">Калории на 100 г (необязательно)</label><input type="number" id="mkc" placeholder="Авторасчёт из БЖУ" oninput="calcN()"></div>
+<div class="grid" style="margin-bottom:10px">
+<div class="fld" style="margin:0"><label id="mpl">Белки / 100г</label><input type="number" step="0.1" id="mp" placeholder="0" oninput="calcN()"></div>
+<div class="fld" style="margin:0"><label id="mfl">Жиры / 100г</label><input type="number" step="0.1" id="mf" placeholder="0" oninput="calcN()"></div>
+<div class="fld" style="margin:0"><label id="mcl">Углев. / 100г</label><input type="number" step="0.1" id="mc" placeholder="0" oninput="calcN()"></div>
+</div>
+<div class="fld"><label id="mgrn">Масса порции сейчас (г)</label><input type="number" id="igrn" value="100" oninput="calcN()"></div>
 </div>
 </div>
 <div class="card">
@@ -164,6 +207,25 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div class="box" style="background:rgba(255,149,0,.12)"><span id="rf">Жиры</span><b id="of" style="color:var(--org)">3 г</b></div>
 <div class="box" style="background:rgba(52,199,89,.12)"><span id="rc">Углеводы</span><b id="oc" style="color:var(--grn)">62 г</b></div>
 </div>
+</div>
+</div>
+</div>
+<div class="modal" id="moda">
+<div class="sheet">
+<div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--inp)">
+<button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeA()" id="acan">Отмена</button>
+<b id="atit">Активность за день</b>
+<button type="button" class="btn bg" style="flex:0 0 95px;padding:8px" onclick="addA()" id="aok">Добавить</button>
+</div>
+<div class="card">
+<div class="fld"><label id="astl">Добавить шаги за прогулку / день</label><input type="number" id="istp" value="3000" step="500" oninput="calcA()"></div>
+<div class="fld"><label id="awkl">Вид тренировки</label><select id="swrk" onchange="calcA()"></select></div>
+<div class="fld"><label id="aminl">Длительность тренировки (мин)</label><input type="number" id="imin" value="0" step="5" oninput="calcA()"></div>
+</div>
+<div class="card">
+<div class="row"><span style="color:var(--sec)" id="astk">За шаги:</span><b id="ostk">+110 ккал</b></div>
+<div class="row"><span style="color:var(--sec)" id="awkk">За тренировку:</span><b id="owkk">+0 ккал</b></div>
+<div class="row" style="margin:0"><b id="atot">Итого бонус к плану:</b><b style="color:var(--grn);font-size:20px" id="oakcal">+110 ккал</b></div>
 </div>
 </div>
 </div>
@@ -182,12 +244,14 @@ var DB=[
 {id:'g11',cat:'gr',k:368,p:14.1,f:6.1,c:64.2,r:2.6,n:{ru:'Киноа',uk:'Кіноа',pl:'Komosa ryżowa',en:'Quinoa',de:'Quinoa'}},
 {id:'g12',cat:'gr',k:316,p:9.3,f:1.1,c:66.9,r:2.6,n:{ru:'Перловка',uk:'Перловка',pl:'Kasza pęczak',en:'Pearl Barley',de:'Graupen'}},
 {id:'g13',cat:'gr',k:348,p:11,f:2.9,c:68.5,r:2.5,n:{ru:'Пшено',uk:'Пшоно',pl:'Kasza jaglana',en:'Millet',de:'Hirse'}},
-{id:'g14',cat:'gr',k:333,p:10.3,f:1,c:67.4,r:2.8,n:{ru:'Манная крупа',uk:'Манна крупа',pl:'Kasza manna',en:'Semolina',de:'Grieß'}},
-{id:'g15',cat:'gr',k:337,p:8.3,f:1.2,c:71,r:2.5,n:{ru:'Полента / Кукурузная крупа',uk:'Полента / Кукурудзяна крупа',pl:'Kasza kukurydziana',en:'Polenta / Cornmeal',de:'Polenta'}},
-{id:'g16',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица красная/зеленая',uk:'Сочевиця червона/зелена',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
-{id:'g17',cat:'gr',k:364,p:19.3,f:6,c:60.7,r:2.3,n:{ru:'Нут',uk:'Нут',pl:'Ciecierzyca',en:'Chickpeas',de:'Kichererbsen'}},
-{id:'g18',cat:'gr',k:298,p:21,f:2,c:47,r:2.3,n:{ru:'Фасоль сухая',uk:'Квасоля суха',pl:'Fasola sucha',en:'Dry Beans',de:'Trockene Bohnen'}},
-{id:'g19',cat:'gr',k:298,p:20.5,f:2,c:49.5,r:2.4,n:{ru:'Горох сухой',uk:'Горох сухий',pl:'Groch',en:'Dry Peas',de:'Erbsen'}},
+{id:'g14',cat:'gr',k:325,p:11.5,f:1.3,c:65.8,r:2.5,n:{ru:'Пшеничная крупа (Артек)',uk:'Пшенична крупа (Артек)',pl:'Kasza pszenna',en:'Wheat Groats',de:'Weizengrütze'}},
+{id:'g15',cat:'gr',k:338,p:14.6,f:2.4,c:70.2,r:2.4,n:{ru:'Полба / Спельта',uk:'Полба / Спельта',pl:'Orkisz',en:'Spelt',de:'Dinkel'}},
+{id:'g16',cat:'gr',k:333,p:10.3,f:1,c:67.4,r:2.8,n:{ru:'Манная крупа',uk:'Манна крупа',pl:'Kasza manna',en:'Semolina',de:'Grieß'}},
+{id:'g17',cat:'gr',k:337,p:8.3,f:1.2,c:71,r:2.5,n:{ru:'Полента / Кукурузная крупа',uk:'Полента / Кукурудзяна крупа',pl:'Kasza kukurydziana',en:'Polenta / Cornmeal',de:'Polenta'}},
+{id:'g18',cat:'gr',k:295,p:24,f:1.5,c:46.3,r:2.4,n:{ru:'Чечевица красная/зеленая',uk:'Сочевиця червона/зелена',pl:'Soczewica',en:'Lentils',de:'Linsen'}},
+{id:'g19',cat:'gr',k:364,p:19.3,f:6,c:60.7,r:2.3,n:{ru:'Нут',uk:'Нут',pl:'Ciecierzyca',en:'Chickpeas',de:'Kichererbsen'}},
+{id:'g20',cat:'gr',k:298,p:21,f:2,c:47,r:2.3,n:{ru:'Фасоль сухая',uk:'Квасоля суха',pl:'Fasola sucha',en:'Dry Beans',de:'Trockene Bohnen'}},
+{id:'g21',cat:'gr',k:298,p:20.5,f:2,c:49.5,r:2.4,n:{ru:'Горох сухой',uk:'Горох сухий',pl:'Groch',en:'Dry Peas',de:'Erbsen'}},
 {id:'m1',cat:'mt',k:113,p:23.6,f:1.9,c:0.4,r:0.78,n:{ru:'Куриная грудка (филе)',uk:'Куряча грудка (філе)',pl:'Pierś z kurczaka',en:'Chicken Breast',de:'Hähnchenbrust'}},
 {id:'m2',cat:'mt',k:185,p:19.7,f:11.6,c:0,r:0.75,n:{ru:'Куриное бедро без кожи',uk:'Куряче стегно без шкіри',pl:'Udko z kurczaka',en:'Chicken Thigh',de:'Hähnchenschenkel'}},
 {id:'m3',cat:'mt',k:140,p:20.5,f:6.3,c:0,r:0.76,n:{ru:'Куриная голень',uk:'Куряча гомілка',pl:'Podudzie z kurczaka',en:'Chicken Drumstick',de:'Hähnchenkeule'}},
@@ -199,10 +263,12 @@ var DB=[
 {id:'m9',cat:'mt',k:131,p:21,f:5,c:0,r:0.75,n:{ru:'Телятина',uk:'Телятина',pl:'Cielęcina',en:'Veal',de:'Kalbfleisch'}},
 {id:'m10',cat:'mt',k:142,p:21,f:6.2,c:0,r:0.75,n:{ru:'Свиная вырезка постная',uk:'Свиняча вирізка пісна',pl:'Polędwiczka wieprzowa',en:'Pork Tenderloin',de:'Schweinefilet'}},
 {id:'m11',cat:'mt',k:259,p:16,f:21.6,c:0,r:0.72,n:{ru:'Свиная шея / корейка',uk:'Свиняча шия / корейка',pl:'Karkówka wieprzowa',en:'Pork Neck',de:'Schweinenacken'}},
-{id:'m12',cat:'mt',k:156,p:21.2,f:7.8,c:0,r:0.76,n:{ru:'Кролик',uk:'Кролик',pl:'Królik',en:'Rabbit',de:'Kaninchen'}},
-{id:'m13',cat:'mt',k:246,p:18.3,f:19,c:0,r:0.74,n:{ru:'Утка филе без кожи',uk:'Качка філе без шкіри',pl:'Pierś z kaczki',en:'Duck Breast',de:'Entenbrust'}},
-{id:'m14',cat:'mt',k:137,p:20,f:3.7,c:4.7,r:0.78,n:{ru:'Печень куриная',uk:'Печінка куряча',pl:'Wątróbka drobiowa',en:'Chicken Liver',de:'Hähnchenleber'}},
-{id:'m15',cat:'mt',k:127,p:20,f:3.7,c:3.9,r:0.78,n:{ru:'Печень говяжья',uk:'Печінка яловича',pl:'Wątróbka wołowa',en:'Beef Liver',de:'Rinderleber'}},
+{id:'m12',cat:'mt',k:209,p:16.8,f:15.6,c:0,r:0.74,n:{ru:'Баранина (лопатка/окорок)',uk:'Баранина (лопатка/окіст)',pl:'Jagnięcina',en:'Lamb',de:'Lammfleisch'}},
+{id:'m13',cat:'mt',k:156,p:21.2,f:7.8,c:0,r:0.76,n:{ru:'Кролик',uk:'Кролик',pl:'Królik',en:'Rabbit',de:'Kaninchen'}},
+{id:'m14',cat:'mt',k:246,p:18.3,f:19,c:0,r:0.74,n:{ru:'Утка филе без кожи',uk:'Качка філе без шкіри',pl:'Pierś z kaczki',en:'Duck Breast',de:'Entenbrust'}},
+{id:'m15',cat:'mt',k:137,p:20,f:3.7,c:4.7,r:0.78,n:{ru:'Печень куриная',uk:'Печінка куряча',pl:'Wątróbka drobiowa',en:'Chicken Liver',de:'Hähnchenleber'}},
+{id:'m16',cat:'mt',k:127,p:20,f:3.7,c:3.9,r:0.78,n:{ru:'Печень говяжья',uk:'Печінка яловича',pl:'Wątróbka wołowa',en:'Beef Liver',de:'Rinderleber'}},
+{id:'m17',cat:'mt',k:114,p:18.2,f:4.2,c:0.6,r:0.75,n:{ru:'Желудки / Сердечки куриные',uk:'Шлунки / Сердечка курячі',pl:'Żołądki / Serca drobiowe',en:'Chicken Gizzards / Hearts',de:'Hähnchenmägen / Herzen'}},
 {id:'s1',cat:'sf',k:208,p:20,f:13,c:0,r:0.82,n:{ru:'Лосось / Семга',uk:'Лосось / Сьомга',pl:'Łosoś',en:'Salmon',de:'Lachs'}},
 {id:'s2',cat:'sf',k:148,p:20.5,f:7.2,c:0,r:0.82,n:{ru:'Форель',uk:'Форель',pl:'Pstrąg',en:'Trout',de:'Forelle'}},
 {id:'s3',cat:'sf',k:205,p:18.6,f:13.9,c:0,r:0.8,n:{ru:'Скумбрия',uk:'Скумбрія',pl:'Makrela',en:'Mackerel',de:'Makrele'}},
@@ -212,26 +278,30 @@ var DB=[
 {id:'s7',cat:'sf',k:86,p:16.6,f:2.2,c:0,r:0.8,n:{ru:'Хек',uk:'Хек',pl:'Morszczuk',en:'Hake',de:'Seehecht'}},
 {id:'s8',cat:'sf',k:98,p:18.4,f:2.6,c:0,r:0.82,n:{ru:'Дорадо / Сибас',uk:'Дорадо / Сібас',pl:'Dorada / Labraks',en:'Sea Bream',de:'Dorade'}},
 {id:'s9',cat:'sf',k:108,p:23.4,f:1,c:0,r:0.82,n:{ru:'Тунец свежий (стейк)',uk:'Тунець свіжий (стейк)',pl:'Tuńczyk świeży',en:'Fresh Tuna Steak',de:'Thunfischsteak'}},
-{id:'s10',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',uk:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
-{id:'s11',cat:'sf',k:100,p:18,f:2.2,c:2,r:0.72,n:{ru:'Кальмары',uk:'Кальмари',pl:'Kalmary',en:'Squid',de:'Tintenfisch'}},
-{id:'s12',cat:'sf',k:86,p:11.9,f:2,c:3.7,r:0.75,n:{ru:'Мидии',uk:'Мідії',pl:'Małże / Mule',en:'Mussels',de:'Miesmuscheln'}},
+{id:'s10',cat:'sf',k:102,p:18.9,f:3,c:0,r:0.8,n:{ru:'Палтус / Камбала',uk:'Палтус / Камбала',pl:'Halibut / Flądra',en:'Halibut / Flounder',de:'Heilbutt / Scholle'}},
+{id:'s11',cat:'sf',k:95,p:20.5,f:1.1,c:0,r:0.75,n:{ru:'Креветки',uk:'Креветки',pl:'Krewetki',en:'Shrimp',de:'Garnelen'}},
+{id:'s12',cat:'sf',k:100,p:18,f:2.2,c:2,r:0.72,n:{ru:'Кальмары',uk:'Кальмари',pl:'Kalmary',en:'Squid',de:'Tintenfisch'}},
+{id:'s13',cat:'sf',k:86,p:11.9,f:2,c:3.7,r:0.75,n:{ru:'Мидии',uk:'Мідії',pl:'Małże / Mule',en:'Mussels',de:'Miesmuscheln'}},
+{id:'s14',cat:'sf',k:82,p:14.9,f:1,c:2.2,r:0.72,n:{ru:'Осьминог',uk:'Восьминіг',pl:'Ośmiornica',en:'Octopus',de:'Oktopus'}},
 {id:'d1',cat:'da',k:157,p:12.7,f:11.5,c:0.7,r:1,n:{ru:'Яйцо куриное целое',uk:'Яйце куряче ціле',pl:'Jajko kurze całe',en:'Whole Egg',de:'Hühnerei'}},
 {id:'d2',cat:'da',k:48,p:11.1,f:0.2,c:0.7,r:1,n:{ru:'Яичный белок',uk:'Яєчний білок',pl:'Białko jaja',en:'Egg White',de:'Eiweiß'}},
 {id:'d3',cat:'da',k:352,p:16.2,f:31.2,c:1.4,r:1,n:{ru:'Яичный желток',uk:'Яєчний жовток',pl:'Żółtko jaja',en:'Egg Yolk',de:'Eigelb'}},
-{id:'d4',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',uk:'Сир кисломолочний 5%',pl:'Twaróg półtłusty 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
-{id:'d5',cat:'da',k:88,p:18,f:0.5,c:1.8,r:1,n:{ru:'Творог обезжиренный 0%',uk:'Сир знежирений 0%',pl:'Twaróg chudy 0%',en:'Fat-Free Quark 0%',de:'Magerquark 0%'}},
-{id:'d6',cat:'da',k:159,p:16.7,f:9,c:2,r:1,n:{ru:'Творог 9%',uk:'Сир кисломолочний 9%',pl:'Twaróg tłusty 9%',en:'Cottage Cheese 9%',de:'Quark 9%'}},
-{id:'d7',cat:'da',k:98,p:11.1,f:4.3,c:3.4,r:1,n:{ru:'Зерненый творог (Cottage)',uk:'Зернистий сир (Cottage)',pl:'Serek wiejski',en:'Cottage Cheese',de:'Hüttenkäse'}},
-{id:'d8',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт 2%',uk:'Грецький йогурт 2%',pl:'Jogurt grecki 2%',en:'Greek Yogurt 2%',de:'Griechischer Joghurt 2%'}},
-{id:'d9',cat:'da',k:60,p:11,f:0.2,c:3.5,r:1,n:{ru:'Скир (Skyr)',uk:'Скір (Skyr)',pl:'Skyr naturalny',en:'Skyr',de:'Skyr'}},
-{id:'d10',cat:'da',k:52,p:2.8,f:2.5,c:4.7,r:1,n:{ru:'Молоко 2.5%',uk:'Молоко 2.5%',pl:'Mleko 2.5%',en:'Milk 2.5%',de:'Milch 2.5%'}},
-{id:'d11',cat:'da',k:50,p:2.9,f:2.5,c:4,r:1,n:{ru:'Кефир 2.5%',uk:'Кефір 2.5%',pl:'Kefir 2.5%',en:'Kefir 2.5%',de:'Kefir 2.5%'}},
-{id:'d12',cat:'da',k:160,p:2.8,f:15,c:3.6,r:1,n:{ru:'Сметана 15%',uk:'Сметана 15%',pl:'Śmietana 15%',en:'Sour Cream 15%',de:'Schmand 15%'}},
-{id:'d13',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый (Гауда/Чеддер)',uk:'Сир твердий (Гауда/Чеддер)',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
-{id:'d14',cat:'da',k:240,p:18,f:18,c:1,r:1,n:{ru:'Моцарелла',uk:'Моцарела',pl:'Mozzarella',en:'Mozzarella',de:'Mozzarella'}},
-{id:'d15',cat:'da',k:264,p:14.2,f:21.3,c:4.1,r:1,n:{ru:'Фета / Брынза',uk:'Фета / Бринза',pl:'Ser feta',en:'Feta Cheese',de:'Feta'}},
-{id:'d16',cat:'da',k:392,p:35.8,f:25.8,c:3.2,r:1,n:{ru:'Пармезан',uk:'Пармезан',pl:'Parmezan',en:'Parmesan',de:'Parmesan'}},
-{id:'d17',cat:'da',k:748,p:0.5,f:82.5,c:0.8,r:1,n:{ru:'Масло сливочное 82.5%',uk:'Масло вершкове 82.5%',pl:'Masło 82.5%',en:'Butter 82.5%',de:'Butter 82.5%'}},
+{id:'d4',cat:'da',k:168,p:11.9,f:13.1,c:0.6,r:1,n:{ru:'Яйца перепелиные',uk:'Яйця перепелині',pl:'Jaja przepiórcze',en:'Quail Eggs',de:'Wachteleier'}},
+{id:'d5',cat:'da',k:121,p:17.2,f:5,c:1.8,r:1,n:{ru:'Творог 5%',uk:'Сир кисломолочний 5%',pl:'Twaróg półtłusty 5%',en:'Cottage Cheese 5%',de:'Quark 5%'}},
+{id:'d6',cat:'da',k:88,p:18,f:0.5,c:1.8,r:1,n:{ru:'Творог обезжиренный 0%',uk:'Сир знежирений 0%',pl:'Twaróg chudy 0%',en:'Fat-Free Quark 0%',de:'Magerquark 0%'}},
+{id:'d7',cat:'da',k:159,p:16.7,f:9,c:2,r:1,n:{ru:'Творог 9%',uk:'Сир кисломолочний 9%',pl:'Twaróg tłusty 9%',en:'Cottage Cheese 9%',de:'Quark 9%'}},
+{id:'d8',cat:'da',k:98,p:11.1,f:4.3,c:3.4,r:1,n:{ru:'Зерненый творог (Cottage)',uk:'Зернистий сир (Cottage)',pl:'Serek wiejski',en:'Cottage Cheese',de:'Hüttenkäse'}},
+{id:'d9',cat:'da',k:66,p:8,f:2,c:4,r:1,n:{ru:'Греческий йогурт 2%',uk:'Грецький йогурт 2%',pl:'Jogurt grecki 2%',en:'Greek Yogurt 2%',de:'Griechischer Joghurt 2%'}},
+{id:'d10',cat:'da',k:60,p:11,f:0.2,c:3.5,r:1,n:{ru:'Скир (Skyr)',uk:'Скір (Skyr)',pl:'Skyr naturalny',en:'Skyr',de:'Skyr'}},
+{id:'d11',cat:'da',k:52,p:2.8,f:2.5,c:4.7,r:1,n:{ru:'Молоко 2.5%',uk:'Молоко 2.5%',pl:'Mleko 2.5%',en:'Milk 2.5%',de:'Milch 2.5%'}},
+{id:'d12',cat:'da',k:50,p:2.9,f:2.5,c:4,r:1,n:{ru:'Кефир / Ряженка 2.5%',uk:'Кефір / Ряжанка 2.5%',pl:'Kefir 2.5%',en:'Kefir 2.5%',de:'Kefir 2.5%'}},
+{id:'d13',cat:'da',k:160,p:2.8,f:15,c:3.6,r:1,n:{ru:'Сметана 15%',uk:'Сметана 15%',pl:'Śmietana 15%',en:'Sour Cream 15%',de:'Schmand 15%'}},
+{id:'d14',cat:'da',k:350,p:25,f:27,c:0,r:1,n:{ru:'Сыр твердый (Гауда/Чеддер)',uk:'Сир твердий (Гауда/Чеддер)',pl:'Ser żółty',en:'Hard Cheese',de:'Schnittkäse'}},
+{id:'d15',cat:'da',k:240,p:18,f:18,c:1,r:1,n:{ru:'Моцарелла',uk:'Моцарела',pl:'Mozzarella',en:'Mozzarella',de:'Mozzarella'}},
+{id:'d16',cat:'da',k:264,p:14.2,f:21.3,c:4.1,r:1,n:{ru:'Фета / Брынза',uk:'Фета / Бринза',pl:'Ser feta',en:'Feta Cheese',de:'Feta'}},
+{id:'d17',cat:'da',k:174,p:11.3,f:13,c:3,r:1,n:{ru:'Рикотта',uk:'Рікотта',pl:'Ricotta',en:'Ricotta',de:'Ricotta'}},
+{id:'d18',cat:'da',k:392,p:35.8,f:25.8,c:3.2,r:1,n:{ru:'Пармезан',uk:'Пармезан',pl:'Parmezan',en:'Parmesan',de:'Parmesan'}},
+{id:'d19',cat:'da',k:748,p:0.5,f:82.5,c:0.8,r:1,n:{ru:'Масло сливочное 82.5%',uk:'Масло вершкове 82.5%',pl:'Masło 82.5%',en:'Butter 82.5%',de:'Butter 82.5%'}},
 {id:'v1',cat:'vg',k:77,p:2,f:0.4,c:16.3,r:0.95,n:{ru:'Картофель',uk:'Картопля',pl:'Ziemniaki',en:'Potato',de:'Kartoffeln'}},
 {id:'v2',cat:'vg',k:86,p:1.6,f:0.1,c:20.1,r:0.92,n:{ru:'Батат (сладкий картофель)',uk:'Батат (солодка картопля)',pl:'Bataty',en:'Sweet Potato',de:'Süßkartoffel'}},
 {id:'v3',cat:'vg',k:15,p:0.8,f:0.1,c:2.8,r:1,n:{ru:'Огурец',uk:'Огірок',pl:'Ogórek',en:'Cucumber',de:'Gurke'}},
@@ -247,9 +317,10 @@ var DB=[
 {id:'v13',cat:'vg',k:43,p:1.5,f:0.1,c:8.8,r:0.95,n:{ru:'Свекла',uk:'Буряк',pl:'Burak',en:'Beetroot',de:'Rote Bete'}},
 {id:'v14',cat:'vg',k:41,p:1.4,f:0.2,c:8.2,r:0.9,n:{ru:'Лук репчатый',uk:'Цибуля ріпчаста',pl:'Cebula',en:'Onion',de:'Zwiebel'}},
 {id:'v15',cat:'vg',k:23,p:2.9,f:0.4,c:3.6,r:0.9,n:{ru:'Шпинат',uk:'Шпинат',pl:'Szpinak',en:'Spinach',de:'Spinat'}},
-{id:'v16',cat:'vg',k:31,p:1.8,f:0.2,c:7,r:0.95,n:{ru:'Стручковая фасоль',uk:'Стручкова квасоля',pl:'Fasolka szparagowa',en:'Green Beans',de:'Grüne Bohnen'}},
-{id:'v17',cat:'vg',k:27,p:3.1,f:0.3,c:3.3,r:0.75,n:{ru:'Шампиньоны',uk:'Печериці',pl:'Pieczarki',en:'Mushrooms',de:'Champignons'}},
-{id:'v18',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',uk:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
+{id:'v16',cat:'vg',k:15,p:1.2,f:0.2,c:2.9,r:1,n:{ru:'Листья салата / Айсберг / Руккола',uk:'Листя салату / Айсберг / Рукола',pl:'Sałata / Rukola',en:'Lettuce / Arugula',de:'Salat / Rucola'}},
+{id:'v17',cat:'vg',k:31,p:1.8,f:0.2,c:7,r:0.95,n:{ru:'Стручковая фасоль',uk:'Стручкова квасоля',pl:'Fasolka szparagowa',en:'Green Beans',de:'Grüne Bohnen'}},
+{id:'v18',cat:'vg',k:27,p:3.1,f:0.3,c:3.3,r:0.75,n:{ru:'Шампиньоны',uk:'Печериці',pl:'Pieczarki',en:'Mushrooms',de:'Champignons'}},
+{id:'v19',cat:'vg',k:160,p:2,f:14.7,c:8.5,r:1,n:{ru:'Авокадо',uk:'Авокадо',pl:'Awokado',en:'Avocado',de:'Avocado'}},
 {id:'f1',cat:'fr',k:96,p:1.5,f:0.5,c:21,r:1,n:{ru:'Банан',uk:'Банан',pl:'Banan',en:'Banana',de:'Banane'}},
 {id:'f2',cat:'fr',k:47,p:0.4,f:0.4,c:9.8,r:1,n:{ru:'Яблоко',uk:'Яблуко',pl:'Jabłko',en:'Apple',de:'Apfel'}},
 {id:'f3',cat:'fr',k:47,p:0.4,f:0.3,c:10.3,r:1,n:{ru:'Груша',uk:'Груша',pl:'Gruszka',en:'Pear',de:'Birne'}},
@@ -257,12 +328,14 @@ var DB=[
 {id:'f5',cat:'fr',k:38,p:0.8,f:0.2,c:7.5,r:1,n:{ru:'Мандарин',uk:'Мандарин',pl:'Mandarynka',en:'Mandarin',de:'Mandarine'}},
 {id:'f6',cat:'fr',k:35,p:0.7,f:0.2,c:6.5,r:1,n:{ru:'Грейпфрут',uk:'Грейпфрут',pl:'Grejpfrut',en:'Grapefruit',de:'Grapefruit'}},
 {id:'f7',cat:'fr',k:47,p:0.8,f:0.4,c:8.1,r:1,n:{ru:'Киви',uk:'Ківі',pl:'Kiwi',en:'Kiwi',de:'Kiwi'}},
-{id:'f8',cat:'fr',k:32,p:0.7,f:0.3,c:7.7,r:1,n:{ru:'Клубника',uk:'Полуниця',pl:'Truskawki',en:'Strawberry',de:'Erdbeeren'}},
-{id:'f9',cat:'fr',k:57,p:0.7,f:0.3,c:14.5,r:1,n:{ru:'Голубика / Черника',uk:'Лохина / Чорниця',pl:'Borówka',en:'Blueberries',de:'Heidelbeeren'}},
-{id:'f10',cat:'fr',k:46,p:0.8,f:0.5,c:8.3,r:1,n:{ru:'Малина',uk:'Малина',pl:'Maliny',en:'Raspberries',de:'Himbeeren'}},
-{id:'f11',cat:'fr',k:65,p:0.6,f:0.2,c:15.4,r:1,n:{ru:'Виноград',uk:'Виноград',pl:'Winogrona',en:'Grapes',de:'Weintrauben'}},
-{id:'f12',cat:'fr',k:30,p:0.6,f:0.1,c:5.8,r:1,n:{ru:'Арбуз',uk:'Кавун',pl:'Arbuz',en:'Watermelon',de:'Wassermelone'}},
-{id:'f13',cat:'fr',k:50,p:0.5,f:0.1,c:13.1,r:1,n:{ru:'Ананас',uk:'Ананас',pl:'Ananas',en:'Pineapple',de:'Ananas'}},
+{id:'f8',cat:'fr',k:60,p:0.8,f:0.4,c:15,r:1,n:{ru:'Манго',uk:'Манго',pl:'Mango',en:'Mango',de:'Mango'}},
+{id:'f9',cat:'fr',k:39,p:0.9,f:0.3,c:9.5,r:1,n:{ru:'Персик / Нектарин',uk:'Персик / Нектарин',pl:'Brzoskwinia / Nektarynka',en:'Peach / Nectarine',de:'Pfirsich / Nektarine'}},
+{id:'f10',cat:'fr',k:32,p:0.7,f:0.3,c:7.7,r:1,n:{ru:'Клубника',uk:'Полуниця',pl:'Truskawki',en:'Strawberry',de:'Erdbeeren'}},
+{id:'f11',cat:'fr',k:57,p:0.7,f:0.3,c:14.5,r:1,n:{ru:'Голубика / Черника',uk:'Лохина / Чорниця',pl:'Borówka',en:'Blueberries',de:'Heidelbeeren'}},
+{id:'f12',cat:'fr',k:46,p:0.8,f:0.5,c:8.3,r:1,n:{ru:'Малина',uk:'Малина',pl:'Maliny',en:'Raspberries',de:'Himbeeren'}},
+{id:'f13',cat:'fr',k:65,p:0.6,f:0.2,c:15.4,r:1,n:{ru:'Виноград',uk:'Виноград',pl:'Winogrona',en:'Grapes',de:'Weintrauben'}},
+{id:'f14',cat:'fr',k:30,p:0.6,f:0.1,c:5.8,r:1,n:{ru:'Арбуз',uk:'Кавун',pl:'Arbuz',en:'Watermelon',de:'Wassermelone'}},
+{id:'f15',cat:'fr',k:50,p:0.5,f:0.1,c:13.1,r:1,n:{ru:'Ананас',uk:'Ананас',pl:'Ananas',en:'Pineapple',de:'Ananas'}},
 {id:'c1',cat:'cn',k:96,p:21,f:1.2,c:0,r:1,n:{ru:'Тунец в собственном соку',uk:'Тунець у власному соку',pl:'Tuńczyk w sosie własnym',en:'Canned Tuna in Water',de:'Thunfisch im eigenen Saft'}},
 {id:'c2',cat:'cn',k:198,p:17.5,f:14,c:0,r:1,n:{ru:'Тунец в масле',uk:'Тунець в олії',pl:'Tuńczyk w oleju',en:'Canned Tuna in Oil',de:'Thunfisch in Öl'}},
 {id:'c3',cat:'cn',k:168,p:19,f:10,c:0,r:1,n:{ru:'Сардины в масле',uk:'Сардини в олії',pl:'Sardynki w oleju',en:'Canned Sardines',de:'Sardinen'}},
@@ -271,13 +344,15 @@ var DB=[
 {id:'c6',cat:'cn',k:99,p:6.7,f:0.5,c:17.4,r:1,n:{ru:'Фасоль красная консерв.',uk:'Квасоля червона консерв.',pl:'Fasola czerwona',en:'Canned Red Beans',de:'Kidneybohnen'}},
 {id:'c7',cat:'cn',k:119,p:6.2,f:2.1,c:18.3,r:1,n:{ru:'Нут консервированный',uk:'Нут консервований',pl:'Ciecierzyca konserwowa',en:'Canned Chickpeas',de:'Kichererbsen Dose'}},
 {id:'c8',cat:'cn',k:115,p:0.8,f:10.7,c:3.8,r:1,n:{ru:'Оливки / Маслины',uk:'Оливки / Маслини',pl:'Oliwki',en:'Olives',de:'Oliven'}},
+{id:'c9',cat:'cn',k:97,p:2,f:7,c:7.7,r:1,n:{ru:'Кабачковая икра',uk:'Кабачкова ікра',pl:'Pasta z cukinii',en:'Zucchini Spread',de:'Zucchini-Aufstrich'}},
 {id:'b1',cat:'bk',k:265,p:7.6,f:3.2,c:49,r:1,n:{ru:'Хлеб белый / Батон',uk:'Хліб білий / Батон',pl:'Chleb pszenny',en:'White Bread',de:'Weißbrot'}},
 {id:'b2',cat:'bk',k:214,p:6.6,f:1.2,c:40.7,r:1,n:{ru:'Хлеб ржаной / Бородинский',uk:'Хліб житній / Бородінський',pl:'Chleb żytni',en:'Rye Bread',de:'Roggenbrot'}},
 {id:'b3',cat:'bk',k:247,p:13,f:3.4,c:41,r:1,n:{ru:'Хлеб цельнозерновой',uk:'Хліб цільнозерновий',pl:'Chleb pełnoziarnisty',en:'Whole Grain Bread',de:'Vollkornbrot'}},
 {id:'b4',cat:'bk',k:277,p:8.1,f:1,c:56,r:1,n:{ru:'Лаваш тонкий / Тортилья',uk:'Лаваш тонкий / Тортилья',pl:'Lawasz / Tortilla',en:'Lavash / Tortilla',de:'Fladenbrot / Tortilla'}},
-{id:'b5',cat:'bk',k:310,p:10,f:2.5,c:62,r:1,n:{ru:'Хлебцы цельнозерновые',uk:'Хлібці цільнозернові',pl:'Pieczywo chrupkie',en:'Crispbread',de:'Knäckebrot'}},
+{id:'b5',cat:'bk',k:375,p:8.2,f:2.5,c:79,r:1,n:{ru:'Кукурузные хлебцы',uk:'Кукурудзяні хлібці',pl:'Wafle kukurydziane',en:'Corn Cakes',de:'Maiswaffeln'}},
 {id:'b6',cat:'bk',k:387,p:8,f:1,c:81.5,r:1,n:{ru:'Рисовые хлебцы',uk:'Рисові хлібці',pl:'Wafle ryżowe',en:'Rice Cakes',de:'Reiswaffeln'}},
-{id:'b7',cat:'bk',k:406,p:8.2,f:21,c:45.8,r:1,n:{ru:'Круассан',uk:'Круасан',pl:'Croissant',en:'Croissant',de:'Croissant'}},
+{id:'b7',cat:'bk',k:310,p:10,f:2.5,c:62,r:1,n:{ru:'Хлебцы цельнозерновые / Гречневые',uk:'Хлібці цільнозернові / Гречані',pl:'Pieczywo chrupkie',en:'Crispbread',de:'Knäckebrot'}},
+{id:'b8',cat:'bk',k:406,p:8.2,f:21,c:45.8,r:1,n:{ru:'Круассан',uk:'Круасан',pl:'Croissant',en:'Croissant',de:'Croissant'}},
 {id:'sw1',cat:'sw',k:539,p:6.2,f:35.4,c:48.2,r:1,n:{ru:'Шоколад горький 70%',uk:'Шоколад гіркий 70%',pl:'Czekolada gorzka 70%',en:'Dark Chocolate 70%',de:'Zartbitterschokolade'}},
 {id:'sw2',cat:'sw',k:550,p:6.9,f:35.7,c:52.4,r:1,n:{ru:'Шоколад молочный',uk:'Шоколад молочний',pl:'Czekolada mleczna',en:'Milk Chocolate',de:'Vollmilchschokolade'}},
 {id:'sw3',cat:'sw',k:304,p:0.3,f:0,c:82.4,r:1,n:{ru:'Мед',uk:'Мед',pl:'Miód',en:'Honey',de:'Honig'}},
@@ -288,6 +363,7 @@ var DB=[
 {id:'sw8',cat:'sw',k:553,p:18.2,f:43.8,c:30.2,r:1,n:{ru:'Кешью',uk:'Кешью',pl:'Orzechy nerkowca',en:'Cashews',de:'Cashewkerne'}},
 {id:'sw9',cat:'sw',k:628,p:15,f:60.8,c:16.7,r:1,n:{ru:'Фундук',uk:'Фундук',pl:'Orzechy laskowe',en:'Hazelnuts',de:'Haselnüsse'}},
 {id:'sw10',cat:'sw',k:551,p:26.3,f:45.2,c:9.9,r:1,n:{ru:'Арахис жареный',uk:'Арахіс смажений',pl:'Orzeszki ziemne',en:'Peanuts',de:'Erdnüsse'}},
+{id:'sw11',cat:'sw',k:559,p:30.2,f:49,c:10.7,r:1,n:{ru:'Тыквенные семечки',uk:'Гарбузове насіння',pl:'Pestki dyni',en:'Pumpkin Seeds',de:'Kürbiskerne'}},
 {id:'sp1',cat:'sp',k:380,p:78,f:6,c:5,r:1,n:{ru:'Сывороточный протеин (Whey)',uk:'Сироватковий протеїн (Whey)',pl:'Białko serwatkowe Whey',en:'Whey Protein',de:'Whey Protein'}},
 {id:'sp2',cat:'sp',k:360,p:86,f:1.5,c:1.5,r:1,n:{ru:'Изолят протеина (Isolate)',uk:'Ізолят протеїну (Isolate)',pl:'Izolat białka Whey',en:'Whey Isolate',de:'Whey Isolat'}},
 {id:'sp3',cat:'sp',k:355,p:80,f:1.5,c:4,r:1,n:{ru:'Казеин (Casein)',uk:'Казеїн (Casein)',pl:'Kazeina',en:'Casein Protein',de:'Casein'}},
@@ -298,73 +374,163 @@ var DB=[
 {id:'sp8',cat:'sp',k:320,p:70,f:0,c:10,r:1,n:{ru:'L-Глютамин',uk:'L-Глютамін',pl:'L-Glutamina',en:'L-Glutamine',de:'L-Glutamin'}},
 {id:'sp9',cat:'sp',k:900,p:0,f:100,c:0,r:1,n:{ru:'Омега-3 (рыбий жир)',uk:'Омега-3 (риб`ячий жир)',pl:'Omega-3',en:'Omega-3 Fish Oil',de:'Omega-3 Fischöl'}},
 {id:'sp10',cat:'sp',k:340,p:33,f:11,c:28,r:1,n:{ru:'Протеиновый батончик',uk:'Протеїновий батончик',pl:'Baton proteinowy',en:'Protein Bar',de:'Proteinriegel'}},
-{id:'sp11',cat:'sp',k:360,p:90,f:0,c:0,r:1,n:{ru:'Коллаген',uk:'Колаген',pl:'Kolagen',en:'Collagen',de:'Kollagen'}}
+{id:'sp11',cat:'sp',k:390,p:28,f:14,c:36,r:1,n:{ru:'Протеиновое печенье',uk:'Протеїнове печиво',pl:'Ciastko proteinowe',en:'Protein Cookie',de:'Protein-Keks'}},
+{id:'sp12',cat:'sp',k:360,p:90,f:0,c:0,r:1,n:{ru:'Коллаген',uk:'Колаген',pl:'Kolagen',en:'Collagen',de:'Kollagen'}}
+];
+var WK=[
+{id:'w0',met:0,n:{ru:'Без тренировки (только шаги)',uk:'Без тренування (тільки кроки)',pl:'Bez treningu (tylko kroki)',en:'No workout (steps only)',de:'Kein Training (nur Schritte)'}},
+{id:'w1',met:6,n:{ru:'Силовая тренировка в зале',uk:'Силове тренування в залі',pl:'Trening siłowy na siłowni',en:'Gym Weightlifting',de:'Krafttraining im Studio'}},
+{id:'w2',met:10,n:{ru:'Кроссфит / HIIT (интенсив)',uk:'Кросфіт / HIIT (інтенсив)',pl:'CrossFit / HIIT',en:'CrossFit / HIIT',de:'CrossFit / HIIT'}},
+{id:'w3',met:9.5,n:{ru:'Бег (средний темп ~10 км/ч)',uk:'Біг (середній темп ~10 км/год)',pl:'Bieganie (~10 km/h)',en:'Running (~10 km/h)',de:'Laufen (~10 km/h)'}},
+{id:'w4',met:11.5,n:{ru:'Бег быстрый (~12+ км/ч)',uk:'Біг швидкий (~12+ км/год)',pl:'Szybki bieg (~12+ km/h)',en:'Fast Running (~12+ km/h)',de:'Schnelles Laufen (~12+ km/h)'}},
+{id:'w5',met:8,n:{ru:'Велосипед / Велотренажёр',uk:'Велосипед / Велотренажер',pl:'Rower / Rower stacjonarny',en:'Cycling / Stationary Bike',de:'Radfahren / Ergometer'}},
+{id:'w6',met:8.5,n:{ru:'Плавание в бассейне',uk:'Плавання в басейні',pl:'Pływanie na basenie',en:'Swimming',de:'Schwimmen'}},
+{id:'w7',met:9,n:{ru:'Бокс / Единоборства / ММА',uk:'Бокс / Єдиноборства / ММА',pl:'Boks / Sztuki walki',en:'Boxing / Martial Arts',de:'Boxen / Kampfsport'}},
+{id:'w8',met:4.5,n:{ru:'Быстрая ходьба / Скандинавская',uk:'Швидка ходьба / Скандинавська',pl:'Szybki marsz / Nordic walking',en:'Brisk Walking',de:'Schnelles Gehen'}},
+{id:'w9',met:7,n:{ru:'Эллипс / Гребной тренажёр',uk:'Еліпс / Гребний тренажер',pl:'Orbitrek / Ergometr wioślarski',en:'Elliptical / Rowing',de:'Crosstrainer / Rudern'}},
+{id:'w10',met:8,n:{ru:'Футбол / Баскетбол / Теннис',uk:'Футбол / Баскетбол / Теніс',pl:'Piłka nożna / Koszykówka / Tenis',en:'Football / Basketball / Tennis',de:'Fußball / Basketball / Tennis'}},
+{id:'w11',met:3.5,n:{ru:'Йога / Пилатес / Растяжка',uk:'Йога / Пілатес / Розтяжка',pl:'Joga / Pilates / Stretching',en:'Yoga / Pilates / Stretching',de:'Yoga / Pilates / Dehnen'}},
+{id:'w12',met:11,n:{ru:'Скакалка',uk:'Скакалка',pl:'Skakanka',en:'Jump Rope',de:'Seilspringen'}}
 ];
 var T={
-ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Калории:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваша норма',nw:'💧 Норма воды:',bd:'Параметры тела',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',we:'Вес',kg:'кг',he:'Рост',cm:'см',ac:'Цель и активность',gl:'Цель',g1:'Похудение',g2:'Поддержание',g3:'Набор массы',at:'Активность',a1:'Минимальная — сидячая работа, без тренировок',a2:'Низкая — лёгкие нагрузки 1–3 раза в неделю',a3:'Средняя — тренировки 3–5 раз в неделю',a4:'Высокая — интенсивный спорт 6–7 раз в неделю',a5:'Экстремальная — тяжёлый физ. труд + 2 трен./день',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',mn:'✍️ Ручной ввод БЖУ',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
-uk:{td:'🍴 Щоденник',tp:'👤 Профіль',sf:'Харчування сьогодні',cal:'🔥 Калорії:',kc:'ккал',p:'Білки',f:'Жири',c:'Вуглеводи',g:'г',add:'＋ Додати їжу',sw:'Водний баланс',wt:'💧 Випито сьогодні:',l:'л',ml:'мл',app:'Мова та тема',lg:'Мова',th:'Тема',thl:'Світла',thd:'Темна',nm:'Ваша норма',nw:'💧 Норма води:',bd:'Параметри тіла',gn:'Стать',gm:'Чоловіча',gf:'Жіноча',ag:'Вік',yr:'років',we:'Вага',kg:'кг',he:'Зріст',cm:'см',ac:'Ціль та активність',gl:'Ціль',g1:'Схуднення',g2:'Підтримка',g3:'Набір маси',at:'Активність',a1:'Мінімальна — сидяча робота, без тренувань',a2:'Низька — легкі навантаження 1–3 рази на тиждень',a3:'Середня — тренування 3–5 разів на тиждень',a4:'Висока — інтенсивний спорт 6–7 разів на тиждень',a5:'Екстремальна — важка фіз. праця + 2 трен./день',cn:'Скасувати',mt:'Додати їжу',ok:'Додати',ct:'Розділ',pr:'Продукт',ck:'Приготування',c1:'💧 Варіння',c2:'🍳 Смаження',c3:'♨️ Запікання',c4:'🥩 Електрогриль',c5:'🌪️ Аерогриль',w1:'Сухий / Сирий',w2:'Готовий',gr:'Маса (г)',rr:'У сухому / сирому:',rc:'У готовому:',p1r:'На 100 г сирого:',p1c:'На 100 г готового:',tt:'Разом за порцію:',mn:'✍️ Ручне введення БЖВ',cats:{gr:'🌾 Крупи та макарони',mt:'🥩 М`ясо та птиця',sf:'🐟 Риба та морепродукти',da:'🥚 Молочка та яйця',vg:'🥦 Овочі',fr:'🍎 Фрукти',cn:'🥫 Консерви',bk:'🥐 Випічка',sw:'🍫 Солодощі та горіхи',sp:'💊 Суплементи'}},
-pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Kalorie:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twoja norma',nw:'💧 Norma wody:',bd:'Parametry ciała',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',we:'Waga',kg:'kg',he:'Wzrost',cm:'cm',ac:'Cel i aktywność',gl:'Cel',g1:'Redukcja',g2:'Utrzymanie',g3:'Masa',at:'Aktywność',a1:'Minimalna — praca siedząca, brak treningów',a2:'Niska — lekkie treningi 1–3 razy w tygodniu',a3:'Średnia — treningi 3–5 razy w tygodniu',a4:'Wysoka — intensywny sport 6–7 razy w tygodniu',a5:'Ekstremalna — ciężka praca fizyczna + 2 tren./dzień',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',mn:'✍️ Ręczne wpisanie',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby i owoce morza',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze i orzechy',sp:'💊 Suplementy'}},
-en:{td:'🍴 Diary',tp:'👤 Profile',sf:'Nutrition Today',cal:'🔥 Calories:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',g:'g',add:'＋ Add Food',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',app:'Language & Theme',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',nm:'Your Norm',nw:'💧 Water norm:',bd:'Body Parameters',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',we:'Weight',kg:'kg',he:'Height',cm:'cm',ac:'Goal & Activity',gl:'Goal',g1:'Lose',g2:'Maintain',g3:'Gain',at:'Activity',a1:'Sedentary — desk job, no workouts',a2:'Light — light exercise 1–3 days/week',a3:'Moderate — workouts 3–5 days/week',a4:'Active — intense sport 6–7 days/week',a5:'Extreme — heavy labor + 2 workouts/day',cn:'Cancel',mt:'Add Food',ok:'Add',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',w1:'Dry / Raw',w2:'Cooked',gr:'Weight (g)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',mn:'✍️ Manual Entry',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',sp:'💊 Supplements'}},
-de:{td:'🍴 Tagebuch',tp:'👤 Profil',sf:'Ernährung heute',cal:'🔥 Kalorien:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',g:'g',add:'＋ Essen hinzufügen',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',app:'Sprache & Design',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',nm:'Ihr Bedarf',nw:'💧 Wasserbedarf:',bd:'Körperdaten',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',we:'Gewicht',kg:'kg',he:'Größe',cm:'cm',ac:'Ziel & Aktivität',gl:'Ziel',g1:'Abnehmen',g2:'Halten',g3:'Zunehmen',at:'Aktivität',a1:'Minimal — Bürojob, kein Sport',a2:'Leicht — leichter Sport 1–3x/Woche',a3:'Mittel — Training 3–5x/Woche',a4:'Hoch — intensiver Sport 6–7x/Woche',a5:'Extrem — schwere Arbeit + 2x Training/Tag',cn:'Abbrechen',mt:'Essen hinzufügen',ok:'Hinzufügen',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht (g)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',mn:'✍️ Manuell',cats:{gr:'🌾 Getreide & Nudeln',mt:'🥩 Fleisch & Geflügel',sf:'🐟 Fisch & Meeresfrüchte',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes & Nüsse',sp:'💊 Supplemente'}}
+ru:{td:'🍴 Дневник',tp:'👤 Профиль',sf:'Питание сегодня',cal:'🔥 Съедено / Итого план:',lbasep:'Основной план:',lactp:'+ Активность сегодня:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',g:'г',add:'＋ Добавить еду',da:'Дополнительная активность за день',dat:'🏃 Бонус к плану:',bada:'＋ Шаги / Тренировка',st2:'+2000 шагов',st5:'+5000 шагов',st:'Шаги:',wk:'Тренировки:',mn:'мин',sw:'Водный баланс',wt:'💧 Выпито сегодня:',l:'л',ml:'мл',slp:'Восстановление и сон',slpt:'😴 Рекомендуемый сон:',slph:'ч',slp1:'Базовая норма для вашего возраста и работы',slp2:'+0.5 ч за высокую дневную нагрузку и тренировки',wp:'Прогресс веса',wst:'⚖️ Путь к цели:',wbtn:'Записать',wstt:'Старт:',wrem:'Осталось:',wdone:'Цель достигнута!',app:'Язык и тема',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',nm:'Ваш основной план (без доп. тренировок)',lnc:'Калории (основной план):',nw:'💧 Норма воды:',bd:'Параметры и план по весу',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',swe:'Начальный вес (со скольки)',we:'Текущий вес',twe:'Целевой вес (до скольки)',wks:'Срок достижения цели',wksu:'нед',kg:'кг',he:'Рост',cm:'см',ac:'Диета и образ жизни',diet:'Режим питания',dt1:'Стандартный',dt2:'Высокобелковая (2.2 г/кг)',at:'Базовый образ жизни (работа без тренировок)',a1:'1.2 — Сидячая работа (офис, за рулём, дом)',a2:'1.3 — Смешанная работа (сидя + немного ходьбы)',a3:'1.4 — Активная работа на ногах (продавец, курьер, сервис)',a4:'1.5 — Интенсивная работа на ногах (склад, стройка, цех)',a5:'1.6 — Тяжёлый физический труд целый день',cn:'Отмена',mt:'Добавить еду',ok:'Добавить',oksv:'Сохранить и добавить',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса (г)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',crec:'🕒 Недавние (последние)',cmy:'⭐ Мои продукты',cnew:'➕ Создать свой продукт (КБЖУ)',mnml:'Название продукта',mkcl:'Калории на 100 г (пусто = из БЖУ)',mpl:'Белки / 100г',mfl:'Жиры / 100г',mcl:'Углев. / 100г',mgrn:'Масса порции сейчас (г)',defnm:'Мой продукт',delc:'🗑 Удалить',acan:'Отмена',atit:'Активность за день',aok:'Добавить',astl:'Добавить шаги за прогулку / день',awkl:'Вид тренировки',aminl:'Длительность тренировки (мин)',astk:'За шаги:',awkk:'За тренировку:',atot:'Итого бонус к плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Поддержание текущего веса',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',sp:'💊 Суплементы'}},
+uk:{td:'🍴 Щоденник',tp:'👤 Профіль',sf:'Харчування сьогодні',cal:'🔥 З`їдено / Разом план:',lbasep:'Основний план:',lactp:'+ Активність сьогодні:',kc:'ккал',p:'Білки',f:'Жири',c:'Вуглеводи',g:'г',add:'＋ Додати їжу',da:'Додаткова активність за день',dat:'🏃 Бонус до плану:',bada:'＋ Кроки / Тренування',st2:'+2000 кроків',st5:'+5000 кроків',st:'Кроки:',wk:'Тренування:',mn:'хв',sw:'Водний баланс',wt:'💧 Випито сьогодні:',l:'л',ml:'мл',slp:'Відновлення та сон',slpt:'😴 Рекомендований сон:',slph:'год',slp1:'Базова норма для вашого віку та роботи',slp2:'+0.5 год за високе денне навантаження та тренування',wp:'Прогрес ваги',wst:'⚖️ Шлях до цілі:',wbtn:'Записати',wstt:'Старт:',wrem:'Залишилось:',wdone:'Ціль досягнута!',app:'Мова та тема',lg:'Мова',th:'Тема',thl:'Світла',thd:'Темна',nm:'Ваш основний план (без дод. тренувань)',lnc:'Калорії (основний план):',nw:'💧 Норма води:',bd:'Параметри та план ваги',gn:'Стать',gm:'Чоловіча',gf:'Жіноча',ag:'Вік',yr:'років',swe:'Початкова вага (зі скількох)',we:'Поточна вага',twe:'Цільова вага (до скількох)',wks:'Термін досягнення цілі',wksu:'тиж',kg:'кг',he:'Зріст',cm:'см',ac:'Дієта та спосіб життя',diet:'Режим харчування',dt1:'Стандартний',dt2:'Високобілкова (2.2 г/кг)',at:'Базовий спосіб життя (робота без тренувань)',a1:'1.2 — Сидяча робота (офіс, за кермом, дім)',a2:'1.3 — Змішана робота (сидячи + трохи ходьби)',a3:'1.4 — Активна робота на ногах (продавець, кур`єр)',a4:'1.5 — Інтенсивна робота на ногах (склад, будівництво)',a5:'1.6 — Важка фізична праця цілий день',cn:'Скасувати',mt:'Додати їжу',ok:'Додати',oksv:'Зберегти і додати',ct:'Розділ',pr:'Продукт',ck:'Приготування',c1:'💧 Варіння',c2:'🍳 Смаження',c3:'♨️ Запікання',c4:'🥩 Електрогриль',c5:'🌪️ Аерогриль',w1:'Сухий / Сирий',w2:'Готовий',gr:'Маса (г)',rr:'У сухому / сирому:',rc:'У готовому:',p1r:'На 100 г сирого:',p1c:'На 100 г готового:',tt:'Разом за порцію:',crec:'🕒 Недавні (останні)',cmy:'⭐ Мої продукти',cnew:'➕ Створити свій продукт (БЖВ)',mnml:'Назва продукту',mkcl:'Калорії на 100 г (пусто = з БЖВ)',mpl:'Білки / 100г',mfl:'Жири / 100г',mcl:'Вуглев. / 100г',mgrn:'Маса порції зараз (г)',defnm:'Мій продукт',delc:'🗑 Видалити',acan:'Скасувати',atit:'Активність за день',aok:'Додати',astl:'Додати кроки за прогулянку / день',awkl:'Вид тренування',aminl:'Тривалість тренування (хв)',astk:'За кроки:',awkk:'За тренування:',atot:'Разом бонус до плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Підтримка поточної ваги',cats:{gr:'🌾 Крупи та макарони',mt:'🥩 М`ясо та птиця',sf:'🐟 Риба та морепродукти',da:'🥚 Молочка та яйця',vg:'🥦 Овочі',fr:'🍎 Фрукти',cn:'🥫 Консерви',bk:'🥐 Випічка',sw:'🍫 Солодощі та горіхи',sp:'💊 Суплементи'}},
+pl:{td:'🍴 Dziennik',tp:'👤 Profil',sf:'Odżywianie dzisiaj',cal:'🔥 Zjedzono / Razem plan:',lbasep:'Plan podstawowy:',lactp:'+ Aktywność dzisiaj:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',g:'g',add:'＋ Dodaj jedzenie',da:'Dodatkowa aktywność w ciągu dnia',dat:'🏃 Bonus do planu:',bada:'＋ Kroki / Trening',st2:'+2000 kroków',st5:'+5000 kroków',st:'Kroki:',wk:'Treningi:',mn:'min',sw:'Bilans wodny',wt:'💧 Wypito dzisiaj:',l:'L',ml:'ml',slp:'Regeneracja i sen',slpt:'😴 Zalecany sen:',slph:'godz.',slp1:'Norma podstawowa dla wieku i pracy',slp2:'+0.5 godz. za wysoki wysiłek i treningi',wp:'Postęp wagi',wst:'⚖️ Droga do celu:',wbtn:'Zapisz',wstt:'Start:',wrem:'Zostało:',wdone:'Cel osiągnięty!',app:'Język i motyw',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',nm:'Twój plan podstawowy (bez treningów)',lnc:'Kalorie (plan podstawowy):',nw:'💧 Norma wody:',bd:'Parametry i plan wagi',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',swe:'Waga początkowa (od ilu)',we:'Aktualna waga',twe:'Waga docelowa (do ilu)',wks:'Czas realizacji celu',wksu:'tyg',kg:'kg',he:'Wzrost',cm:'cm',ac:'Dieta i tryb życia',diet:'Tryb diety',dt1:'Standardowy',dt2:'Wysokobiałkowa (2.2 g/kg)',at:'Podstawowy tryb życia (praca bez treningów)',a1:'1.2 — Praca siedząca (biuro, kierowca, dom)',a2:'1.3 — Praca mieszana (siedząca + trochę chodzenia)',a3:'1.4 — Aktywna praca na nogach (sklep, kurier)',a4:'1.5 — Intensywna praca na nogach (magazyn, budowa)',a5:'1.6 — Ciężka praca fizyczna cały dzień',cn:'Anuluj',mt:'Dodaj jedzenie',ok:'Dodaj',oksv:'Zapisz i dodaj',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa (g)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',crec:'🕒 Ostatnio używane',cmy:'⭐ Moje produkty',cnew:'➕ Dodaj własny produkt',mnml:'Nazwa produktu',mkcl:'Kalorie na 100 g (puste = z makro)',mpl:'Białko / 100g',mfl:'Tłuszcz / 100g',mcl:'Węgl. / 100g',mgrn:'Waga porcji teraz (g)',defnm:'Mój produkt',delc:'🗑 Usuń',acan:'Anuluj',atit:'Aktywność dzienna',aok:'Dodaj',astl:'Dodaj kroki',awkl:'Rodzaj treningu',aminl:'Czas treningu (min)',astk:'Za kroki:',awkk:'Za trening:',atot:'Razem bonus do planu:',pl1:'Plan:',pl2:'w',pl3:'kcal/dzień',plm:'Utrzymanie aktualnej wagi',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby i owoce morza',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze i orzechy',sp:'💊 Suplementy'}},
+en:{td:'🍴 Diary',tp:'👤 Profile',sf:'Nutrition Today',cal:'🔥 Eaten / Total Plan:',lbasep:'Base plan:',lactp:'+ Activity today:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',g:'g',add:'＋ Add Food',da:'Extra Daily Activity',dat:'🏃 Plan bonus:',bada:'＋ Steps / Workout',st2:'+2000 steps',st5:'+5000 steps',st:'Steps:',wk:'Workouts:',mn:'min',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',slp:'Recovery & Sleep',slpt:'😴 Recommended sleep:',slph:'h',slp1:'Base norm for your age & work',slp2:'+0.5 h for high daily activity & workouts',wp:'Weight Progress',wst:'⚖️ Goal progress:',wbtn:'Save',wstt:'Start:',wrem:'Left:',wdone:'Goal reached!',app:'Language & Theme',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',nm:'Your Base Plan (without extra workouts)',lnc:'Calories (base plan):',nw:'💧 Water norm:',bd:'Parameters & Weight Plan',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',swe:'Starting weight (from)',we:'Current weight',twe:'Target weight (to)',wks:'Timeframe to reach goal',wksu:'wks',kg:'kg',he:'Height',cm:'cm',ac:'Diet & Lifestyle',diet:'Diet Mode',dt1:'Standard',dt2:'High Protein (2.2 g/kg)',at:'Base lifestyle (work without workouts)',a1:'1.2 — Desk job (office, driving, home)',a2:'1.3 — Mixed job (sitting + light walking)',a3:'1.4 — Active job on feet (retail, courier)',a4:'1.5 — Intense job on feet (warehouse, construction)',a5:'1.6 — Heavy physical labor all day',cn:'Cancel',mt:'Add Food',ok:'Add',oksv:'Save & Add',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',w1:'Dry / Raw',w2:'Cooked',gr:'Weight (g)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',crec:'🕒 Recent (last used)',cmy:'⭐ My Products',cnew:'➕ Create Custom Product',mnml:'Product name',mkcl:'Calories per 100g (empty = auto)',mpl:'Protein / 100g',mfl:'Fats / 100g',mcl:'Carbs / 100g',mgrn:'Portion weight now (g)',defnm:'Custom Food',delc:'🗑 Delete',acan:'Cancel',atit:'Daily Activity',aok:'Add',astl:'Add steps walked today',awkl:'Workout type',aminl:'Workout duration (min)',astk:'From steps:',awkk:'From workout:',atot:'Total plan bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/day',plm:'Maintaining current weight',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',sp:'💊 Supplements'}},
+de:{td:'🍴 Tagebuch',tp:'👤 Profil',sf:'Ernährung heute',cal:'🔥 Gegessen / Gesamtplan:',lbasep:'Basisplan:',lactp:'+ Aktivität heute:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',g:'g',add:'＋ Essen hinzufügen',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',slp:'Erholung & Schlaf',slpt:'😴 Empfohlener Schlaf:',slph:'Std.',slp1:'Basisnorm für Alter & Arbeit',slp2:'+0.5 Std. für hohe Aktivität & Training',wp:'Gewichtsfortschritt',wst:'⚖️ Weg zum Ziel:',wbtn:'Speichern',wstt:'Start:',wrem:'Übrig:',wdone:'Ziel erreicht!',app:'Sprache & Design',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',nm:'Ihr Basisplan (ohne Zusatztraining)',lnc:'Kalorien (Basisplan):',nw:'💧 Wasserbedarf:',bd:'Daten & Gewichtsplan',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',swe:'Startgewicht (von)',we:'Aktuelles Gewicht',twe:'Zielgewicht (bis)',wks:'Zeitraum bis zum Ziel',wksu:'Wo.',kg:'kg',he:'Größe',cm:'cm',ac:'Diät & Lebensstil',diet:'Ernährungsweise',dt1:'Standard',dt2:'High Protein (2.2 g/kg)',at:'Basis-Lebensstil (Arbeit ohne Training)',a1:'1.2 — Bürojob (Sitzen, Autofahren, Zuhause)',a2:'1.3 — Gemischte Arbeit (Sitzen + leichtes Gehen)',a3:'1.4 — Aktive Arbeit im Stehen (Verkauf, Kurier)',a4:'1.5 — Intensive Arbeit im Stehen (Lager, Bau)',a5:'1.6 — Schwere körperliche Arbeit den ganzen Tag',cn:'Abbrechen',mt:'Essen hinzufügen',ok:'Hinzufügen',oksv:'Speichern & Hinzufügen',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht (g)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',crec:'🕒 Zuletzt verwendet',cmy:'⭐ Meine Produkte',cnew:'➕ Eigenes Produkt erstellen',mnml:'Produktname',mkcl:'Kalorien pro 100g (leer = auto)',mpl:'Eiweiß / 100g',mfl:'Fette / 100g',mcl:'Kohlenh. / 100g',mgrn:'Portionsgewicht jetzt (g)',defnm:'Eigenes Produkt',delc:'🗑 Löschen',acan:'Abbrechen',atit:'Tägliche Aktivität',aok:'Hinzufügen',astl:'Schritte hinzufügen',awkl:'Trainingsart',aminl:'Trainingsdauer (Min)',astk:'Für Schritte:',awkk:'Für Training:',atot:'Gesamt Plan-Bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/Tag',plm:'Aktuelles Gewicht halten',cats:{gr:'🌾 Getreide & Nudeln',mt:'🥩 Fleisch & Geflügel',sf:'🐟 Fisch & Meeresfrüchte',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes & Nüsse',sp:'💊 Supplemente'}}
 };
-var S={lang:'ru',theme:'light',gender:'male',age:25,weight:75,height:175,act:1.55,goal:'maintain',water:0,cal:0,p:0,f:0,c:0},ws='raw',cur={k:0,p:0,f:0,c:0};
-try{var d=localStorage.getItem('kbju17');if(d){var ps=JSON.parse(d);for(var k in ps)S[k]=ps[k]}}catch(e){}
-if(!T[S.lang])S.lang='ru';
-function sv(){try{localStorage.setItem('kbju17',JSON.stringify(S))}catch(e){}}
+var S={lang:'ru',theme:'light',gender:'male',age:25,weight:75,sweight:75,tweight:70,weeks:10,act:1.4,diet:'std',height:175,water:0,cal:0,p:0,f:0,c:0,steps:0,wmin:0,akcal:0,rec:[],cust:[]},ws='raw',cur={k:0,p:0,f:0,c:0,id:null},acur={st:0,mn:0,k:0};
+try{var d=localStorage.getItem('kbju22');if(d){var ps=JSON.parse(d);for(var k in ps)S[k]=ps[k]}}catch(e){}
+if(!T[S.lang])S.lang='ru';if(!Array.isArray(S.rec))S.rec=[];if(!Array.isArray(S.cust))S.cust=[];
+function sv(){try{localStorage.setItem('kbju22',JSON.stringify(S))}catch(e){}}
+function allDB(){return S.cust.concat(DB)}
+function sortRec(arr){return arr.slice().sort(function(a,b){var ia=S.rec.indexOf(a.id),ib=S.rec.indexOf(b.id);if(ia===-1&&ib===-1)return 0;if(ia===-1)return 1;if(ib===-1)return -1;return ia-ib})}
 function tab(t){document.getElementById('pd').classList.toggle('hide',t!=='d');document.getElementById('pp').classList.toggle('hide',t!=='p');document.getElementById('td').classList.toggle('act',t==='d');document.getElementById('tp').classList.toggle('act',t==='p')}
 function setL(l){S.lang=l;sv();rnd()}
 function setT(t,e){S.theme=t;sv();document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('#sth button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act')}
 function setG(g,e){S.gender=g;sv();document.querySelectorAll('#sgen button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
-function setGl(g,e){S.goal=g;sv();document.querySelectorAll('#sgl button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
+function setDiet(d,e){S.diet=d;sv();document.querySelectorAll('#sdiet button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
+function setSW(v){S.sweight=Number(v);S.weight=Number(v);sv();rnd()}
 function setV(k,v){S[k]=Number(v);sv();rnd()}
 function addW(m){S.water+=m;sv();rnd()}
 function rstW(){S.water=0;sv();rnd()}
 function rstF(){S.cal=0;S.p=0;S.f=0;S.c=0;sv();rnd()}
+function addSt(n){S.steps+=n;S.akcal+=Math.round(n*0.04*(S.weight/75));sv();rnd()}
+function rstDA(){S.steps=0;S.wmin=0;S.akcal=0;sv();rnd()}
+function logW(){var v=parseFloat(String(document.getElementById('iwcur').value).replace(',','.'));if(!isNaN(v)&&v>=30&&v<=250){S.weight=Math.round(v*10)/10;document.getElementById('iwcur').value='';sv();rnd()}}
+function rstWP(){S.weight=S.sweight;sv();rnd()}
 function rnd(){
 var L=T[S.lang]||T.ru;document.body.classList.toggle('dark',S.theme==='dark');document.getElementById('sl').value=S.lang;
-var bmr=10*S.weight+6.25*S.height-5*S.age+(S.gender==='male'?5:-161),gm=S.goal==='lose'?.85:(S.goal==='gain'?1.15:1),nC=Math.max(0,Math.round(bmr*S.act*gm)),nP=Math.round(S.weight*(S.goal==='lose'?2:1.6)),nF=Math.round(S.weight*.9),nCa=Math.round(Math.max(0,nC-nP*4-nF*9)/4),nW=S.weight*(S.gender==='male'?35:31)+(S.act>=1.725?500:0);
-var ids={td:L.td,tp:L.tp,lf:L.sf,lc:L.cal,lp:L.p,lfa:L.f,lca:L.c,ba:L.add,lw:L.sw,lwt:L.wt,w2:'+200 '+L.ml,w3:'+350 '+L.ml,w5:'+500 '+L.ml,la:L.app,ll:L.lg,lt:L.th,thl:L.thl,thd:L.thd,ln:L.nm,lnc:L.cal,np:L.p,nf:L.f,nca:L.c,lnw:L.nw,lb:L.bd,lg:L.gn,gm:L.gm,gf:L.gf,lage:L.ag,lwei:L.we,lhei:L.he,lacs:L.ac,lgl:L.gl,gl1:L.g1,gl2:L.g2,gl3:L.g3,lact:L.at,a1:L.a1,a2:L.a2,a3:L.a3,a4:L.a4,a5:L.a5};
+var bmr=10*S.weight+6.25*S.height-5*S.age+(S.gender==='male'?5:-161),tdee=bmr*S.act;
+var diffKg=S.tweight-S.weight,days=Math.max(14,S.weeks*7),dailyDelta=Math.round((diffKg*7700)/days);
+if(dailyDelta<-1000)dailyDelta=-1000;if(dailyDelta>800)dailyDelta=800;
+var baseC=Math.max(1200,Math.round(tdee+dailyDelta)),totC=baseC+S.akcal;
+var isLose=S.tweight<S.weight,pm=S.diet==='hp'?2.2:(isLose?2:1.6),fm=S.diet==='hp'?.8:.9;
+var nP=Math.round(S.weight*pm),nF=Math.round(S.weight*fm);
+var baseCa=Math.round(Math.max(0,baseC-nP*4-nF*9)/4),totCa=Math.round(Math.max(0,totC-nP*4-nF*9)/4);
+var nW=S.weight*(S.gender==='male'?35:31)+(S.act>=1.5||S.akcal>=300?500:0);
+var sMin=S.age<18?8:(S.age>=65?7:7.5),sMax=S.age<18?10:(S.age>=65?8:8.5),hiLoad=S.act>=1.5||S.wmin>=30||S.steps>=10000;
+if(hiLoad){sMin+=0.5;sMax+=0.5}
+var slpStr=sMin.toFixed(1)+'–'+sMax.toFixed(1)+' '+L.slph;
+var ids={td:L.td,tp:L.tp,lf:L.sf,lc:L.cal,lbasep:L.lbasep,lactp:L.lactp,lp:L.p,lfa:L.f,lca:L.c,ba:L.add,lda:L.da,ldat:L.dat,bada:L.bada,st2:L.st2,st5:L.st5,lw:L.sw,lwt:L.wt,w2:'+200 '+L.ml,w3:'+350 '+L.ml,w5:'+500 '+L.ml,lslp:L.slp,lslpt:L.slpt,lwp:L.wp,lwst:L.wst,bwlog:L.wbtn,la:L.app,ll:L.lg,lt:L.th,thl:L.thl,thd:L.thd,ln:L.nm,lnc:L.lnc,np:L.p,nf:L.f,nca:L.c,lnw:L.nw,lnslp:L.slpt,lb:L.bd,lg:L.gn,gm:L.gm,gf:L.gf,lage:L.ag,lswei:L.swe,lwei:L.we,ltwei:L.twe,lwks:L.wks,lhei:L.he,lacs:L.ac,ldiet:L.diet,dt1:L.dt1,dt2:L.dt2,lact:L.at,a1:L.a1,a2:L.a2,a3:L.a3,a4:L.a4,a5:L.a5};
 for(var k in ids)document.getElementById(k).innerText=ids[k];
-document.getElementById('vc').innerText=S.cal+' / '+nC+' '+L.kc;document.getElementById('bc').style.width=Math.min(100,S.cal/nC*100)+'%';
-document.getElementById('vp').innerText=S.p+' / '+nP+' '+L.g;document.getElementById('vf').innerText=S.f+' / '+nF+' '+L.g;document.getElementById('vca').innerText=S.c+' / '+nCa+' '+L.g;
+document.getElementById('vc').innerText=S.cal+' / '+totC+' '+L.kc;document.getElementById('bc').style.width=Math.min(100,S.cal/totC*100)+'%';
+document.getElementById('vbasep').innerText=baseC+' '+L.kc;document.getElementById('vactp').innerText='+'+S.akcal+' '+L.kc;
+document.getElementById('vp').innerText=S.p+' / '+nP+' '+L.g;document.getElementById('vf').innerText=S.f+' / '+nF+' '+L.g;document.getElementById('vca').innerText=S.c+' / '+totCa+' '+L.g;
+document.getElementById('vda').innerText='+'+S.akcal+' '+L.kc;
+document.getElementById('dasum').innerText=L.st+' '+S.steps+' • '+L.wk+' '+S.wmin+' '+L.mn;
 document.getElementById('vwt').innerText=(S.water/1000).toFixed(2)+' / '+(nW/1000).toFixed(1)+' '+L.l;document.getElementById('bwt').style.width=Math.min(100,S.water/nW*100)+'%';
-document.getElementById('nc').innerText=nC+' '+L.kc;document.getElementById('npv').innerText=nP+' '+L.g;document.getElementById('nfv').innerText=nF+' '+L.g;document.getElementById('ncv').innerText=nCa+' '+L.g;document.getElementById('nwv').innerText=(nW/1000).toFixed(1)+' '+L.l;
-document.getElementById('rage').value=S.age;document.getElementById('vage').innerText=S.age+' '+L.yr;document.getElementById('rwei').value=S.weight;document.getElementById('vwei').innerText=S.weight+' '+L.kg;document.getElementById('rhei').value=S.height;document.getElementById('vhei').innerText=S.height+' '+L.cm;document.getElementById('sact').value=S.act;
+document.getElementById('vslpd').innerText=slpStr;document.getElementById('nslpv').innerText=slpStr;
+document.getElementById('slpnote').innerText=hiLoad?L.slp2:L.slp1;
+var totD=Math.abs(S.sweight-S.tweight),curD=Math.abs(S.weight-S.tweight),pct=totD>0?Math.max(0,Math.min(100,Math.round((1-curD/totD)*100))):(S.weight===S.tweight?100:0);
+if((S.sweight>S.tweight&&S.weight<=S.tweight)||(S.sweight<S.tweight&&S.weight>=S.tweight))pct=100;
+document.getElementById('vwpr').innerText=S.weight.toFixed(1)+' → '+S.tweight.toFixed(1)+' '+L.kg+' ('+pct+'%)';
+document.getElementById('bwp').style.width=pct+'%';
+document.getElementById('wdiff').innerText=L.wstt+' '+S.sweight.toFixed(1)+' '+L.kg+' • '+(pct>=100?L.wdone:L.wrem+' '+curD.toFixed(1)+' '+L.kg);
+document.getElementById('iwcur').placeholder=S.weight.toFixed(1);
+document.getElementById('nc').innerText=baseC+' '+L.kc;
+document.getElementById('gplan').innerText=diffKg===0?L.plm:(L.pl1+' '+(diffKg>0?'+':'')+diffKg.toFixed(1)+' '+L.kg+' '+L.pl2+' '+S.weeks+' '+L.wksu+' ('+(dailyDelta>0?'+':'')+dailyDelta+' '+L.pl3+')');
+document.getElementById('npv').innerText=nP+' '+L.g;document.getElementById('nfv').innerText=nF+' '+L.g;document.getElementById('ncv').innerText=baseCa+' '+L.g;document.getElementById('nwv').innerText=(nW/1000).toFixed(1)+' '+L.l;
+document.getElementById('rage').value=S.age;document.getElementById('vage').innerText=S.age+' '+L.yr;document.getElementById('rhei').value=S.height;document.getElementById('vhei').innerText=S.height+' '+L.cm;
+document.getElementById('rswei').value=Math.round(S.sweight);document.getElementById('vswei').innerText=S.sweight+' '+L.kg;
+document.getElementById('rwei').value=Math.round(S.weight);document.getElementById('vwei').innerText=S.weight+' '+L.kg;
+document.getElementById('rtwei').value=Math.round(S.tweight);document.getElementById('vtwei').innerText=S.tweight+' '+L.kg;
+document.getElementById('rwks').value=S.weeks;document.getElementById('vwks').innerText=S.weeks+' '+L.wksu;
+document.getElementById('sact').value=S.act;document.getElementById('dt1').classList.toggle('act',S.diet!=='hp');document.getElementById('dt2').classList.toggle('act',S.diet==='hp');
 }
+function openA(){
+var L=T[S.lang]||T.ru,ids={acan:L.acan,atit:L.atit,aok:L.aok,astl:L.astl,awkl:L.awkl,aminl:L.aminl,astk:L.astk,awkk:L.awkk,atot:L.atot};
+for(var k in ids)document.getElementById(k).innerText=ids[k];
+var sw=document.getElementById('swrk');sw.innerHTML='';
+WK.forEach(function(w){var o=document.createElement('option');o.value=w.id;o.innerText=w.n[S.lang]||w.n.en;sw.appendChild(o)});
+document.getElementById('moda').classList.add('show');calcA();
+}
+function closeA(){document.getElementById('moda').classList.remove('show')}
+function calcA(){
+var L=T[S.lang]||T.ru,st=Math.max(0,parseInt(document.getElementById('istp').value)||0),mn=Math.max(0,parseInt(document.getElementById('imin').value)||0);
+var wid=document.getElementById('swrk').value,w=WK.find(function(x){return x.id===wid})||WK[0];
+var ks=Math.round(st*0.04*(S.weight/75)),kw=Math.round(w.met*3.5*S.weight/200*mn);
+acur={st:st,mn:mn,k:ks+kw};
+document.getElementById('ostk').innerText='+'+ks+' '+L.kc;document.getElementById('owkk').innerText='+'+kw+' '+L.kc;document.getElementById('oakcal').innerText='+'+(ks+kw)+' '+L.kc;
+}
+function addA(){S.steps+=acur.st;S.wmin+=acur.mn;S.akcal+=acur.k;sv();rnd();closeA()}
 function openM(){
-var L=T[S.lang]||T.ru,ids={mcan:L.cn,mtit:L.mt,mok:L.ok,mcat:L.ct,mprod:L.pr,mcook:L.ck,c1:L.c1,c2:L.c2,c3:L.c3,c4:L.c4,c5:L.c5,ws1:L.w1,ws2:L.w2,mgr:L.gr,rrawl:L.rr,rcookl:L.rc,rtot:L.tt,rp:L.p,rf:L.f,rc:L.c,mpl:L.p,mfl:L.f,mcl:L.c};
+var L=T[S.lang]||T.ru,ids={mcan:L.cn,mtit:L.mt,mok:L.ok,mcat:L.ct,mprod:L.pr,mcook:L.ck,c1:L.c1,c2:L.c2,c3:L.c3,c4:L.c4,c5:L.c5,ws1:L.w1,ws2:L.w2,mgr:L.gr,rrawl:L.rr,rcookl:L.rc,rtot:L.tt,rp:L.p,rf:L.f,rc:L.c,mnml:L.mnml,mkcl:L.mkcl,mpl:L.mpl,mfl:L.mfl,mcl:L.mcl,mgrn:L.mgrn,bdelc:L.delc};
 for(var k in ids)document.getElementById(k).innerText=ids[k];
 var sc=document.getElementById('scat');sc.innerHTML='';
+if(S.rec.length>0){var ro=document.createElement('option');ro.value='rec';ro.innerText=L.crec;sc.appendChild(ro)}
+if(S.cust.length>0){var co=document.createElement('option');co.value='my';co.innerText=L.cmy+' ('+S.cust.length+')';sc.appendChild(co)}
 for(var k in L.cats){var o=document.createElement('option');o.value=k;o.innerText=L.cats[k];sc.appendChild(o)}
-var mo=document.createElement('option');mo.value='man';mo.innerText=L.mn;sc.appendChild(mo);
+var no=document.createElement('option');no.value='new';no.innerText=L.cnew;sc.appendChild(no);
 document.getElementById('mod').classList.add('show');chCat();
 }
 function closeM(){document.getElementById('mod').classList.remove('show')}
 function chCat(){
-var c=document.getElementById('scat').value,m=c==='man';
-document.getElementById('dbbox').classList.toggle('hide',m);document.getElementById('manbox').classList.toggle('hide',!m);document.getElementById('thres').classList.toggle('hide',m);document.getElementById('o100').classList.toggle('hide',m);
-if(m){calcM();return}
+var L=T[S.lang]||T.ru,c=document.getElementById('scat').value,isNew=c==='new';
+document.getElementById('dbbox').classList.toggle('hide',isNew);
+document.getElementById('newbox').classList.toggle('hide',!isNew);
+document.getElementById('thres').classList.toggle('hide',isNew);
+document.getElementById('o100').classList.toggle('hide',isNew);
+document.getElementById('mok').innerText=isNew?L.oksv:L.ok;
+if(isNew){document.getElementById('mnm').value='';document.getElementById('mkc').value='';document.getElementById('mp').value='';document.getElementById('mf').value='';document.getElementById('mc').value='';document.getElementById('igrn').value=100;calcN();return}
 var sp=document.getElementById('sprod');sp.innerHTML='';
-DB.filter(function(x){return x.cat===c}).forEach(function(i){var o=document.createElement('option');o.value=i.id;o.innerText=i.n[S.lang]||i.n.en;sp.appendChild(o)});
-var th=['gr','mt','sf','vg'].indexOf(c)!==-1;document.getElementById('thbox').classList.toggle('hide',!th);document.getElementById('thres').classList.toggle('hide',!th);document.getElementById('scook').value=c==='gr'?'boil':'egrill';document.getElementById('igr').value=c==='sp'?30:100;calc();
+var list=[];
+if(c==='rec'){S.rec.forEach(function(id){var f=allDB().find(function(x){return x.id===id});if(f)list.push(f)})}
+else if(c==='my'){list=sortRec(S.cust)}
+else{list=sortRec(DB.filter(function(x){return x.cat===c}))}
+list.forEach(function(i){var o=document.createElement('option');o.value=i.id;o.innerText=i.name||(i.n[S.lang]||i.n.en);sp.appendChild(o)});
+document.getElementById('igr').value=c==='sp'?30:100;calc();
 }
 function setWS(m,e){ws=m;document.querySelectorAll('#sws button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');calc()}
 function calc(){
-var L=T[S.lang]||T.ru,pid=document.getElementById('sprod').value,i=DB.find(function(x){return x.id===pid});if(!i)return;
-var th=['gr','mt','sf','vg'].indexOf(i.cat)!==-1,m=document.getElementById('scook').value,r=i.r;
+var L=T[S.lang]||T.ru,pid=document.getElementById('sprod').value,i=allDB().find(function(x){return x.id===pid});if(!i)return;
+document.getElementById('bdelc').classList.toggle('hide',i.cat!=='my');
+var th=['gr','mt','sf','vg'].indexOf(i.cat)!==-1;
+document.getElementById('thbox').classList.toggle('hide',!th);document.getElementById('thres').classList.toggle('hide',!th);
+var m=document.getElementById('scook').value,r=i.r||1;
 if(th){if(i.cat==='gr')r=m==='boil'?i.r:(m==='bake'?i.r*.9:(m==='fry'?1.15:.95));else if(i.cat==='vg')r=m==='boil'?.95:(m==='bake'?.82:(m==='egrill'?.78:(m==='fry'?.75:.72)));else r=m==='boil'?i.r:(m==='bake'?i.r*.95:(m==='egrill'?i.r*.91:(m==='fry'?i.r*.89:i.r*.87)))}
 var gr=parseFloat(String(document.getElementById('igr').value).replace(',','.'))||0,rw=gr,ck=gr*r;if(th&&ws==='cook'){ck=gr;rw=r>0?gr/r:gr}
-var k=rw/100;cur={k:Math.round(i.k*k),p:Math.round(i.p*k),f:Math.round(i.f*k),c:Math.round(i.c*k)};
+var k=rw/100;cur={id:i.id,k:Math.round(i.k*k),p:Math.round(i.p*k),f:Math.round(i.f*k),c:Math.round(i.c*k)};
 document.getElementById('oraw').innerText=Math.round(rw)+' '+L.g;document.getElementById('ocook').innerText=Math.round(ck)+' '+L.g+' (x'+r.toFixed(2)+')';
 var inf=L.p1r+' '+i.k+' '+L.kc+' ('+L.p[0]+':'+i.p+' '+L.f[0]+':'+i.f+' '+L.c[0]+':'+i.c+')';
 if(th&&r!==1){var cf=1/r;inf+=' | '+L.p1c+' '+Math.round(i.k*cf)+' '+L.kc+' ('+L.p[0]+':'+(i.p*cf).toFixed(1)+' '+L.f[0]+':'+(i.f*cf).toFixed(1)+' '+L.c[0]+':'+(i.c*cf).toFixed(1)+')'}
 document.getElementById('o100').innerText=inf;document.getElementById('okcal').innerText=cur.k+' '+L.kc;document.getElementById('op').innerText=cur.p+' '+L.g;document.getElementById('of').innerText=cur.f+' '+L.g;document.getElementById('oc').innerText=cur.c+' '+L.g;
 }
-function calcM(){
-var L=T[S.lang]||T.ru,p=Math.round(parseFloat(document.getElementById('mp').value)||0),f=Math.round(parseFloat(document.getElementById('mf').value)||0),c=Math.round(parseFloat(document.getElementById('mc').value)||0),k=p*4+f*9+c*4;
-cur={k:k,p:p,f:f,c:c};document.getElementById('okcal').innerText=k+' '+L.kc;document.getElementById('op').innerText=p+' '+L.g;document.getElementById('of').innerText=f+' '+L.g;document.getElementById('oc').innerText=c+' '+L.g;
+function calcN(){
+var L=T[S.lang]||T.ru,p=parseFloat(String(document.getElementById('mp').value).replace(',','.'))||0,f=parseFloat(String(document.getElementById('mf').value).replace(',','.'))||0,c=parseFloat(String(document.getElementById('mc').value).replace(',','.'))||0;
+var kIn=parseFloat(String(document.getElementById('mkc').value).replace(',','.')),k100=!isNaN(kIn)&&kIn>=0?kIn:Math.round(p*4+f*9+c*4);
+var gr=parseFloat(String(document.getElementById('igrn').value).replace(',','.'))||0,m=gr/100;
+cur={id:'new',k100:k100,p100:p,f100:f,c100:c,k:Math.round(k100*m),p:Math.round(p*m),f:Math.round(f*m),c:Math.round(c*m)};
+document.getElementById('okcal').innerText=cur.k+' '+L.kc;document.getElementById('op').innerText=cur.p+' '+L.g;document.getElementById('of').innerText=cur.f+' '+L.g;document.getElementById('oc').innerText=cur.c+' '+L.g;
 }
-function addM(){S.cal+=cur.k;S.p+=cur.p;S.f+=cur.f;S.c+=cur.c;sv();rnd();closeM()}
+function pushRec(id){if(!id)return;S.rec=[id].concat(S.rec.filter(function(x){return x!==id})).slice(0,25)}
+function delCust(){var pid=document.getElementById('sprod').value;S.cust=S.cust.filter(function(x){return x.id!==pid});S.rec=S.rec.filter(function(x){return x!==pid});sv();openM()}
+function addM(){
+var L=T[S.lang]||T.ru,c=document.getElementById('scat').value;
+if(c==='new'){var nm=String(document.getElementById('mnm').value).trim()||(L.defnm+' #'+(S.cust.length+1));var nid='u'+Date.now();S.cust.unshift({id:nid,cat:'my',name:nm,k:cur.k100,p:cur.p100,f:cur.f100,c:cur.c100,r:1});pushRec(nid)}
+else{pushRec(cur.id)}
+S.cal+=cur.k;S.p+=cur.p;S.f+=cur.f;S.c+=cur.c;sv();rnd();closeM();
+}
 rnd();
 </script>
 </body>
