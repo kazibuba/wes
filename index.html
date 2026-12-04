@@ -653,12 +653,12 @@ var FIG_BF={male:[10,14,19,25,32],female:[17,21,26,32,38]};
 function bfStage(bf,g){
 if(g==='female')return bf<=19?0:(bf<=23?1:(bf<=29?2:(bf<=35?3:4)));
 return bf<=12?0:(bf<=16?1:(bf<=22?2:(bf<=28?3:4)));
-}
 function svgEl(tag,attrs){
-var e=document.createElementNS('http://w3.org);
+var e=document.createElementNS(['http:','','www.w3.org','2000','svg'].join('/'),tag);
 for(var k in attrs)e.setAttribute(k,attrs[k]);
 return e;
 }
+
 function buildBodySVG(host,st,g,dk){
 host.innerHTML='';
 var uid='bfg_'+st+'_'+g+'_'+(dk?'d':'l');
