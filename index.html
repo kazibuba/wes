@@ -26,6 +26,9 @@ body{margin:0;padding:16px;padding-top:max(16px,env(safe-area-inset-top));backgr
 .dayb span{display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0;background:transparent}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
 .tit{font-size:12px;text-transform:uppercase;color:var(--sec);margin:0 0 8px 8px;font-weight:600}
+.tit-row{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px 8px;gap:8px}
+.tit-row .tit{margin:0}
+.btn-cp-top{border:none;background:rgba(175,82,222,.16);color:var(--pur);padding:5px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
 .bar{height:10px;background:var(--inp);border-radius:10px;overflow:hidden;margin:10px 0 14px}
 .fill{height:100%;width:0%;transition:.2s}
@@ -52,6 +55,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:999;display:none;align-items:flex-end;touch-action:none;overscroll-behavior:none}
 .modal.show{display:flex}
 .sheet{background:var(--bg);background-color:var(--bg);width:100%;max-width:480px;margin:0 auto;height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.sheet.compact{height:auto;max-height:86dvh}
 #mod .sheet{padding-bottom:0;display:flex;flex-direction:column}
 #mod .mbody{flex:1;padding-bottom:16px}
 .mhead{position:sticky;top:0;z-index:20;background:var(--bg);background-color:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 0 12px;margin-bottom:12px;border-bottom:1px solid var(--inp);display:flex;justify-content:space-between;align-items:center}
@@ -61,6 +65,23 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .btn-add-big:disabled{opacity:.42;cursor:not-allowed;background:var(--sec)}
 .btn-add-big.ok-flash{background:var(--grn)}
 .btn-done-top{background:rgba(52,199,89,.18)!important;color:var(--grn)!important}
+.prev-card{background:var(--inp);border-radius:12px;padding:10px 11px;margin-bottom:12px;border:1px solid rgba(128,128,128,.16)}
+.prev-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:12px}
+.prev-cal{font-size:13px;font-weight:800;margin-bottom:8px}
+.prev-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.prev-box{background:var(--card);border-radius:9px;padding:6px 4px;text-align:center}
+.prev-box span{display:block;font-size:10px;color:var(--sec);margin-bottom:2px;font-weight:600}
+.prev-box b{display:block;font-size:11px;font-weight:800;line-height:1.25}
+.st-ok{color:var(--grn)}
+.st-warn{color:var(--org)}
+.st-over{color:var(--red)}
+.cp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.cp-day{border:2px solid transparent;background:var(--inp);color:var(--text);padding:10px 2px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+.cp-day.act{border-color:var(--blue);background:rgba(0,122,255,.16);color:var(--blue)}
+.cp-day.src{opacity:.48;cursor:not-allowed;background:var(--card);border:1px dashed var(--sec)}
+.cp-day small{display:block;font-size:9px;margin-top:2px;color:var(--sec)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--grn);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;z-index:1500;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .sessbox{background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.25);border-radius:12px;padding:10px;margin-bottom:10px}
 .sess-tit{font-size:12px;font-weight:700;color:var(--grn);margin-bottom:6px;display:flex;justify-content:space-between}
 .sess-it{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;padding:4px 0;border-top:1px solid rgba(128,128,128,.15)}
@@ -133,6 +154,14 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 .ob-langs{display:flex;gap:5px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
 .ob-lbtn{border:none;background:var(--inp);color:var(--text);padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
 .ob-lbtn.act{background:var(--blue);color:#fff}
+.sp-wrap{position:fixed;inset:0;z-index:1300;display:none;pointer-events:auto}
+.sp-wrap.show{display:block}
+.sp-hole{position:fixed;border-radius:16px;border:2.5px solid var(--blue);box-shadow:0 0 0 9999px rgba(0,0,0,.76),0 0 22px rgba(10,132,255,.65);transition:all .28s ease;pointer-events:none}
+.sp-tip{position:fixed;left:16px;right:16px;max-width:448px;margin:0 auto;background:var(--card);border:1px solid rgba(128,128,128,.22);border-radius:18px;padding:15px 16px;box-shadow:0 12px 34px rgba(0,0,0,.45);transition:top .28s ease}
+.sp-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.sp-hd b{font-size:15px;color:var(--text)}
+.sp-cnt{font-size:11px;font-weight:800;color:var(--blue);background:rgba(0,122,255,.14);padding:3px 8px;border-radius:10px;white-space:nowrap}
+.sp-txt{font-size:13px;line-height:1.42;color:var(--sec);margin:0 0 12px}
 </style>
 </head>
 <body class="notranslate dark">
@@ -149,28 +178,35 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <button type="button" class="tab" id="tp" onclick="tab('p')">👤 Профиль</button>
 </div>
 <div id="pd">
+<div data-tour-step="1">
 <div class="days" id="wstrip"></div>
+<div class="tit-row">
 <div class="tit" id="lf">Питание на день</div>
+<button type="button" class="btn-cp-top" onclick="openCpModal()" id="bcpmod">📋 Скопировать день...</button>
+</div>
+</div>
 <div class="card">
 <div class="row"><b style="color:var(--org)" id="lc">🔥 Съедено / Итого план:</b><b id="vc">0 / 2000 ккал</b></div>
 <div class="pill"><span id="lbasep">Основной план:</span><b id="vbasep">2000 ккал</b></div>
 <div class="pill" style="background:rgba(52,199,89,.12);color:var(--grn)"><span id="lactp">+ Активность за день:</span><b id="vactp">+0 ккал</b></div>
 <div class="pill" style="background:rgba(0,122,255,.1);color:var(--blue)"><span id="lplnd">Запланировано на день:</span><b id="vplnd">0 ккал (осталось: 2000)</b></div>
 <div class="bar"><div class="fill" id="bc" style="background:var(--org)"></div></div>
+<div data-tour-step="2">
 <div class="grid">
 <div class="box" style="background:rgba(255,59,48,.12)"><span id="lp">Белки</span><b id="vp" style="color:var(--red)">0 / 120 г</b></div>
 <div class="box" style="background:rgba(255,149,0,.12)"><span id="lfa">Жиры</span><b id="vf" style="color:var(--org)">0 / 65 г</b></div>
 <div class="box" style="background:rgba(52,199,89,.12)"><span id="lca">Углеводы</span><b id="vca" style="color:var(--grn)">0 / 250 г</b></div>
 </div>
 <div id="advbox" class="advbox"></div>
+</div>
 <div id="flist" style="margin-bottom:10px"></div>
 <div class="btns" style="margin-bottom:8px">
 <button type="button" class="btn" onclick="openM()" id="ba">＋ Добавить еду</button>
 <button type="button" class="btn br" onclick="rstF()">↺</button>
 </div>
 <div class="btns" style="margin-bottom:8px">
-<button type="button" class="btn bp" style="font-size:13px" onclick="cpPlan('day')" id="bcpd">📋 Скопировать день</button>
-<button type="button" class="btn bp" style="font-size:13px" onclick="cpPlan('week')" id="bcpw">📅 Скопировать неделю</button>
+<button type="button" class="btn bp" style="font-size:13px" onclick="cpPlan('day')" id="bcpd">📋 Текст дня</button>
+<button type="button" class="btn bp" style="font-size:13px" onclick="cpPlan('week')" id="bcpw">📅 Текст недели</button>
 </div>
 <button type="button" class="btn bo" style="width:100%;font-size:13px" onclick="endDay()" id="bendd">🧹 Завершить день (убрать съеденное)</button>
 </div>
@@ -250,6 +286,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div class="row"><b style="color:var(--cyn)" id="lnw">💧 Норма воды:</b><b style="color:var(--cyn)" id="nwv">2.6 л</b></div>
 <div class="row" style="margin:0"><b style="color:var(--ind)" id="lnslp">😴 Рекомендуемый сон:</b><b style="color:var(--ind)" id="nslpv">7.5–8.5 ч</b></div>
 </div>
+<div data-tour-step="4">
 <div class="tit" id="lb">Параметры, цель и % жира</div>
 <div class="card">
 <div class="fld"><label id="lg">Пол</label>
@@ -301,6 +338,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div class="sub" id="bfnote" style="margin:0">До целевого % жира нужно сжечь ~3.8 кг жира</div>
 </div>
 </div>
+</div>
 <div class="tit" id="lacs">Диета и образ жизни</div>
 <div class="card">
 <div class="fld"><label id="ldiet">Режим питания</label>
@@ -312,6 +350,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </select>
 </div>
 </div>
+<div data-tour-step="5">
 <div class="tit" id="lnot">Уведомления и напоминания</div>
 <div class="card">
 <div class="row"><b style="font-size:14px" id="lnwtr">💧 Напоминать пить воду</b><label class="sw"><input type="checkbox" id="chk_wtr" onchange="togNotif('wtr',this.checked)"><span class="slid"></span></label></div>
@@ -328,7 +367,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </div>
 <div id="ios_pwa_hint" class="warn hide" style="margin-bottom:10px"></div>
 <button type="button" class="btn bp" style="width:100%;font-size:13px;margin-bottom:8px" onclick="dlICS()" id="bics">📅 Добавить в системный календарь (iOS / Android)</button>
-<button type="button" class="btn" style="width:100%;font-size:13px" onclick="startTour()" id="btour">💡 Показать обучение / Подсказки</button>
+<button type="button" class="btn" style="width:100%;font-size:13px" onclick="startSpotlight()" id="btour">🎯 Интерактивный тур по экранам</button>
+</div>
 </div>
 </div>
 </div>
@@ -356,7 +396,15 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 <div id="sres" class="sres hide"></div>
 <div id="recchips" class="chips hide"></div>
 <div class="fld"><label id="mdayl">День недели (Пн–Вс)</label><select id="smday" onchange="updMRem()"></select></div>
-<div class="pill" style="background:rgba(0,122,255,.1);color:var(--blue);margin-bottom:12px"><span id="mmreml">На этот день:</span><b id="mmremv">0 / 2000 ккал (осталось: 2000)</b></div>
+<div class="prev-card" id="prevcard">
+<div class="prev-hd"><span style="color:var(--sec);font-weight:700" id="lprevtit">Если добавить:</span><span id="prevrem" style="font-weight:700">останется: 2000 ккал</span></div>
+<div class="prev-cal" id="prevcal">0 → 313 / 2000 ккал</div>
+<div class="prev-grid">
+<div class="prev-box"><span id="lprevp">Белки</span><b id="prevp">0 → 13 / 120 г</b></div>
+<div class="prev-box"><span id="lprevf">Жиры</span><b id="prevf">0 → 3 / 65 г</b></div>
+<div class="prev-box"><span id="lprevc">Углеводы</span><b id="prevc">0 → 62 / 250 г</b></div>
+</div>
+</div>
 <div class="fld"><label id="mcat">Раздел</label><select id="scat" onchange="chCat()"></select></div>
 <div id="dbbox">
 <div class="fld">
@@ -432,6 +480,26 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </div>
 </div>
 </div>
+<div class="modal" id="modcp" onclick="if(event.target===this)closeCpModal()">
+<div class="sheet compact">
+<div class="mhead">
+<button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeCpModal()" id="cpcan">Отмена</button>
+<b id="cptit">Скопировать рацион</b>
+<button type="button" class="btn bp" style="flex:0 0 98px;padding:8px" onclick="applyCopy()" id="cpok">Применить</button>
+</div>
+<div class="card">
+<div class="sub" id="cpsrc">Источник: Понедельник (0 блюд)</div>
+<div class="cp-days" id="cpdays"></div>
+<button type="button" class="btn" style="width:100%;margin-bottom:12px;font-size:13px" onclick="selAllCpDays()" id="cpall">📅 Выбрать всю неделю</button>
+<div class="fld" style="margin:0"><label id="cpmodel">Режим копирования</label>
+<div class="seg bright" id="scpmode">
+<button type="button" class="act" onclick="setCpMode('rep',this)" id="cpm1">Заменить рацион</button>
+<button type="button" onclick="setCpMode('add',this)" id="cpm2">Добавить к текущему</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="modal" id="moda" onclick="if(event.target===this)closeA()">
 <div class="sheet">
 <div class="mhead">
@@ -464,6 +532,18 @@ input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
 </div>
 </div>
 </div>
+<div class="sp-wrap" id="spwrap">
+<div class="sp-hole" id="sphole"></div>
+<div class="sp-tip" id="sptip">
+<div class="sp-hd"><b id="sptit"></b><span class="sp-cnt" id="spcnt">1 / 5</span></div>
+<p class="sp-txt" id="sptxt"></p>
+<div class="btns">
+<button type="button" class="btn br" style="flex:0 0 115px" onclick="endSpotlight()" id="spskip">Пропустить</button>
+<button type="button" class="btn" style="background:var(--blue);color:#fff" onclick="nextSpotlight()" id="spnext">Далее →</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 var DB=[
 {id:'g1',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,n:{ru:'Гречка',uk:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
@@ -729,70 +809,115 @@ var WK=[
 {id:'w13',met:0,n:{ru:'🧖 Сауна / Баня / Парная (+вода)',uk:'🧖 Сауна / Лазня / Парна (+вода)',pl:'🧖 Sauna / Łaźnia (+woda)',en:'🧖 Sauna / Steam Bath (+water)',de:'🧖 Sauna / Dampfbad (+Wasser)'}}
 ];
 var T={
-ru:{td:'🍴 Дневник',tp:'👤 Профиль',days:new Array('Пн','Вт','Ср','Чт','Пт','Сб','Вс'),daysf:new Array('Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'),sf:'Питание на день',cal:'🔥 Съедено / Итого план:',lbasep:'Основной план:',lactp:'+ Активность за день:',lplnd:'Запланировано на день:',rem1:'осталось:',rem2:'перебор:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',bju:new Array('Б','Ж','У'),g:'г',add:'＋ Добавить еду',bcpd:'📋 Скопировать день',bcpw:'📅 Скопировать неделю',copied:'✅ План скопирован!',bendd:'🧹 Завершить день (убрать съеденное)',nofood:'Список еды пуст — добавьте блюда на этот день',eaten:'✅ Съел',planed:'⬜ Не съел',
+ru:{td:'🍴 Дневник',tp:'👤 Профиль',days:new Array('Пн','Вт','Ср','Чт','Пт','Сб','Вс'),daysf:new Array('Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'),sf:'Питание на день',cal:'🔥 Съедено / Итого план:',lbasep:'Основной план:',lactp:'+ Активность за день:',lplnd:'Запланировано на день:',rem1:'осталось:',rem2:'перебор:',kc:'ккал',p:'Белки',f:'Жиры',c:'Углеводы',bju:new Array('Б','Ж','У'),g:'г',add:'＋ Добавить еду',bcpmod:'📋 Скопировать день...',bcpd:'📋 Текст дня',bcpw:'📅 Текст недели',copied:'✅ План скопирован!',bendd:'🧹 Завершить день (убрать съеденное)',nofood:'Список еды пуст — добавьте блюда на этот день',eaten:'✅ Съел',planed:'⬜ Не съел',
+cpTit:'Скопировать рацион',cpCan:'Отмена',cpOk:'Применить',cpSrc1:'Источник: ',cpSrc2:' (блюд: ',cpSrc3:')',cpAll:'📅 Выбрать всю неделю',cpModeL:'Режим копирования',cpRep:'Заменить рацион',cpAdd:'Добавить к текущему',cpThis:'текущий',cpDone:'✅ Рацион скопирован',
+lprevtit:'Если добавить:',
 meals:{br:'🌅 Завтрак',lu:'🍲 Обед',as:'🥪 Полдник',di:'🌙 Ужин',sn:'🍏 Перекус',oth:'📦 Другое / Без категории'},mmeall:'Приём пищи',maddm:'＋ Свой',mprompt:'Название своего приёма пищи (например: До тренировки):',
 advTit:'💡 Совет по балансу:',advOk:'Отличный баланс КБЖУ! Всё в пределах ±10% от нормы.',advOverPF:'Перебор по жирам/белкам. Чтобы не перебрать калории, добирай углеводы из чистых источников без жира: фрукты, сухофрукты (финики, изюм), мёд, рис или зефир/мармелад.',advLowP1:'Недобор белка: осталось ',advLowP2:' г до нормы. Выбирай постные источники: изолят протеина, куриная грудка, обезжиренный творог или яичные белки.',advLowF1:'Недобор жиров: осталось ',advLowF2:' г до нормы. Добавь орехи, авокадо, яичные желтки или красную рыбу.',advLowC1:'Недобор углеводов: осталось ',advLowC2:' г при свободном запасе калорий. Подойдут крупы, макароны, хлеб, бананы или финики.',advBtn:'🔍 Подобрать из базы',recPick:'🎯 Рекомендуем под остаток',
 lch:'График прогресса за неделю',chleg:'🟢 В пределах плана • 🔴 Перебор / сильный недобор',da:'Дополнительная активность за день',dat:'🏃 Бонус к плану:',bada:'＋ Шаги / Тренировка / Баня',st2:'+2000 шагов',st5:'+5000 шагов',st:'Шаги:',wk:'Тренировки / Баня:',mn:'мин',sw:'Водный баланс',wt:'💧 Выпито за день:',l:'л',ml:'мл',slp:'Восстановление и сон',slpt:'😴 Рекомендуемый сон:',slph:'ч',slp1:'Базовая норма для вашего возраста и работы',slp2:'+0.5 ч за высокую дневную нагрузку и тренировки',wp:'Прогресс веса',wst:'⚖️ Путь к цели:',wbtn:'Записать',wstt:'Старт:',wrem:'Осталось:',wdone:'Цель достигнута!',
 app:'Язык, тема и время года',lg:'Язык',th:'Тема',thl:'Светлая',thd:'Тёмная',lsea:'Время года',se1:'🌸 Весна',se2:'☀️ Лето',se3:'🍂 Осень',se4:'❄️ Зима',nm:'Ваш основной план (без доп. тренировок)',lnc:'Калории (основной план):',nw:'💧 Норма воды:',bd:'Параметры, цель и % жира',gn:'Пол',gm:'Мужской',gf:'Женский',ag:'Возраст',yr:'лет',swe:'Начальный вес (со скольки)',we:'Текущий вес',twe:'Целевой вес (до скольки)',wks:'Срок достижения цели',wksu:'нед',kg:'кг',he:'Рост',cm:'см',lgain:'Контроль набора массы:',gwarn:'⚠️ Профицит выше +350 ккал/день может привести к лишнему набору жира. Увеличьте срок.',lbfmode:'Расчёт состава тела (% жира)',bfm1:'Стандарт',bfm2:'По фигуре',bfm3:'Точный',prm1:'Ввести % вручную',prm2:'По замерам (ВМС США)',lmanbf:'% жира в организме',lcurbf1:'Выбранный % жира:',lcurbf2:'Текущий % жира:',lbm:'сухая:',ltbf:'Желаемый % жира на дефиците',bfn1:'До целевого % жира нужно сжечь ~',bfn2:'кг жира',bfn0:'Вы уже достигли желаемого % жира!',lneck:'Обхват шеи (сразу под кадыком)',lwaist:'Обхват талии (по самому узкому месту)',lnavel:'Обхват живота (на уровне пупка)',lhip:'Обхват бёдер (по самым выступающим точкам ягодиц)',figM:new Array('Рельеф / пресс','Спортивный','Средний','Есть лишний вес','Высокий % жира'),figF:new Array('Рельеф / атлетичный','Спортивный','Средний','Есть лишний вес','Высокий % жира'),figCap:new Array('Чёткий рельеф мышц, выраженный пресс','Подтянутый силуэт, лёгкий рельеф','Нормальное телосложение без складок','Мягкий силуэт, небольшой запас в талии','Крупный округлый контур торса'),
-ac:'Диета и образ жизни',diet:'Режим питания',dt1:'Стандартный',dt2:'Высокобелковая',at:'Базовый образ жизни (работа без тренировок)',a1:'1.2 — Сидячая работа (офис, за рулём, дом)',a2:'1.3 — Смешанная работа (сидя + немного ходьбы)',a3:'1.4 — Активная работа на ногах (продавец, курьер, сервис)',a4:'1.5 — Интенсивная работа на ногах (склад, стройка, цех)',a5:'1.6 — Тяжёлый физический труд целый день',lnot:'Уведомления и напоминания',lnwtr:'💧 Напоминать пить воду',lwtrint:'Интервал',wi90:'1.5 ч',wi120:'2 ч',wi180:'3 ч',lwtrfrom:'С',lwtrto:'До',lnmeal:'🍽 Напоминать записать еду / итог',lmealtime:'Время вечернего напоминания',ioshint:'📱 Для работы уведомлений на iPhone нажмите «Поделиться» → «На экран Домой».',bics:'📅 Добавить в системный календарь (iOS / Android)',btour:'💡 Показать обучение / Подсказки',notWtrT:'💧 Пора выпить воды!',notWtrB:'Не забудьте пополнить водный баланс сегодня.',notMealT:'🍽 Итоги дня в КБЖУ Трекере',notMealB:'Запишите приёмы пищи и проверьте норму калорий и воды за сегодня.',icsSum:'КБЖУ Трекер: Итог дня и вода',icsDesc:'Проверьте записи питания и норму воды за сегодня.',cn:'Отмена',done:'✓ Готово',added:'✓ Добавлено',sess:'Добавлено за этот раз',mt:'Добавить еду',ok:'Добавить',oksv:'Сохранить и добавить',srch:'Поиск продукта...',bcusttop:'+ Свой продукт',srchnone:'Ничего не найдено — создайте свой продукт',mdayl:'День недели (Пн–Вс)',mmreml:'На этот день:',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',c6:'🧂 Малосольный / Копчёный',c7:'🥓 Сушёный / Вяленый',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса / Объём (г / мл)',meatst:'Статус',et1:'✅ Уже съел',et2:'🗓 В план (ещё не съел)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',crec:'🕒 Недавние (последние)',cmy:'⭐ Мои продукты',cnew:'➕ Создать свой продукт (КБЖУ)',nm_man:'Вручную (КБЖУ)',nm_rec:'Собрать блюдо',mnml:'Название продукта / блюда',mkcl:'Калории на 100 г (пусто = из БЖУ)',mpl:'Белки / 100г',mfl:'Жиры / 100г',mcl:'Углев. / 100г',mgrn:'Масса порции сейчас (г)',mingadd:'Добавить ингредиент из базы',lrec100:'На 100 г блюда:',defnm:'Мой продукт',delc:'🗑 Удалить',acan:'Отмена',atit:'Активность и баня за день',aok:'Добавить',astl:'Добавить шаги за прогулку / день',awkl:'Тренировка или сауна / баня',aminl:'Длительность (мин)',astk:'За шаги:',awkk:'За тренировку / баню:',atot:'Итого бонус к плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Поддержание текущего веса',pnewcl:'Название нового раздела / клиента:',prencl:'Новое название раздела / клиента:',pdelcl:'Удалить этот раздел и все его данные?',defcl:'Мой профиль',exd:'План питания на день',exw:'План питания на неделю',exn:'Норма:',exwtr:'Вода:',exslp:'Сон:',extot:'Итого за день:',exemp:'(не запланировано)',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',dr:'🥤 Напитки и соки',sc:'🧂 Соль, сахар и соусы',al:'🍹 Алкоголь и коктейли',sp:'💊 Суплементы'},
+ac:'Диета и образ жизни',diet:'Режим питания',dt1:'Стандартный',dt2:'Высокобелковая',at:'Базовый образ жизни (работа без тренировок)',a1:'1.2 — Сидячая работа (офис, за рулём, дом)',a2:'1.3 — Смешанная работа (сидя + немного ходьбы)',a3:'1.4 — Активная работа на ногах (продавец, курьер, сервис)',a4:'1.5 — Интенсивная работа на ногах (склад, стройка, цех)',a5:'1.6 — Тяжёлый физический труд целый день',lnot:'Уведомления и напоминания',lnwtr:'💧 Напоминать пить воду',lwtrint:'Интервал',wi90:'1.5 ч',wi120:'2 ч',wi180:'3 ч',lwtrfrom:'С',lwtrto:'До',lnmeal:'🍽 Напоминать записать еду / итог',lmealtime:'Время вечернего напоминания',ioshint:'📱 Для работы уведомлений на iPhone нажмите «Поделиться» → «На экран Домой».',bics:'📅 Добавить в системный календарь (iOS / Android)',btour:'🎯 Интерактивный тур по экранам',notWtrT:'💧 Пора выпить воды!',notWtrB:'Не забудьте пополнить водный баланс сегодня.',notMealT:'🍽 Итоги дня в КБЖУ Трекере',notMealB:'Запишите приёмы пищи и проверьте норму калорий и воды за сегодня.',icsSum:'КБЖУ Трекер: Итог дня и вода',icsDesc:'Проверьте записи питания и норму воды за сегодня.',cn:'Отмена',done:'✓ Готово',added:'✓ Добавлено',sess:'Добавлено за этот раз',mt:'Добавить еду',ok:'Добавить',oksv:'Сохранить и добавить',srch:'Поиск продукта...',bcusttop:'+ Свой продукт',srchnone:'Ничего не найдено — создайте свой продукт',mdayl:'День недели (Пн–Вс)',ct:'Раздел',pr:'Продукт',ck:'Приготовление',c1:'💧 Варка',c2:'🍳 Жарка',c3:'♨️ Запекание',c4:'🥩 Электрогриль',c5:'🌪️ Аэрогриль',c6:'🧂 Малосольный / Копчёный',c7:'🥓 Сушёный / Вяленый',w1:'Сухой / Сырой',w2:'Готовый',gr:'Масса / Объём (г / мл)',meatst:'Статус',et1:'✅ Уже съел',et2:'🗓 В план (ещё не съел)',rr:'В сухом / сыром:',rc:'В готовом:',p1r:'На 100 г сырого:',p1c:'На 100 г готового:',tt:'Итого за порцию:',crec:'🕒 Недавние (последние)',cmy:'⭐ Мои продукты',cnew:'➕ Создать свой продукт (КБЖУ)',nm_man:'Вручную (КБЖУ)',nm_rec:'Собрать блюдо',mnml:'Название продукта / блюда',mkcl:'Калории на 100 г (пусто = из БЖУ)',mpl:'Белки / 100г',mfl:'Жиры / 100г',mcl:'Углев. / 100г',mgrn:'Масса порции сейчас (г)',mingadd:'Добавить ингредиент из базы',lrec100:'На 100 г блюда:',defnm:'Мой продукт',delc:'🗑 Удалить',acan:'Отмена',atit:'Активность и баня за день',aok:'Добавить',astl:'Добавить шаги за прогулку / день',awkl:'Тренировка или сауна / баня',aminl:'Длительность (мин)',astk:'За шаги:',awkk:'За тренировку / баню:',atot:'Итого бонус к плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Поддержание текущего веса',pnewcl:'Название нового раздела / клиента:',prencl:'Новое название раздела / клиента:',pdelcl:'Удалить этот раздел и все его данные?',defcl:'Мой профиль',exd:'План питания на день',exw:'План питания на неделю',exn:'Норма:',exwtr:'Вода:',exslp:'Сон:',extot:'Итого за день:',exemp:'(не запланировано)',cats:{gr:'🌾 Крупы и макароны',mt:'🥩 Мясо и птица',sf:'🐟 Рыба и морепродукты',da:'🥚 Молочка и яйца',vg:'🥦 Овощи',fr:'🍎 Фрукты',cn:'🥫 Консервы',bk:'🥐 Выпечка',sw:'🍫 Сладости и орехи',dr:'🥤 Напитки и соки',sc:'🧂 Соль, сахар и соусы',al:'🍹 Алкоголь и коктейли',sp:'💊 Суплементы'},
 obSkip:'Пропустить',obNext:'Далее →',obStart:'Начать 🚀',obSlides:new Array(
 {ico:'🔥',t:'Добро пожаловать в КБЖУ Трекер',d:'Умный трекер КБЖУ, который учитывает мышечную массу, способ готовки и вашу реальную активность.'},
 {ico:'👤',t:'Настройка Профиля и мышц',d:'Загляните в «Профиль», чтобы указать цель (набор, сушка или поддержание) и выбрать тип фигуры — калькулятор рассчитает БЖУ от сухой мышечной массы.'},
 {ico:'🍽',t:'Умное добавление еды',d:'Добавляйте продукты по приёмам пищи (Завтрак, Обед, Ужин), используйте поиск на любом языке и переключатель «Сухой / Готовый» для точного расчёта крупы и мяса.'},
 {ico:'💡',t:'Баланс КБЖУ и активность',d:'Следите за блоком «Совет по балансу» — приложение подскажет, чем закрыть остаток калорий без перебора жиров, а баня и тренировки автоматически скорректируют норму воды.'},
 {ico:'📲',t:'Установка на телефон',d:'Нажмите «Поделиться» → «На экран Домой», чтобы трекер работал как полноценное приложение без рамок браузера.'}
+),
+spDone:'Готово ✓',spSteps:new Array(
+{t:'Дни недели и шаблон дня',d:'Выбирайте любой день недели и копируйте готовый рацион на выбранные дни или сразу на всю неделю.'},
+{t:'Контроль остатка БЖУ',d:'Контролируйте остаток БЖУ — умный помощник подскажет, какие продукты доесть без перебора калорий.'},
+{t:'Добавление по приёмам пищи',d:'Нажмите «+», чтобы добавить продукты в нужный приём пищи с поиском на 5 языках и живым предпросмотром баланса.'},
+{t:'Цель и тип фигуры',d:'Настройте цель и тип фигуры — калькулятор рассчитает норму калорий и белка от вашей сухой мышечной массы.'},
+{t:'Напоминания и календарь',d:'Включите умные напоминания о воде и еде, чтобы не пропускать приёмы пищи.'}
 )},
-uk:{td:'🍴 Щоденник',tp:'👤 Профиль',days:new Array('Пн','Вт','Ср','Чт','Пт','Сб','Нд'),daysf:new Array('Понеділок','Вівторок','Среда','Четвер','П\'ятниця','Субота','Неділя'),sf:'Харчування на день',cal:'🔥 З\'їдено / Разом план:',lbasep:'Основний план:',lactp:'+ Активність за день:',lplnd:'Заплановано на день:',rem1:'залишилось:',rem2:'перебір:',kc:'ккал',p:'Білки',f:'Жири',c:'Вуглеводи',bju:new Array('Б','Ж','В'),g:'г',add:'＋ Додати їжу',bcpd:'📋 Скопіювати день',bcpw:'📅 Скопіювати тиждень',copied:'✅ План скопійовано!',bendd:'🧹 Завершити день (прибрати з\'їдене)',nofood:'Список їжі порожній — добавте страви на цей день',eaten:'✅ З\'їв',planed:'⬜ Не з\'їв',
+uk:{td:'🍴 Щоденник',tp:'👤 Профиль',days:new Array('Пн','Вт','Ср','Чт','Пт','Сб','Нд'),daysf:new Array('Понеділок','Вівторок','Середа','Четвер','П\'ятниця','Субота','Неділя'),sf:'Харчування на день',cal:'🔥 З\'їдено / Разом план:',lbasep:'Основний план:',lactp:'+ Активність за день:',lplnd:'Заплановано на день:',rem1:'залишилось:',rem2:'перебір:',kc:'ккал',p:'Білки',f:'Жири',c:'Вуглеводи',bju:new Array('Б','Ж','В'),g:'г',add:'＋ Додати їжу',bcpmod:'📋 Скопіювати день...',bcpd:'📋 Текст дня',bcpw:'📅 Текст тижня',copied:'✅ План скопійовано!',bendd:'🧹 Завершити день (прибрати з\'їдене)',nofood:'Список їжі порожній — добавте страви на цей день',eaten:'✅ З\'їв',planed:'⬜ Не з\'їв',
+cpTit:'Скопіювати раціон',cpCan:'Скасувати',cpOk:'Застосувати',cpSrc1:'Джерело: ',cpSrc2:' (страв: ',cpSrc3:')',cpAll:'📅 Обрати весь тиждень',cpModeL:'Режим копіювання',cpRep:'Замінити раціон',cpAdd:'Додати до поточного',cpThis:'поточний',cpDone:'✅ Раціон скопійовано',
+lprevtit:'Якщо додати:',
 meals:{br:'🌅 Сніданок',lu:'🍲 Обід',as:'🥪 Полуденок',di:'🌙 Вечеря',sn:'🍏 Перекус',oth:'📦 Інше / Без категорії'},mmeall:'Прийом їжі',maddm:'＋ Свій',mprompt:'Назва свого прийому їжі (наприклад: До тренування):',
 advTit:'💡 Порада щодо балансу:',advOk:'Чудовий баланс БЖВ! Усе в межах ±10% від норми.',advOverPF:'Перебір по жирах/білках. Щоб не перебрати калорії, добирай вуглеводи з чистих джерел без жиру: фрукти, сухофрукти (фініки, родзинки), мед, рис або зефір/мармелад.',advLowP1:'Недобір білка: залишилось ',advLowP2:' г до норми. Обирай пісні джерела: ізолят протеїну, куряча грудка, знежирений сир або яєчні білки.',advLowF1:'Недобір жирів: залишилось ',advLowF2:' г до норми. Додай горіхи, авокадо, яєчні жовтки або червону рибу.',advLowC1:'Недобір вуглеводів: залишилось ',advLowC2:' г при вільному запасі калорій. Підійдуть крупи, макарони, хліб, банани або фініки.',advBtn:'🔍 Підібрати з бази',recPick:'🎯 Рекомендуємо під залишок',
 lch:'Графік прогресу за тиждень',chleg:'🟢 В межах плану • 🔴 Перебір / сильний недобір',da:'Додаткова активність за день',dat:'🏃 Бонус до плану:',bada:'＋ Кроки / Тренування / Лазня',st2:'+2000 кроків',st5:'+5000 кроків',st:'Кроки:',wk:'Тренування / Лазня:',mn:'хв',sw:'Водний баланс',wt:'💧 Випито за день:',l:'л',ml:'мл',slp:'Відновлення та сон',slpt:'😴 Рекомендований сон:',slph:'год',slp1:'Базова норма для вашого віку та роботи',slp2:'+0.5 год за високе денне навантаження та тренування',wp:'Прогрес ваги',wst:'⚖️ Шлях до цілі:',wbtn:'Записати',wstt:'Старт:',wrem:'Залишилось:',wdone:'Ціль досягнута!',
 app:'Мова, тема та пора року',lg:'Мова',th:'Тема',thl:'Світла',thd:'Темна',lsea:'Пора року',se1:'🌸 Весна',se2:'☀️ Літо',se3:'🍂 Осінь',se4:'❄️ Зима',nm:'Ваш основний план (без дод. тренувань)',lnc:'Калорії (основний план):',nw:'💧 Норма води:',bd:'Параметри, ціль та % жиру',gn:'Стать',gm:'Чоловіча',gf:'Жіноча',ag:'Вік',yr:'років',swe:'Початкова вага (зі скількох)',we:'Поточна вага',twe:'Цільова вага (до скількох)',wks:'Термін досягнення цілі',wksu:'тиж',kg:'кг',he:'Зріст',cm:'см',lgain:'Контроль набору маси:',gwarn:'⚠️ Профіцит вище +350 ккал/день може призвести до зайвого жиру. Збільште термін.',lbfmode:'Розрахунок складу тіла (% жиру)',bfm1:'Стандарт',bfm2:'По фігурі',bfm3:'Точний',prm1:'Ввести % вручну',prm2:'За замірами (ВМС США)',lmanbf:'% жиру в організмі',lcurbf1:'Обраний % жиру:',lcurbf2:'Поточний % жиру:',lbm:'суха:',ltbf:'Бажаний % жиру на дефіциті',bfn1:'До цільового % жиру потрібно спалити ~',bfn2:'кг жиру',bfn0:'Ви вже досягли бажаного % жиру!',lneck:'Обхват шиї (одразу під кадиком)',lwaist:'Обхват талії (у найвужчому місці)',lnavel:'Обхват живота (на рівні пупка)',lhip:'Обхват стегон (по найвиступаючих точках сідниць)',figM:new Array('Рельєф / прес','Спортивний','Середній','Є зайва вага','Високий % жиру'),figF:new Array('Рельєф / атлетичний','Спортивний','Середній','Є зайва вага','Високий % жиру'),figCap:new Array('Чіткий рельєф м\'язів, виражений прес','Підтягнутий силует, легкий рельєф','Нормальна статура без складок','М\'який силует, невеликий запас на талії','Великий округлий контур торсу'),
-ac:'Дієта та спосіб життя',diet:'Режим харчування',dt1:'Стандартний',dt2:'Високобілкова',at:'Базовий спосіб життя (робота без тренувань)',a1:'1.2 — Сидяча робота (офіс, за кермом, дім)',a2:'1.3 — Змішана робота (сидячи + трохи ходьби)',a3:'1.4 — Активна робота на ногах (продавець, кур\'єр)',a4:'1.5 — Інтенсивна робота на ногах (склад, будівництво)',a5:'1.6 — Важка фізична праця цілий день',lnot:'Сповіщення та нагадування',lnwtr:'💧 Нагадувати пити воду',lwtrint:'Інтервал',wi90:'1.5 год',wi120:'2 год',wi180:'3 год',lwtrfrom:'З',lwtrto:'До',lnmeal:'🍽 Нагадувати записати їжу / підсумок',lmealtime:'Час вечірнього нагадування',ioshint:'📱 Для роботи сповіщень на iPhone натисніть «Поділитися» → «На екран Додому».',bics:'📅 Додати до системного календаря (iOS / Android)',btour:'💡 Показати навчання / Підказки',notWtrT:'💧 Час випити води!',notWtrB:'Не забудьте поповнити водний баланс сьогодні.',notMealT:'🍽 Підсумки дня у КБЖВ Трекері',notMealB:'Запишіть прийоми їжі та перевірте норму калорій і води за сьогодні.',icsSum:'КБЖВ Трекер: Підсумок дня і вода',icsDesc:'Перевірте записи харчування та норму води за сьогодні.',cn:'Скасувати',done:'✓ Готово',added:'✓ Додано',sess:'Додано за цей раз',mt:'Додати їжу',ok:'Додати',oksv:'Зберегти і додати',srch:'Пошук продукту...',bcusttop:'+ Свій продукт',srchnone:'Нічого не знайдено — створіть свій продукт',mdayl:'День тижня (Пн–Нд)',mmreml:'На цей день:',ct:'Розділ',pr:'Продукт',ck:'Приготування',c1:'💧 Варіння',c2:'🍳 Смаження',c3:'♨️ Запікання',c4:'🥩 Електрогриль',c5:'🌪️ Аерогриль',c6:'🧂 Малосольний / Копчений',c7:'🥓 Сушений / В\'ялений',w1:'Сухий / Сирий',w2:'Готовий',gr:'Маса / Об\'єм (г / мл)',meatst:'Статус',et1:'✅ Вже з\'їв',et2:'🗓 У план (ще не з\'їв)',rr:'У сухому / сирому:',rc:'У готовому:',p1r:'На 100 г сирого:',p1c:'На 100 г готового:',tt:'Разом за порцію:',crec:'🕒 Недавні (останні)',cmy:'⭐ Мої продукти',cnew:'➕ Створити свій продукт (БЖВ)',nm_man:'Вручну (БЖВ)',nm_rec:'Зібрати страву',mnml:'Назва продукту / страви',mkcl:'Калорії на 100 г (пусто = з БЖВ)',mpl:'Білки / 100г',mfl:'Жири / 100г',mcl:'Вуглев. / 100г',mgrn:'Маса порції зараз (г)',mingadd:'Додати інгредієнт з бази',lrec100:'На 100 г страви:',defnm:'Мій продукт',delc:'🗑 Видалити',acan:'Скасувати',atit:'Активність і лазня за день',aok:'Додати',astl:'Додати кроки за прогулянку / день',awkl:'Тренування або сауна / лазня',aminl:'Тривалість (хв)',astk:'За кроки:',awkk:'За тренування / лазню:',atot:'Разом бонус до плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Підтримка поточної ваги',pnewcl:'Назва нового розділу / клієнта:',prencl:'Нова назва розділу / клієнта:',pdelcl:'Видалити цей розділ та всі його дані?',defcl:'Мій профіль',exd:'План харчування на день',exw:'План харчування на тиждень',exn:'Норма:',exwtr:'Вода:',exslp:'Сон:',extot:'Разом за день:',exemp:'(не заплановано)',cats:{gr:'🌾 Крупи та макарони',mt:'🥩 М\'ясо та птиця',sf:'🐟 Риба та морепродукти',da:'🥚 Молочка та яйця',vg:'🥦 Овочі',fr:'🍎 Фрукти',cn:'🥫 Консерви',bk:'🥐 Випічка',sw:'🍫 Солодощі та горіхи',dr:'🥤 Напої та соки',sc:'🧂 Сіль, цукор та соуси',al:'🍹 Алкоголь та коктейлі',sp:'💊 Суплементи'},
+ac:'Дієта та спосіб життя',diet:'Режим харчування',dt1:'Стандартний',dt2:'Високобілкова',at:'Базовий спосіб життя (робота без тренувань)',a1:'1.2 — Сидяча робота (офіс, за кермом, дім)',a2:'1.3 — Змішана робота (сидячи + трохи ходьби)',a3:'1.4 — Активна робота на ногах (продавець, кур\'єр)',a4:'1.5 — Інтенсивна робота на ногах (склад, будівництво)',a5:'1.6 — Важка фізична праця цілий день',lnot:'Сповіщення та нагадування',lnwtr:'💧 Нагадувати пити воду',lwtrint:'Інтервал',wi90:'1.5 год',wi120:'2 год',wi180:'3 год',lwtrfrom:'З',lwtrto:'До',lnmeal:'🍽 Нагадувати записати їжу / підсумок',lmealtime:'Час вечірнього нагадування',ioshint:'📱 Для роботи сповіщень на iPhone натисніть «Поділитися» → «На екран Додому».',bics:'📅 Додати до системного календаря (iOS / Android)',btour:'🎯 Інтерактивний тур по екранах',notWtrT:'💧 Час випити води!',notWtrB:'Не забудьте поповнити водний баланс сьогодні.',notMealT:'🍽 Підсумки дня у КБЖВ Трекері',notMealB:'Запишіть прийоми їжі та перевірте норму калорій і води за сьогодні.',icsSum:'КБЖВ Трекер: Підсумок дня і вода',icsDesc:'Перевірте записи харчування та норму води за сьогодні.',cn:'Скасувати',done:'✓ Готово',added:'✓ Додано',sess:'Додано за цей раз',mt:'Додати їжу',ok:'Додати',oksv:'Зберегти і додати',srch:'Пошук продукту...',bcusttop:'+ Свій продукт',srchnone:'Нічого не знайдено — створіть свій продукт',mdayl:'День тижня (Пн–Нд)',ct:'Розділ',pr:'Продукт',ck:'Приготування',c1:'💧 Варіння',c2:'🍳 Смаження',c3:'♨️ Запікання',c4:'🥩 Електрогриль',c5:'🌪️ Аерогриль',c6:'🧂 Малосольний / Копчений',c7:'🥓 Сушений / В\'ялений',w1:'Сухий / Сирий',w2:'Готовий',gr:'Маса / Об\'єм (г / мл)',meatst:'Статус',et1:'✅ Вже з\'їв',et2:'🗓 У план (ще не з\'їв)',rr:'У сухому / сирому:',rc:'У готовому:',p1r:'На 100 г сирого:',p1c:'На 100 г готового:',tt:'Разом за порцію:',crec:'🕒 Недавні (останні)',cmy:'⭐ Мої продукти',cnew:'➕ Створити свій продукт (БЖВ)',nm_man:'Вручну (БЖВ)',nm_rec:'Зібрати страву',mnml:'Назва продукту / страви',mkcl:'Калорії на 100 г (пусто = з БЖВ)',mpl:'Білки / 100г',mfl:'Жири / 100г',mcl:'Вуглев. / 100г',mgrn:'Маса порції зараз (г)',mingadd:'Додати інгредінт з бази',lrec100:'На 100 г страви:',defnm:'Мій продукт',delc:'🗑 Видалити',acan:'Скасувати',atit:'Активність і лазня за день',aok:'Додати',astl:'Додати кроки за прогулянку / день',awkl:'Тренування або сауна / лазня',aminl:'Тривалість (хв)',astk:'За кроки:',awkk:'За тренування / лазню:',atot:'Разом бонус до плану:',pl1:'План:',pl2:'за',pl3:'ккал/день',plm:'Підтримка поточної ваги',pnewcl:'Назва нового розділу / клієнта:',prencl:'Нова назва розділу / клієнта:',pdelcl:'Видалити цей розділ та всі його дані?',defcl:'Мій профіль',exd:'План харчування на день',exw:'План харчування на тиждень',exn:'Норма:',exwtr:'Вода:',exslp:'Сон:',extot:'Разом за день:',exemp:'(не заплановано)',cats:{gr:'🌾 Крупи та макарони',mt:'🥩 М\'ясо та птиця',sf:'🐟 Риба та морепродукты',da:'🥚 Молочка та яйця',vg:'🥦 Овочі',fr:'🍎 Фрукти',cn:'🥫 Консерви',bk:'🥐 Випічка',sw:'🍫 Солодощі та горіхи',dr:'🥤 Напої та соки',sc:'🧂 Сіль, цукор та соуси',al:'🍹 Алкоголь та коктейлі',sp:'💊 Суплементи'},
 obSkip:'Пропустити',obNext:'Далі →',obStart:'Почати 🚀',obSlides:new Array(
 {ico:'🔥',t:'Ласкаво просимо до КБЖВ Трекера',d:'Розумний трекер БЖВ, який враховує м\'язову масу, спосіб приготування та вашу реальну активність.'},
 {ico:'👤',t:'Налаштування Профілю та м\'язів',d:'Зазирніть у «Профіль», щоб вказати ціль (набір, сушка або підтримка) та обрати тип фігури — калькулятор розрахує БЖВ від сухої м\'язової маси.'},
 {ico:'🍽',t:'Розумне додавання їжі',d:'Додавайте продукти за прийомами їжі (Сніданок, Обід, Вечеря), використовуйте пошук будь-якою мовою та перемикач «Сухий / Готовий» для точного розрахунку крупи та м\'яса.'},
 {ico:'💡',t:'Баланс БЖВ та активність',d:'Слідкуйте за блоком «Порада щодо балансу» — додаток підкаже, чим закрити залишок калорій без перебору жирів, а лазня і тренування автоматично скоригують норму води.'},
 {ico:'📲',t:'Встановлення на телефон',d:'Натисніть «Поділитися» → «На екран Додому», щоб трекер працював як повноцінний додаток без рамок браузера.'}
+),
+spDone:'Готово ✓',spSteps:new Array(
+{t:'Дні тижня та шаблон дня',d:'Обирайте будь-який день тижня та копіюйте готовий раціон на обрані дні або одразу на весь тиждень.'},
+{t:'Контроль залишку БЖВ',d:'Контролюйте залишок БЖВ — розумний помічник підкаже, які продукти доїсти без перебору калорій.'},
+{t:'Додавання за прийомами їжі',d:'Натисніть «+», щоб додати продукти у потрібний прийом їжі з пошуком 5 мовами та живим передпереглядом балансу.'},
+{t:'Ціль та тип фігури',d:'Налаштуйте ціль і тип фігури — калькулятор розрахує норму калорій та білка від вашої сухої м\'язової маси.'},
+{t:'Нагадування та календар',d:'Увімкніть розумні нагадування про воду та їжу, щоб не пропускати прийоми їжі.'}
 )},
-pl:{td:'🍴 Dziennik',tp:'👤 Profil',days:new Array('Pn','Wt','Śr','Cz','Pt','Sb','Nd'),daysf:new Array('Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'),sf:'Odżywianie na dzień',cal:'🔥 Zjedzono / Razem plan:',lbasep:'Plan podstawowy:',lactp:'+ Aktywność w dniu:',lplnd:'Zaplanowano na dzień:',rem1:'zostało:',rem2:'nadmiar:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',bju:new Array('B','T','W'),g:'g',add:'＋ Dodaj jedzenie',bcpd:'📋 Kopiuj dzień',bcpw:'📅 Kopiuj tydzień',copied:'✅ Skopiowano!',bendd:'🧹 Zakończ dzień (usuń zjedzone)',nofood:'Lista jest pusta — dodaj posiłki na ten dzień',eaten:'✅ Zjedzone',planed:'⬜ Nie zjedzone',
+pl:{td:'🍴 Dziennik',tp:'👤 Profil',days:new Array('Pn','Wt','Śr','Cz','Pt','Sb','Nd'),daysf:new Array('Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'),sf:'Odżywianie na dzień',cal:'🔥 Zjedzono / Razem plan:',lbasep:'Plan podstawowy:',lactp:'+ Aktywność w dniu:',lplnd:'Zaplanowano na dzień:',rem1:'zostało:',rem2:'nadmiar:',kc:'kcal',p:'Białko',f:'Tłuszcze',c:'Węglowodany',bju:new Array('B','T','W'),g:'g',add:'＋ Dodaj jedzenie',bcpmod:'📋 Kopiuj dzień...',bcpd:'📋 Tekst dnia',bcpw:'📅 Tekst tygodnia',copied:'✅ Skopiowano!',bendd:'🧹 Zakończ dzień (usuń zjedzone)',nofood:'Lista jest pusta — dodaj posiłki na ten dzień',eaten:'✅ Zjedzone',planed:'⬜ Nie zjedzone',
+cpTit:'Kopiuj jadłospis',cpCan:'Anuluj',cpOk:'Zastosuj',cpSrc1:'Źródło: ',cpSrc2:' (dań: ',cpSrc3:')',cpAll:'📅 Wybierz cały tydzień',cpModeL:'Tryb kopiowania',cpRep:'Zastąp jadłospis',cpAdd:'Dodaj do obecnego',cpThis:'bieżący',cpDone:'✅ Jadłospis skopiowany',
+lprevtit:'Po dodaniu:',
 meals:{br:'🌅 Śniadanie',lu:'🍲 Obiad',as:'🥪 Podwieczorek',di:'🌙 Kolacja',sn:'🍏 Przekąska',oth:'📦 Inne / Bez kategorii'},mmeall:'Posiłek',maddm:'＋ Własny',mprompt:'Nazwa własnego posiłku (np. Przed treningiem):',
 advTit:'💡 Wskazówka dotycząca bilansu:',advOk:'Świetny bilans makro! Wszystko w granicach ±10% normy.',advOverPF:'Nadmiar tłuszczów/białka. Aby nie przekroczyć kalorii, dobierz węglowodany bez tłuszczu: owoce, suszone owoce (daktyle, rodzynki), miód, ryż lub pianki/galaretki.',advLowP1:'Niedobór białka: zostało ',advLowP2:' g do normy. Wybierz chude źródła: izolat białka, pierś z kurczaka, chudy twaróg lub białka jaj.',advLowF1:'Niedobór tłuszczów: zostało ',advLowF2:' g do normy. Dodaj orzechy, awokado, żółtka jaj lub tłustą rybę.',advLowC1:'Niedobór węglowodanów: zostało ',advLowC2:' g przy zapasie kalorii. Sprawdzą się kasze, makaron, chleb, banany lub daktyle.',advBtn:'🔍 Dobierz z bazy',recPick:'🎯 Polecane pod resztę makro',
 lch:'Wykres postępu tygodnia',chleg:'🟢 W normie • 🔴 Przekroczenie / duży deficyt',da:'Dodatkowa aktywność w ciągu dnia',dat:'🏃 Bonus do planu:',bada:'＋ Kroki / Trening / Sauna',st2:'+2000 kroków',st5:'+5000 kroków',st:'Kroki:',wk:'Treningi / Sauna:',mn:'min',sw:'Bilans wodny',wt:'💧 Wypito w dniu:',l:'L',ml:'ml',slp:'Regeneracja i sen',slpt:'😴 Zalecany sen:',slph:'godz.',slp1:'Norma podstawowa dla wieku i pracy',slp2:'+0.5 godz. za wysoki wysiłek i treningi',wp:'Postęp wagi',wst:'⚖️ Droga do celu:',wbtn:'Zapisz',wstt:'Start:',wrem:'Zostało:',wdone:'Cel osiągnięty!',
 app:'Język, motyw i pora roku',lg:'Język',th:'Motyw',thl:'Jasny',thd:'Ciemny',lsea:'Pora roku',se1:'🌸 Wiosna',se2:'☀️ Lato',se3:'🍂 Jesień',se4:'❄️ Zima',nm:'Twój plan podstawowy (bez treningów)',lnc:'Kalorie (plan podstawowy):',nw:'💧 Norma wody:',bd:'Parametry, cel i % tłuszczu',gn:'Płeć',gm:'Mężczyzna',gf:'Kobieta',ag:'Wiek',yr:'lat',swe:'Waga początkowa (od ilu)',we:'Aktualna waga',twe:'Waga docelowa (do ilu)',wks:'Czas realizacji celu',wksu:'tyg',kg:'kg',he:'Wzrost',cm:'cm',lgain:'Kontrola masy:',gwarn:'⚠️ Nadwyżka powyżej +350 kcal/dzień może zwiększyć tkankę tłuszczową. Wydłuż czas.',lbfmode:'Obliczanie składu ciała (% tłuszczu)',bfm1:'Standard',bfm2:'Sylwetka',bfm3:'Dokładny',prm1:'Wpisz % ręcznie',prm2:'Z pomiarów (US Navy)',lmanbf:'% tkanki tłuszczowej',lcurbf1:'Wybrany % tłuszczu:',lcurbf2:'Aktualny % tłuszczu:',lbm:'sucha:',ltbf:'Docelowy % tłuszczu na deficycie',bfn1:'Do docelowego % tłuszczu trzeba spalić ~',bfn2:'kg tłuszczu',bfn0:'Osiągnięto już docelowy % tłuszczu!',lneck:'Obwód szyi (pod jabłkiem Adama)',lwaist:'Obwód talii (w najwęższym miejscu)',lnavel:'Obwód brzucha (na wysokości pępka)',lhip:'Obwód bioder (w najszerszym miejscu pośladków)',figM:new Array('Rzeźba / brzuch','Sportowa','Średnia','Nadwaga','Wysoki % tłuszczu'),figF:new Array('Rzeźba / atletyczna','Sportowa','Średnia','Nadwaga','Wysoki % tłuszczu'),figCap:new Array('Wyraźna rzeźba mięśni i brzucha','Wysportowana sylwetka, lekki zarys','Normalna budowa ciała bez fałdek','Miękka sylwetka, lekki zapas w talii','Zaokrąglony kontur tułowia'),
-ac:'Dieta i tryb życia',diet:'Tryb diety',dt1:'Standardowy',dt2:'Wysokobiałkowa',at:'Podstawowy tryb życia (praca bez treningów)',a1:'1.2 — Praca siedząca (biuro, kierowca, dom)',a2:'1.3 — Praca mieszana (siedząca + trochę chodzenia)',a3:'1.4 — Aktywna praca na nogach (sklep, kurier)',a4:'1.5 — Intensywna praca na nogach (magazyn, budowa)',a5:'1.6 — Ciężka praca fizyczna cały dzień',lnot:'Powiadomienia i przypomnienia',lnwtr:'💧 Przypominaj o piciu wody',lwtrint:'Interwał',wi90:'1.5 godz.',wi120:'2 godz.',wi180:'3 godz.',lwtrfrom:'Od',lwtrto:'Do',lnmeal:'🍽 Przypominaj o zapisaniu posiłku',lmealtime:'Godzina wieczornego przypomnienia',ioshint:'📱 Aby powiadomienia działały na iPhone, kliknij «Udostępnij» → «Do ekranu początkowego».',bics:'📅 Dodaj do kalendarza (iOS / Android)',btour:'💡 Pokaż samouczek / Wskazówki',notWtrT:'💧 Czas napić się wody!',notWtrB:'Pamiętaj o uzupełnieniu bilansu wodnego.',notMealT:'🍽 Podsumowanie dnia w Trackerze',notMealB:'Zapisz posiłki i sprawdź normę kalorii oraz wody.',icsSum:'Kcal Tracker: Podsumowanie dnia i woda',icsDesc:'Sprawdź dzisiejsze posiłki i bilans wodny.',cn:'Anuluj',done:'✓ Gotowe',added:'✓ Dodano',sess:'Dodano teraz',mt:'Dodaj jedzenie',ok:'Dodaj',oksv:'Zapisz i dodaj',srch:'Szukaj produktu...',bcusttop:'+ Własny produkt',srchnone:'Nic nie znaleziono — dodaj własny produkt',mdayl:'Dzień tygodnia (Pn–Nd)',mmreml:'Na ten dzień:',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',c6:'🧂 Lekko solony / Wędzony',c7:'🥓 Suszony / Dojrzewający',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa / Objętość (g / ml)',meatst:'Status',et1:'✅ Już zjedzone',et2:'🗓 W planie (nie zjedzone)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',crec:'🕒 Ostatnio używane',cmy:'⭐ Moje produkty',cnew:'➕ Dodaj własny produkt',nm_man:'Ręcznie (makro)',nm_rec:'Złóż danie',mnml:'Nazwa produktu / dania',mkcl:'Kalorie na 100 g (puste = z makro)',mpl:'Białko / 100g',mfl:'Tłuszcz / 100g',mcl:'Węgl. / 100g',mgrn:'Waga porcji teraz (g)',mingadd:'Dodaj składnik z bazy',lrec100:'Na 100 g dania:',defnm:'Mój produkt',delc:'🗑 Usuń',acan:'Anuluj',atit:'Aktywność i sauna dzienna',aok:'Dodaj',astl:'Dodaj kroki',awkl:'Trening lub sauna / łaźnia',aminl:'Czas trwania (min)',astk:'Za kroki:',awkk:'Za trening / saunę:',atot:'Razem bonus do planu:',pl1:'Plan:',pl2:'w',pl3:'kcal/dzień',plm:'Utrzymanie aktualnej wagi',pnewcl:'Nazwa nowego działu / klienta:',prencl:'Nowa nazwa działu / klienta:',pdelcl:'Usunąć ten dział i wszystkie jego dane?',defcl:'Mój profil',exd:'Plan żywieniowy na dzień',exw:'Plan żywieniowy na tydzień',exn:'Norma:',exwtr:'Woda:',exslp:'Sen:',extot:'Razem na dzień:',exemp:'(nie zaplanowano)',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby i owoce morza',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze i orzechy',dr:'🥤 Napoje i soki',sc:'🧂 Sól, cukier i sosy',al:'🍹 Alkohol i koktajle',sp:'💊 Suplementy'},
+ac:'Dieta i tryb życia',diet:'Tryb diety',dt1:'Standardowy',dt2:'Wysokobiałkowa',at:'Podstawowy tryb życia (praca bez treningów)',a1:'1.2 — Praca siedząca (biuro, kierowca, dom)',a2:'1.3 — Praca mieszana (siedząca + trochę chodzenia)',a3:'1.4 — Aktywna praca na nogach (sklep, kurier)',a4:'1.5 — Intensywna praca na nogach (magazyn, budowa)',a5:'1.6 — Ciężka praca fizyczna cały dzień',lnot:'Powiadomienia i przypomnienia',lnwtr:'💧 Przypominaj o piciu wody',lwtrint:'Interwał',wi90:'1.5 godz.',wi120:'2 godz.',wi180:'3 godz.',lwtrfrom:'Od',lwtrto:'Do',lnmeal:'🍽 Przypominaj o zapisaniu posiłku',lmealtime:'Godzina wieczornego przypomnienia',ioshint:'📱 Aby powiadomienia działały na iPhone, kliknij «Udostępnij» → «Do ekranu początkowego».',bics:'📅 Dodaj do kalendarza (iOS / Android)',btour:'🎯 Interaktywny przewodnik',notWtrT:'💧 Czas napić się wody!',notWtrB:'Pamiętaj o uzupełnieniu bilansu wodnego.',notMealT:'🍽 Podsumowanie dnia w Trackerze',notMealB:'Zapisz posiłki i sprawdź normę kalorii oraz wody.',icsSum:'Kcal Tracker: Podsumowanie dnia i woda',icsDesc:'Sprawdź dzisiejsze posiłki i bilans wodny.',cn:'Anuluj',done:'✓ Gotowe',added:'✓ Dodano',sess:'Dodano teraz',mt:'Dodaj jedzenie',ok:'Dodaj',oksv:'Zapisz i dodaj',srch:'Szukaj produktu...',bcusttop:'+ Własny produkt',srchnone:'Nic nie znaleziono — dodaj własny produkt',mdayl:'Dzień tygodnia (Pn–Nd)',ct:'Dział',pr:'Produkt',ck:'Przygotowanie',c1:'💧 Gotowanie',c2:'🍳 Smażenie',c3:'♨️ Pieczenie',c4:'🥩 Grill elektryczny',c5:'🌪️ Air Fryer',c6:'🧂 Lekko solony / Wędzony',c7:'🥓 Suszony / Dojrzewający',w1:'Suchy / Surowy',w2:'Ugotowany',gr:'Masa / Objętość (g / ml)',meatst:'Status',et1:'✅ Już zjedzone',et2:'🗓 W planie (nie zjedzone)',rr:'W stanie suchym:',rc:'Po ugotowaniu:',p1r:'Na 100 g surowego:',p1c:'Na 100 g gotowego:',tt:'Razem za porcję:',crec:'🕒 Ostatnio używane',cmy:'⭐ Moje produkty',cnew:'➕ Dodaj własny produkt',nm_man:'Ręcznie (makro)',nm_rec:'Złóż danie',mnml:'Nazwa produktu / dania',mkcl:'Kalorie na 100 g (puste = z makro)',mpl:'Białko / 100g',mfl:'Tłuszcz / 100g',mcl:'Węgl. / 100g',mgrn:'Waga porcji teraz (g)',mingadd:'Dodaj składnik z bazy',lrec100:'Na 100 g dania:',defnm:'Mój produkt',delc:'🗑 Usuń',acan:'Anuluj',atit:'Aktywność i sauna dzienna',aok:'Dodaj',astl:'Dodaj kroki',awkl:'Trening lub sauna / łaźnia',aminl:'Czas trwania (min)',astk:'Za kroki:',awkk:'Za trening / saunę:',atot:'Razem bonus do planu:',pl1:'Plan:',pl2:'w',pl3:'kcal/dzień',plm:'Utrzymanie aktualnej wagi',pnewcl:'Nazwa nowego działu / klienta:',prencl:'Nowa nazwa działu / klienta:',pdelcl:'Usunąć ten dział i wszystkie jego dane?',defcl:'Mój profil',exd:'Plan żywieniowy na dzień',exw:'Plan żywieniowy na tydzień',exn:'Norma:',exwtr:'Woda:',exslp:'Sen:',extot:'Razem na dzień:',exemp:'(nie zaplanowano)',cats:{gr:'🌾 Kasze i makarony',mt:'🥩 Mięso i drób',sf:'🐟 Ryby i owoce morza',da:'🥚 Nabiał i jaja',vg:'🥦 Warzywa',fr:'🍎 Owoce',cn:'🥫 Konserwy',bk:'🥐 Pieczywo',sw:'🍫 Słodycze i orzechy',dr:'🥤 Napoje i soki',sc:'🧂 Sól, cukier i sosy',al:'🍹 Alkohol i koktajle',sp:'💊 Suplementy'},
 obSkip:'Pomiń',obNext:'Dalej →',obStart:'Rozpocznij 🚀',obSlides:new Array(
 {ico:'🔥',t:'Witaj w Kcal Trackerze',d:'Inteligentny licznik makro, który uwzględnia masę mięśniową, sposób obróbki i Twoją realną aktywność.'},
 {ico:'👤',t:'Konfiguracja Profilu i mięśni',d:'Zajrzyj do «Profilu», aby ustawić cel (masa, redukcja lub utrzymanie) i wybrać sylwetkę — kalkulator wyliczy makro z beztłuszczowej masy ciała.'},
 {ico:'🍽',t:'Wygodne dodawanie posiłków',d:'Dodawaj produkty według posiłków (Śniadanie, Obiad, Kolacja), szukaj w dowolnym języku i przełączaj «Suchy / Ugotowany» dla kasz i mięsa.'},
 {ico:'💡',t:'Bilans makro i aktywność',d:'Śledź sekcję «Wskazówka dotycząca bilansu» — aplikacja podpowie, czym domknąć kalorie bez nadmiaru tłuszczu, a sauna i trening zwiększą normę wody.'},
 {ico:'📲',t:'Instalacja na telefonie',d:'Kliknij «Udostępnij» → «Do ekranu początkowego», aby korzystać z trackera jak z pełnoprawnej aplikacji.'}
+),
+spDone:'Gotowe ✓',spSteps:new Array(
+{t:'Dni tygodnia i szablon dnia',d:'Wybierz dowolny dzień tygodnia i skopiuj gotowy jadłospis na wybrane dni lub od razu na cały tydzień.'},
+{t:'Kontrola pozostałych makro',d:'Kontroluj pozostałe makro — inteligentny asystent podpowie, co dojeść bez przekraczania kalorii.'},
+{t:'Dodawanie według posiłków',d:'Kliknij «+», aby dodać produkty do wybranego posiłku z wyszukiwaniem w 5 językach i podglądem bilansu na żywo.'},
+{t:'Cel i sylwetka',d:'Ustaw cel i sylwetkę — kalkulator wyliczy normę kalorii i białka z beztłuszczowej masy ciała.'},
+{t:'Przypomnienia i kalendarz',d:'Włącz inteligentne przypomnienia o wodzie i jedzeniu, aby nie pomijać posiłków.'}
 )},
-en:{td:'🍴 Diary',tp:'👤 Profile',days:new Array('Mon','Tue','Wed','Thu','Fri','Sat','Sun'),daysf:new Array('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'),sf:'Daily Nutrition',cal:'🔥 Eaten / Total Plan:',lbasep:'Base plan:',lactp:'+ Activity today:',lplnd:'Planned for day:',rem1:'left:',rem2:'over:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',bju:new Array('P','F','C'),g:'g',add:'＋ Add Food',bcpd:'📋 Copy Day',bcpw:'📅 Copy Week',copied:'✅ Plan copied!',bendd:'🧹 End Day (clear eaten)',nofood:'Food list is empty — add meals for this day',eaten:'✅ Eaten',planed:'⬜ Not eaten',
+en:{td:'🍴 Diary',tp:'👤 Profile',days:new Array('Mon','Tue','Wed','Thu','Fri','Sat','Sun'),daysf:new Array('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'),sf:'Daily Nutrition',cal:'🔥 Eaten / Total Plan:',lbasep:'Base plan:',lactp:'+ Activity today:',lplnd:'Planned for day:',rem1:'left:',rem2:'over:',kc:'kcal',p:'Protein',f:'Fats',c:'Carbs',bju:new Array('P','F','C'),g:'g',add:'＋ Add Food',bcpmod:'📋 Copy Day...',bcpd:'📋 Day Text',bcpw:'📅 Week Text',copied:'✅ Plan copied!',bendd:'🧹 End Day (clear eaten)',nofood:'Food list is empty — add meals for this day',eaten:'✅ Eaten',planed:'⬜ Not eaten',
+cpTit:'Copy Meal Plan',cpCan:'Cancel',cpOk:'Apply',cpSrc1:'Source: ',cpSrc2:' (items: ',cpSrc3:')',cpAll:'📅 Select full week',cpModeL:'Copy mode',cpRep:'Replace meal plan',cpAdd:'Append to existing',cpThis:'current',cpDone:'✅ Meal plan copied',
+lprevtit:'If added:',
 meals:{br:'🌅 Breakfast',lu:'🍲 Lunch',as:'🥪 Afternoon Snack',di:'🌙 Dinner',sn:'🍏 Snack',oth:'📦 Other / Uncategorized'},mmeall:'Meal',maddm:'＋ Custom',mprompt:'Custom meal name (e.g. Pre-Workout):',
 advTit:'💡 Balance Tip:',advOk:'Great macro balance! Everything is within ±10% of your target.',advOverPF:'Over on fats/protein. To avoid exceeding calories, fill carbs from fat-free sources: fruits, dried fruits (dates, raisins), honey, rice, or marshmallows/jelly.',advLowP1:'Low on protein: ',advLowP2:' g left to target. Pick lean sources: whey isolate, chicken breast, fat-free quark, or egg whites.',advLowF1:'Low on fats: ',advLowF2:' g left to target. Add nuts, avocado, egg yolks, or fatty fish.',advLowC1:'Low on carbs: ',advLowC2:' g left with spare calories. Try grains, pasta, bread, bananas, or dates.',advBtn:'🔍 Pick from database',recPick:'🎯 Recommended for remaining macros',
 lch:'Weekly Progress Chart',chleg:'🟢 Within plan • 🔴 Over / under target',da:'Extra Daily Activity',dat:'🏃 Plan bonus:',bada:'＋ Steps / Workout / Sauna',st2:'+2000 steps',st5:'+5000 steps',st:'Steps:',wk:'Workouts / Sauna:',mn:'min',sw:'Water Balance',wt:'💧 Drunk today:',l:'L',ml:'ml',slp:'Recovery & Sleep',slpt:'😴 Recommended sleep:',slph:'h',slp1:'Base norm for your age & work',slp2:'+0.5 h for high daily activity & workouts',wp:'Weight Progress',wst:'⚖️ Goal progress:',wbtn:'Save',wstt:'Start:',wrem:'Left:',wdone:'Goal reached!',
 app:'Language, Theme & Season',lg:'Language',th:'Theme',thl:'Light',thd:'Dark',lsea:'Season',se1:'🌸 Spring',se2:'☀️ Summer',se3:'🍂 Autumn',se4:'❄️ Winter',nm:'Your Base Plan (without extra workouts)',lnc:'Calories (base plan):',nw:'💧 Water norm:',bd:'Parameters, Goal & Body Fat',gn:'Gender',gm:'Male',gf:'Female',ag:'Age',yr:'yrs',swe:'Starting weight (from)',we:'Current weight',twe:'Target weight (to)',wks:'Timeframe to reach goal',wksu:'wks',kg:'kg',he:'Height',cm:'cm',lgain:'Lean bulk control:',gwarn:'⚠️ Surplus above +350 kcal/day may cause excess fat gain. Increase timeframe.',lbfmode:'Body composition calculation (Body Fat %)',bfm1:'Standard',bfm2:'Body Type',bfm3:'Precise',prm1:'Enter % manually',prm2:'Tape measure (US Navy)',lmanbf:'Body fat %',lcurbf1:'Selected body fat %:',lcurbf2:'Current body fat %:',lbm:'lean:',ltbf:'Target body fat % on deficit',bfn1:'Fat to lose to reach target %: ~',bfn2:'kg fat',bfn0:'You have reached your target body fat %!',lneck:'Neck circumference (below Adam\'s apple)',lwaist:'Waist circumference (narrowest point)',lnavel:'Abdomen circumference (at navel level)',lhip:'Hip circumference (widest point of glutes)',figM:new Array('Shredded / Abs','Athletic','Average','Overweight','High Body Fat'),figF:new Array('Toned / Athletic','Fit / Sporty','Average','Overweight','High Body Fat'),figCap:new Array('Sharp muscle definition & visible abs','Fit silhouette, light muscle tone','Normal build without folds','Soft silhouette, slight waist fullness','Fuller rounded torso contour'),
-ac:'Diet & Lifestyle',diet:'Diet Mode',dt1:'Standard',dt2:'High Protein',at:'Base lifestyle (work without workouts)',a1:'1.2 — Desk job (office, driving, home)',a2:'1.3 — Mixed job (sitting + light walking)',a3:'1.4 — Active job on feet (retail, courier)',a4:'1.5 — Intense job on feet (warehouse, construction)',a5:'1.6 — Heavy physical labor all day',lnot:'Notifications & Reminders',lnwtr:'💧 Remind to drink water',lwtrint:'Interval',wi90:'1.5 h',wi120:'2 h',wi180:'3 h',lwtrfrom:'From',lwtrto:'To',lnmeal:'🍽 Remind to log meals / daily summary',lmealtime:'Evening reminder time',ioshint:'📱 To enable notifications on iPhone, tap «Share» → «Add to Home Screen».',bics:'📅 Add to System Calendar (iOS / Android)',btour:'💡 Show Tutorial / Tips',notWtrT:'💧 Time to drink water!',notWtrB:'Don\'t forget to stay hydrated today.',notMealT:'🍽 Daily Summary in Macro Tracker',notMealB:'Log your meals and check today\'s calorie and water goals.',icsSum:'Macro Tracker: Daily Summary & Water',icsDesc:'Review today\'s logged meals and water intake.',cn:'Cancel',done:'✓ Done',added:'✓ Added',sess:'Added this session',mt:'Add Food',ok:'Add',oksv:'Save & Add',srch:'Search product...',bcusttop:'+ Custom',srchnone:'Nothing found — create a custom food',mdayl:'Day of week (Mon–Sun)',mmreml:'For this day:',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',c6:'🧂 Lightly Salted / Smoked',c7:'🥓 Dried / Cured',w1:'Dry / Raw',w2:'Cooked',gr:'Weight / Volume (g / ml)',meatst:'Status',et1:'✅ Eaten now',et2:'🗓 Planned (not eaten yet)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',crec:'🕒 Recent (last used)',cmy:'⭐ My Products',cnew:'➕ Create Custom Product',nm_man:'Manual (Macros)',nm_rec:'Build Meal',mnml:'Product / meal name',mkcl:'Calories per 100g (empty = auto)',mpl:'Protein / 100g',mfl:'Fats / 100g',mcl:'Carbs / 100g',mgrn:'Portion weight now (g)',mingadd:'Add ingredient from database',lrec100:'Per 100g of meal:',defnm:'Custom Food',delc:'🗑 Delete',acan:'Cancel',atit:'Daily Activity & Sauna',aok:'Add',astl:'Add steps walked today',awkl:'Workout or sauna / steam bath',aminl:'Duration (min)',astk:'From steps:',awkk:'From workout / sauna:',atot:'Total plan bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/day',plm:'Maintaining current weight',pnewcl:'New profile / client name:',prencl:'New name for profile / client:',pdelcl:'Delete this profile and all its data?',defcl:'My Profile',exd:'Meal Plan for',exw:'Weekly Meal Plan',exn:'Target:',exwtr:'Water:',exslp:'Sleep:',extot:'Day total:',exemp:'(nothing planned)',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',dr:'🥤 Drinks & Juices',sc:'🧂 Salt, Sugar & Sauces',al:'🍹 Alcohol & Cocktails',sp:'💊 Supplements'},
+ac:'Diet & Lifestyle',diet:'Diet Mode',dt1:'Standard',dt2:'High Protein',at:'Base lifestyle (work without workouts)',a1:'1.2 — Desk job (office, driving, home)',a2:'1.3 — Mixed job (sitting + light walking)',a3:'1.4 — Active job on feet (retail, courier)',a4:'1.5 — Intense job on feet (warehouse, construction)',a5:'1.6 — Heavy physical labor all day',lnot:'Notifications & Reminders',lnwtr:'💧 Remind to drink water',lwtrint:'Interval',wi90:'1.5 h',wi120:'2 h',wi180:'3 h',lwtrfrom:'From',lwtrto:'To',lnmeal:'🍽 Remind to log meals / daily summary',lmealtime:'Evening reminder time',ioshint:'📱 To enable notifications on iPhone, tap «Share» → «Add to Home Screen».',bics:'📅 Add to System Calendar (iOS / Android)',btour:'🎯 Interactive Screen Tour',notWtrT:'💧 Time to drink water!',notWtrB:'Don\'t forget to stay hydrated today.',notMealT:'🍽 Daily Summary in Macro Tracker',notMealB:'Log your meals and check today\'s calorie and water goals.',icsSum:'Macro Tracker: Daily Summary & Water',icsDesc:'Review today\'s logged meals and water intake.',cn:'Cancel',done:'✓ Done',added:'✓ Added',sess:'Added this session',mt:'Add Food',ok:'Add',oksv:'Save & Add',srch:'Search product...',bcusttop:'+ Custom',srchnone:'Nothing found — create a custom food',mdayl:'Day of week (Mon–Sun)',ct:'Category',pr:'Product',ck:'Cooking',c1:'💧 Boiling',c2:'🍳 Frying',c3:'♨️ Baking',c4:'🥩 Electric Grill',c5:'🌪️ Air Fryer',c6:'🧂 Lightly Salted / Smoked',c7:'🥓 Dried / Cured',w1:'Dry / Raw',w2:'Cooked',gr:'Weight / Volume (g / ml)',meatst:'Status',et1:'✅ Eaten now',et2:'🗓 Planned (not eaten yet)',rr:'Dry / Raw:',rc:'Cooked:',p1r:'Per 100g raw:',p1c:'Per 100g cooked:',tt:'Total for portion:',crec:'🕒 Recent (last used)',cmy:'⭐ My Products',cnew:'➕ Create Custom Product',nm_man:'Manual (Macros)',nm_rec:'Build Meal',mnml:'Product / meal name',mkcl:'Calories per 100g (empty = auto)',mpl:'Protein / 100g',mfl:'Fats / 100g',mcl:'Carbs / 100g',mgrn:'Portion weight now (g)',mingadd:'Add ingredient from database',lrec100:'Per 100g of meal:',defnm:'Custom Food',delc:'🗑 Delete',acan:'Cancel',atit:'Daily Activity & Sauna',aok:'Add',astl:'Add steps walked today',awkl:'Workout or sauna / steam bath',aminl:'Duration (min)',astk:'From steps:',awkk:'From workout / sauna:',atot:'Total plan bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/day',plm:'Maintaining current weight',pnewcl:'New profile / client name:',prencl:'New name for profile / client:',pdelcl:'Delete this profile and all its data?',defcl:'My Profile',exd:'Meal Plan for',exw:'Weekly Meal Plan',exn:'Target:',exwtr:'Water:',exslp:'Sleep:',extot:'Day total:',exemp:'(nothing planned)',cats:{gr:'🌾 Grains & Pasta',mt:'🥩 Meat & Poultry',sf:'🐟 Seafood',da:'🥚 Dairy & Eggs',vg:'🥦 Vegetables',fr:'🍎 Fruits',cn:'🥫 Canned',bk:'🥐 Bakery',sw:'🍫 Sweets & Nuts',dr:'🥤 Drinks & Juices',sc:'🧂 Salt, Sugar & Sauces',al:'🍹 Alcohol & Cocktails',sp:'💊 Supplements'},
 obSkip:'Skip',obNext:'Next →',obStart:'Start 🚀',obSlides:new Array(
 {ico:'🔥',t:'Welcome to Macro Tracker',d:'Smart macro tracker that accounts for lean muscle mass, cooking method, and your real daily activity.'},
 {ico:'👤',t:'Profile & Muscle Setup',d:'Open «Profile» to set your goal (bulk, cut, or maintain) and pick your body type — macros are calculated from lean body mass.'},
 {ico:'🍽',t:'Smart Meal Logging',d:'Log foods by meal (Breakfast, Lunch, Dinner), search in any language, and switch «Dry / Cooked» for accurate grain & meat math.'},
 {ico:'💡',t:'Macro Balance & Activity',d:'Check the «Balance Tip» card — it suggests how to close remaining calories without excess fats, while sauna & workouts adjust water.'},
 {ico:'📲',t:'Install on Your Phone',d:'Tap «Share» → «Add to Home Screen» to use the tracker as a full-screen native app.'}
+),
+spDone:'Done ✓',spSteps:new Array(
+{t:'Weekdays & Day Template',d:'Pick any day of the week and copy your ready meal plan to selected days or the entire week.'},
+{t:'Remaining Macro Control',d:'Monitor remaining macros — the smart helper suggests what foods to eat without exceeding calories.'},
+{t:'Meal-by-Meal Logging',d:'Tap «+» to add foods to the right meal with 5-language search and live balance preview.'},
+{t:'Goal & Body Type',d:'Set your goal and body type — the calculator computes calories and protein from your lean body mass.'},
+{t:'Reminders & Calendar',d:'Enable smart water and meal reminders so you never miss a meal.'}
 )},
-de:{td:'🍴 Tagebuch',tp:'👤 Profil',days:new Array('Mo','Di','Mi','Do','Fr','Sa','So'),daysf:new Array('Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'),sf:'Tagesernährung',cal:'🔥 Gegessen / Gesamtplan:',lbasep:'Basisplan:',lactp:'+ Aktivität heute:',lplnd:'Geplant für Tag:',rem1:'übrig:',rem2:'drüber:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',bju:new Array('E','F','K'),g:'g',add:'＋ Essen hinzufügen',bcpd:'📋 Tag kopieren',bcpw:'📅 Woche kopieren',copied:'✅ Plan kopiert!',bendd:'🧹 Tag beenden (Gegessenes löschen)',nofood:'Liste ist leer — Mahlzeiten für diesen Tag hinzufügen',eaten:'✅ Gegessen',planed:'⬜ Nicht gegessen',
+de:{td:'🍴 Tagebuch',tp:'👤 Profil',days:new Array('Mo','Di','Mi','Do','Fr','Sa','So'),daysf:new Array('Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'),sf:'Tagesernährung',cal:'🔥 Gegessen / Gesamtplan:',lbasep:'Basisplan:',lactp:'+ Aktivität heute:',lplnd:'Geplant für Tag:',rem1:'übrig:',rem2:'drüber:',kc:'kcal',p:'Eiweiß',f:'Fette',c:'Kohlenhydrate',bju:new Array('E','F','K'),g:'g',add:'＋ Essen hinzufügen',bcpmod:'📋 Tag kopieren...',bcpd:'📋 Tagestext',bcpw:'📅 Wochentext',copied:'✅ Plan kopiert!',bendd:'🧹 Tag beenden (Gegessenes löschen)',nofood:'Liste ist leer — Mahlzeiten für diesen Tag hinzufügen',eaten:'✅ Gegessen',planed:'⬜ Nicht gegessen',
+cpTit:'Ernährungsplan kopieren',cpCan:'Abbrechen',cpOk:'Anwenden',cpSrc1:'Quelle: ',cpSrc2:' (Gerichte: ',cpSrc3:')',cpAll:'📅 Ganze Woche wählen',cpModeL:'Kopiermodus',cpRep:'Plan ersetzen',cpAdd:'Zu bestehendem hinzufügen',cpThis:'aktuell',cpDone:'✅ Ernährungsplan kopiert',
+lprevtit:'Nach Hinzufügen:',
 meals:{br:'🌅 Frühstück',lu:'🍲 Mittagessen',as:'🥪 Nachmittagssnack',di:'🌙 Abendessen',sn:'🍏 Snack',oth:'📦 Sonstiges / Ohne Kategorie'},mmeall:'Mahlzeit',maddm:'＋ Eigene',mprompt:'Name der eigenen Mahlzeit (z. B. Vor dem Training):',
 advTit:'💡 Balance-Tipp:',advOk:'Perfekte Makro-Balance! Alles liegt innerhalb von ±10% des Ziels.',advOverPF:'Zu viel Fett/Eiweiß. Um Kalorien nicht zu überschreiten, fülle Kohlenhydrate fettfrei auf: Obst, Trockenfrüchte (Datteln, Rosinen), Honig, Reis oder Marshmallows.',advLowP1:'Eiweiß fehlt: noch ',advLowP2:' g bis zum Ziel. Wähle magere Quellen: Whey Isolat, Hähnchenbrust, Magerquark oder Eiweiß.',advLowF1:'Fette fehlen: noch ',advLowF2:' g bis zum Ziel. Ergänze Nüsse, Avocado, Eigelb oder fetten Fisch.',advLowC1:'Kohlenhydrate fehlen: noch ',advLowC2:' g bei freien Kalorien. Ideal sind Getreide, Nudeln, Brot, Bananen oder Datteln.',advBtn:'🔍 Aus Datenbank wählen',recPick:'🎯 Empfohlen für offene Makros',
 lch:'Wochenfortschritt',chleg:'🟢 Im Plan • 🔴 Zu viel / zu wenig',da:'Zusätzliche Tagesaktivität',dat:'🏃 Plan-Bonus:',bada:'＋ Schritte / Training / Sauna',st2:'+2000 Schritte',st5:'+5000 Schritte',st:'Schritte:',wk:'Training / Sauna:',mn:'Min',sw:'Wasserhaushalt',wt:'💧 Heute getrunken:',l:'L',ml:'ml',slp:'Erholung & Schlaf',slpt:'😴 Empfohlener Schlaf:',slph:'Std.',slp1:'Basisnorm für Alter & Arbeit',slp2:'+0.5 Std. für hohe Aktivität & Training',wp:'Gewichtsfortschritt',wst:'⚖️ Weg zum Ziel:',wbtn:'Speichern',wstt:'Start:',wrem:'Übrig:',wdone:'Ziel erreicht!',
 app:'Sprache, Design & Jahreszeit',lg:'Sprache',th:'Design',thl:'Hell',thd:'Dunkel',lsea:'Jahreszeit',se1:'🌸 Frühling',se2:'☀️ Sommer',se3:'🍂 Herbst',se4:'❄️ Winter',nm:'Ihr Basisplan (ohne Zusatztraining)',lnc:'Kalorien (Basisplan):',nw:'💧 Wasserbedarf:',bd:'Daten, Ziel & Körperfettanteil',gn:'Geschlecht',gm:'Männlich',gf:'Weiblich',ag:'Alter',yr:'Jahre',swe:'Startgewicht (von)',we:'Aktuelles Gewicht',twe:'Zielgewicht (bis)',wks:'Zeitraum bis zum Ziel',wksu:'Wo.',kg:'kg',he:'Größe',cm:'cm',lgain:'Aufbau-Kontrolle:',gwarn:'⚠️ Überschuss über +350 kcal/Tag kann zu unnötigem Fettaufbau führen. Zeitraum erhöhen.',lbfmode:'Körperfett-Berechnung (KFA %)',bfm1:'Standard',bfm2:'Körpertyp',bfm3:'Präzise',prm1:'% manuell eingeben',prm2:'Nach Maßen (US Navy)',lmanbf:'Körperfettanteil %',lcurbf1:'Gewählter KFA:',lcurbf2:'Aktueller KFA:',lbm:'fettfrei:',ltbf:'Wunsch-KFA im Defizit',bfn1:'Bis zum Wunsch-KFA abzubauen: ~',bfn2:'kg Fett',bfn0:'Sie haben Ihren Wunsch-KFA bereits erreicht!',lneck:'Halsumfang (direkt unter Kehlkopf)',lwaist:'Taillenumfang (schmalste Stelle)',lnavel:'Bauchumfang (auf Bauchnabelhöhe)',lhip:'Hüftumfang (breiteste Stelle Gesäß)',figM:new Array('Definiert / Sixpack','Sportlich','Durchschnitt','Übergewicht','Hoher KFA'),figF:new Array('Definiert / Athletisch','Sportlich','Durchschnitt','Übergewicht','Hoher KFA'),figCap:new Array('Klare Muskeldefinition & sichtbarer Bauch','Trainierte Silhouette, leichter Tonus','Normale Statur ohne Falten','Weiche Silhouette, leichter Ansatz am Bauch','Kräftiger, abgerundeter Oberkörper'),
-ac:'Diät & Lebensstil',diet:'Ernährungsweise',dt1:'Standard',dt2:'High Protein',at:'Basis-Lebensstil (Arbeit ohne Training)',a1:'1.2 — Bürojob (Sitzen, Autofahren, Zuhause)',a2:'1.3 — Gemischte Arbeit (Sitzen + leichtes Gehen)',a3:'1.4 — Aktive Arbeit im Stehen (Verkauf, Kurier)',a4:'1.5 — Intensive Arbeit im Stehen (Lager, Bau)',a5:'1.6 — Schwere körperliche Arbeit den ganzen Tag',lnot:'Benachrichtigungen & Erinnerungen',lnwtr:'💧 Ans Wassertrinken erinnern',lwtrint:'Intervall',wi90:'1.5 Std.',wi120:'2 Std.',wi180:'3 Std.',lwtrfrom:'Von',lwtrto:'Bis',lnmeal:'🍽 Ans Essen / Tagesbilanz erinnern',lmealtime:'Abendliche Erinnerungszeit',ioshint:'📱 Für Benachrichtigungen auf dem iPhone tippen Sie auf «Teilen» → «Zum Home-Bildschirm».',bics:'📅 Zum Systemkalender hinzufügen (iOS / Android)',btour:'💡 Anleitung / Tipps anzeigen',notWtrT:'💧 Zeit Wasser zu trinken!',notWtrB:'Vergessen Sie heute Ihren Wasserhaushalt nicht.',notMealT:'🍽 Tagesbilanz im Makro-Tracker',notMealB:'Tragen Sie Ihre Mahlzeiten ein und prüfen Sie Kalorien & Wasser.',icsSum:'Makro-Tracker: Tagesbilanz & Wasser',icsDesc:'Heutige Mahlzeiten und Wasserbilanz prüfen.',cn:'Abbrechen',done:'✓ Fertig',added:'✓ Hinzugefügt',sess:'Jetzt hinzugefügt',mt:'Essen hinzufügen',ok:'Hinzufügen',oksv:'Speichern & Hinzufügen',srch:'Produkt suchen...',bcusttop:'+ Eigenes',srchnone:'Nichts gefunden — eigenes Produkt erstellen',mdayl:'Wochentag (Mo–So)',mmreml:'Für diesen Tag:',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',c6:'🧂 Leicht gesalzen / Geräuchert',c7:'🥓 Getrocknet / Gepökelt',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht / Menge (g / ml)',meatst:'Status',et1:'✅ Schon gegessen',et2:'🗓 Geplant (noch nicht gegessen)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',crec:'🕒 Zuletzt verwendet',cmy:'⭐ Meine Produkte',cnew:'➕ Eigenes Produkt erstellen',nm_man:'Manuell (Makros)',nm_rec:'Gericht bauen',mnml:'Produkt- / Gerichtname',mkcl:'Kalorien pro 100g (leer = auto)',mpl:'Eiweiß / 100g',mfl:'Fette / 100g',mcl:'Kohlenh. / 100g',mgrn:'Portionsgewicht jetzt (g)',mingadd:'Zutat aus Datenbank hinzufügen',lrec100:'Pro 100g Gericht:',defnm:'Eigenes Produkt',delc:'🗑 Löschen',acan:'Abbrechen',atit:'Tägliche Aktivität & Sauna',aok:'Hinzufügen',astl:'Schritte hinzufügen',awkl:'Training oder Sauna / Dampfbad',aminl:'Dauer (Min)',astk:'Für Schritte:',awkk:'Für Training / Sauna:',atot:'Gesamt Plan-Bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/Tag',plm:'Aktuelles Gewicht halten',pnewcl:'Name des neuen Profils / Kunden:',prencl:'Neuer Name für Profil / Kunde:',pdelcl:'Dieses Profil und alle Daten löschen?',defcl:'Mein Profil',exd:'Ernährungsplan für',exw:'Wochenernährungsplan',exn:'Ziel:',exwtr:'Wasser:',exslp:'Schlaf:',extot:'Tagessumme:',exemp:'(nichts geplant)',cats:{gr:'🌾 Getreide & Nudeln',mt:'🥩 Fleisch & Geflügel',sf:'🐟 Fisch & Meeresfrüchte',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes & Nüsse',dr:'🥤 Getränke & Säfte',sc:'🧂 Salz, Zucker & Soßen',al:'🍹 Alkohol & Cocktails',sp:'💊 Supplemente'},
+ac:'Diät & Lebensstil',diet:'Ernährungsweise',dt1:'Standard',dt2:'High Protein',at:'Basis-Lebensstil (Arbeit ohne Training)',a1:'1.2 — Bürojob (Sitzen, Autofahren, Zuhause)',a2:'1.3 — Gemischte Arbeit (Sitzen + leichtes Gehen)',a3:'1.4 — Aktive Arbeit im Stehen (Verkauf, Kurier)',a4:'1.5 — Intensive Arbeit im Stehen (Lager, Bau)',a5:'1.6 — Schwere körperliche Arbeit den ganzen Tag',lnot:'Benachrichtigungen & Erinnerungen',lnwtr:'💧 Ans Wassertrinken erinnern',lwtrint:'Intervall',wi90:'1.5 Std.',wi120:'2 Std.',wi180:'3 Std.',lwtrfrom:'Von',lwtrto:'Bis',lnmeal:'🍽 Ans Essen / Tagesbilanz erinnern',lmealtime:'Abendliche Erinnerungszeit',ioshint:'📱 Für Benachrichtigungen auf dem iPhone tippen Sie auf «Teilen» → «Zum Home-Bildschirm».',bics:'📅 Zum Systemkalender hinzufügen (iOS / Android)',btour:'🎯 Interaktive Tour starten',notWtrT:'💧 Zeit Wasser zu trinken!',notWtrB:'Vergessen Sie heute Ihren Wasserhaushalt nicht.',notMealT:'🍽 Tagesbilanz im Makro-Tracker',notMealB:'Tragen Sie Ihre Mahlzeiten ein und prüfen Sie Kalorien & Wasser.',icsSum:'Makro-Tracker: Tagesbilanz & Wasser',icsDesc:'Heutige Mahlzeiten und Wasserbilanz prüfen.',cn:'Abbrechen',done:'✓ Fertig',added:'✓ Hinzugefügt',sess:'Jetzt hinzugefügt',mt:'Essen hinzufügen',ok:'Hinzufügen',oksv:'Speichern & Hinzufügen',srch:'Produkt suchen...',bcusttop:'+ Eigenes',srchnone:'Nichts gefunden — eigenes Produkt erstellen',mdayl:'Wochentag (Mo–So)',ct:'Kategorie',pr:'Produkt',ck:'Zubereitung',c1:'💧 Kochen',c2:'🍳 Braten',c3:'♨️ Backen',c4:'🥩 Elektrogrill',c5:'🌪️ Airfryer',c6:'🧂 Leicht gesalzen / Geräuchert',c7:'🥓 Getrocknet / Gepökelt',w1:'Trocken / Roh',w2:'Gekocht',gr:'Gewicht / Menge (g / ml)',meatst:'Status',et1:'✅ Schon gegessen',et2:'🗓 Geplant (noch nicht gegessen)',rr:'Trocken / Roh:',rc:'Gekocht:',p1r:'Pro 100g roh:',p1c:'Pro 100g gekocht:',tt:'Gesamt:',crec:'🕒 Zuletzt verwendet',cmy:'⭐ Meine Produkte',cnew:'➕ Eigenes Produkt erstellen',nm_man:'Manuell (Makros)',nm_rec:'Gericht bauen',mnml:'Produkt- / Gerichtname',mkcl:'Kalorien pro 100g (leer = auto)',mpl:'Eiweiß / 100g',mfl:'Fette / 100g',mcl:'Kohlenh. / 100g',mgrn:'Portionsgewicht jetzt (g)',mingadd:'Zutat aus Datenbank hinzufügen',lrec100:'Pro 100g Gericht:',defnm:'Eigenes Produkt',delc:'🗑 Löschen',acan:'Abbrechen',atit:'Tägliche Aktivität & Sauna',aok:'Hinzufügen',astl:'Schritte hinzufügen',awkl:'Training oder Sauna / Dampfbad',aminl:'Dauer (Min)',astk:'Für Schritte:',awkk:'Für Training / Sauna:',atot:'Gesamt Plan-Bonus:',pl1:'Plan:',pl2:'in',pl3:'kcal/Tag',plm:'Aktuelles Gewicht halten',pnewcl:'Name des neuen Profils / Kunden:',prencl:'Neuer Name für Profil / Kunde:',pdelcl:'Dieses Profil und alle Daten löschen?',defcl:'Mein Profil',exd:'Ernährungsplan für',exw:'Wochenernährungsplan',exn:'Ziel:',exwtr:'Wasser:',exslp:'Schlaf:',extot:'Tagessumme:',exemp:'(nichts geplant)',cats:{gr:'🌾 Getreide & Nudeln',mt:'🥩 Fleisch & Geflügel',sf:'🐟 Fisch & Meeresfrüchte',da:'🥚 Milch & Eier',vg:'🥦 Gemüse',fr:'🍎 Obst',cn:'🥫 Konserven',bk:'🥐 Backwaren',sw:'🍫 Süßes & Nüsse',dr:'🥤 Getränke & Säfte',sc:'🧂 Salz, Zucker & Soßen',al:'🍹 Alkohol & Cocktails',sp:'💊 Supplemente'},
 obSkip:'Überspringen',obNext:'Weiter →',obStart:'Starten 🚀',obSlides:new Array(
 {ico:'🔥',t:'Willkommen im Makro-Tracker',d:'Intelligenter Makro-Tracker, der Muskelmasse, Zubereitung und deine echte Tagesaktivität berücksichtigt.'},
 {ico:'👤',t:'Profil & Muskelmasse einrichten',d:'Öffne «Profil», wähle dein Ziel (Aufbau, Diät oder Halten) und deinen Körpertyp — Makros werden aus der fettfreien Masse berechnet.'},
 {ico:'🍽',t:'Schlaues Essen-Tracking',d:'Erfasse Mahlzeiten (Frühstück, Mittag, Abend), suche in jeder Sprache und wechsle «Trocken / Gekocht» für Getreide & Fleisch.'},
 {ico:'💡',t:'Makro-Balance & Aktivität',d:'Nutze den «Balance-Tipp» — er zeigt fettarme Kohlenhydrate oder mageres Eiweiß für offene Kalorien, Sauna & Training passen Wasser an.'},
 {ico:'📲',t:'Auf dem Handy installieren',d:'Tippe auf «Teilen» → «Zum Home-Bildschirm», um den Tracker wie eine echte App ohne Browser-Leiste zu nutzen.'}
+),
+spDone:'Fertig ✓',spSteps:new Array(
+{t:'Wochentage & Tagesvorlage',d:'Wähle einen beliebigen Wochentag und kopiere deinen fertigen Plan auf ausgewählte Tage oder die ganze Woche.'},
+{t:'Makro-Restkontrolle',d:'Behalte offene Makros im Blick — der Assistent zeigt passende Lebensmittel ohne Kalorienüberschuss.'},
+{t:'Erfassung nach Mahlzeiten',d:'Tippe auf «+», um Lebensmittel zur passenden Mahlzeit hinzuzufügen — mit 5-Sprachen-Suche und Live-Vorschau.'},
+{t:'Ziel & Körpertyp',d:'Lege Ziel und Körpertyp fest — der Rechner ermittelt Kalorien und Eiweiß aus deiner fettfreien Masse.'},
+{t:'Erinnerungen & Kalender',d:'Aktiviere smarte Wasser- und Essens-Erinnerungen, damit keine Mahlzeit untergeht.'}
 )}
 };
 var _lockY=0,_locked=false;
@@ -800,7 +925,7 @@ function useScrollLock(lock){
 if(lock&&!_locked){_lockY=window.scrollY||window.pageYOffset||0;document.body.style.position='fixed';document.body.style.top='-'+_lockY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.overflow='hidden';_locked=true}
 else if(!lock&&_locked){document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.overflow='';_locked=false;window.scrollTo(0,_lockY)}
 }
-function syncModLock(){var any=document.getElementById('mod').classList.contains('show')||document.getElementById('moda').classList.contains('show')||document.getElementById('obmod').classList.contains('show');useScrollLock(any)}
+function syncModLock(){var any=document.getElementById('mod').classList.contains('show')||document.getElementById('moda').classList.contains('show')||document.getElementById('modcp').classList.contains('show')||document.getElementById('obmod').classList.contains('show')||document.getElementById('spwrap').classList.contains('show');useScrollLock(any)}
 var FIG_BF={male:new Array(10,14,19,25,32),female:new Array(17,21,26,32,38)};
 function bfStage(bf,g){
 if(g==='female')return bf<=19?0:(bf<=23?1:(bf<=29?2:(bf<=35?3:4)));
@@ -849,10 +974,16 @@ function mkWeek(){var a=new Array();for(var i=0;i<7;i++)a.push({items:new Array(
 function todayIdx(){var d=(new Date()).getDay();return d===0?6:d-1}
 function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function mkClient(id,nm){return{id:id,name:nm,season:'win',gender:'male',age:25,weight:75,sweight:75,tweight:70,weeks:10,act:1.4,diet:'std',height:175,neck:39,waist:80,navel:84,hip:96,tbf:12,bfMode:'std',figIdx:2,proMode:'man',manBf:15,day:todayIdx(),lastDate:todayKey(),week:mkWeek()}}
-var G={lang:'ru',theme:'dark',curId:'c1',clients:new Array(mkClient('c1','Мой профиль')),rec:new Array(),cust:new Array(),customMeals:new Array(),notif:{wtr:false,wtrInt:120,wtrFrom:'09:00',wtrTo:'21:00',meal:false,mealTime:'20:30',lastWtr:0,lastMeal:''}},ws='raw',eatSt=true,curMeal='br',advMode=null,newMode='man',recIngs=new Array(),sessionAddedItems=new Array(),_addFlashT=null,cur={nm:'',gr:100,k:0,p:0,f:0,c:0,id:null},acur={st:0,mn:0,k:0,wtime:0,sauna:0},obStep=0;
+var G={lang:'ru',theme:'dark',curId:'c1',clients:new Array(mkClient('c1','Мой профиль')),rec:new Array(),cust:new Array(),customMeals:new Array(),notif:{wtr:false,wtrInt:120,wtrFrom:'09:00',wtrTo:'21:00',meal:false,mealTime:'20:30',lastWtr:0,lastMeal:''}},ws='raw',eatSt=true,curMeal='br',advMode=null,newMode='man',recIngs=new Array(),sessionAddedItems=new Array(),_addFlashT=null,cur={nm:'',gr:100,k:0,p:0,f:0,c:0,id:null},acur={st:0,mn:0,k:0,wtime:0,sauna:0},obStep=0,spStep=0,cpDays=new Array(),cpMode='rep',_toastT=null;
 try{var d=localStorage.getItem('kbju26');if(d){var ps=JSON.parse(d);for(var k in ps)G[k]=ps[k]}}catch(e){}
 if(!T[G.lang])G.lang='ru';if(G.theme!=='light'&&G.theme!=='dark')G.theme='dark';if(!Array.isArray(G.rec))G.rec=new Array();if(!Array.isArray(G.cust))G.cust=new Array();if(!Array.isArray(G.customMeals))G.customMeals=new Array();if(!Array.isArray(G.clients)||G.clients.length===0)G.clients=new Array(mkClient('c1','Мой профиль'));
 if(!G.notif)G.notif={wtr:false,wtrInt:120,wtrFrom:'09:00',wtrTo:'21:00',meal:false,mealTime:'20:30',lastWtr:0,lastMeal:''};
+function showToast(msg){
+var t=document.getElementById('toast');if(!t)return;
+t.innerText=msg;t.classList.add('show');
+if(_toastT)clearTimeout(_toastT);
+_toastT=setTimeout(function(){t.classList.remove('show')},2200);
+}
 function C(){
 var c=G.clients.find(function(x){return x.id===G.curId})||G.clients[0];
 if(!c.neck||c.neck<28)c.neck=39;if(!c.waist)c.waist=80;if(!c.navel)c.navel=84;if(!c.hip)c.hip=96;if(!c.tbf)c.tbf=12;
@@ -881,7 +1012,7 @@ function allDB(){return G.cust.concat(DB)}
 function sortRec(arr){return arr.slice().sort(function(a,b){var ia=G.rec.indexOf(a.id),ib=G.rec.indexOf(b.id);if(ia===-1&&ib===-1)return 0;if(ia===-1)return 1;if(ib===-1)return -1;return ia-ib})}
 function tab(t){document.getElementById('pd').classList.toggle('hide',t!=='d');document.getElementById('pp').classList.toggle('hide',t!=='p');document.getElementById('td').classList.toggle('act',t==='d');document.getElementById('tp').classList.toggle('act',t==='p')}
 function setDay(i){C().day=i;sv();rnd()}
-function setL(l){G.lang=l;sv();rnd();if(document.getElementById('obmod').classList.contains('show'))rndTour()}
+function setL(l){G.lang=l;sv();rnd();if(document.getElementById('obmod').classList.contains('show'))rndTour();if(document.getElementById('spwrap').classList.contains('show'))rndSpotlight()}
 function setT(t,e){G.theme=t;sv();document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('#sth button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
 function setSea(s,e){C().season=s;sv();document.querySelectorAll('#ssea button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
 function setG(g,e){C().gender=g;sv();document.querySelectorAll('#sgen button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act');rnd()}
@@ -948,6 +1079,64 @@ if(L.meals[id])return L.meals[id];
 var f=(G.customMeals||new Array()).find(function(x){return x.id===id});
 return f?('🍴 '+f.name):L.meals.oth;
 }
+function openCpModal(){
+var L=T[G.lang]||T.ru,c=C(),dy=D();
+cpDays=new Array();cpMode='rep';
+document.getElementById('cptit').innerText=L.cpTit;
+document.getElementById('cpcan').innerText=L.cpCan;
+document.getElementById('cpok').innerText=L.cpOk;
+document.getElementById('cpall').innerText=L.cpAll;
+document.getElementById('cpmodel').innerText=L.cpModeL;
+document.getElementById('cpm1').innerText=L.cpRep;
+document.getElementById('cpm2').innerText=L.cpAdd;
+document.getElementById('cpm1').classList.add('act');
+document.getElementById('cpm2').classList.remove('act');
+document.getElementById('cpsrc').innerText=L.cpSrc1+L.daysf[c.day]+L.cpSrc2+dy.items.length+L.cpSrc3;
+rndCpDays();
+document.getElementById('modcp').classList.add('show');syncModLock();
+}
+function closeCpModal(){document.getElementById('modcp').classList.remove('show');syncModLock()}
+function setCpMode(m,e){
+cpMode=m;
+document.querySelectorAll('#scpmode button').forEach(function(b){b.classList.remove('act')});
+if(e)e.classList.add('act');
+}
+function togCpDay(ix){
+if(ix===C().day)return;
+var p=cpDays.indexOf(ix);
+if(p===-1)cpDays.push(ix);else cpDays.splice(p,1);
+rndCpDays();
+}
+function selAllCpDays(){
+var src=C().day;cpDays=new Array();
+for(var i=0;i<7;i++){if(i!==src)cpDays.push(i)}
+rndCpDays();
+}
+function rndCpDays(){
+var L=T[G.lang]||T.ru,src=C().day,box=document.getElementById('cpdays');
+box.innerHTML='';
+for(var i=0;i<7;i++){
+var b=document.createElement('button');b.type='button';
+var isSrc=i===src,isAct=cpDays.indexOf(i)!==-1;
+b.className='cp-day'+(isSrc?' src':(isAct?' act':''));
+b.innerText=L.days[i];
+if(isSrc){var sm=document.createElement('small');sm.innerText='•';b.appendChild(sm)}
+else{b.onclick=(function(idx){return function(){togCpDay(idx)}})(i)}
+box.appendChild(b);
+}
+}
+function applyCopy(){
+var L=T[G.lang]||T.ru,c=C(),srcItems=D().items;
+if(cpDays.length===0){closeCpModal();return}
+cpDays.forEach(function(di){
+var clones=srcItems.map(function(it){
+return{nm:it.nm,gr:it.gr,k:it.k,p:it.p,f:it.f,c:it.c,eaten:false,mealType:it.mealType||'br'};
+});
+if(cpMode==='rep')c.week[di].items=clones;
+else c.week[di].items=c.week[di].items.concat(clones);
+});
+sv();rnd();closeCpModal();showToast(L.cpDone);
+}
 function cpPlan(mode){
 var L=T[G.lang]||T.ru,c=C(),B=getBase(c),txt='';
 if(mode==='day'){
@@ -967,7 +1156,7 @@ if(dy.items.length===0){txt+='  '+L.exemp+'\n'}
 else{dy.items.forEach(function(it){pCal+=it.k;txt+='  • ['+mealTitleById(L,it.mealType)+'] '+it.nm+' — '+it.gr+L.g+' ('+it.k+' '+L.kc+')\n'});txt+='  '+L.extot+' '+pCal+' '+L.kc+'\n'}
 }}
 if(navigator.share){navigator.share({title:c.name,text:txt}).catch(function(){})}
-else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert(L.copied)}).catch(function(){prompt('',txt)})}
+else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){showToast(L.copied)}).catch(function(){prompt('',txt)})}
 else{prompt('',txt)}
 }
 function rndAdvice(L,eCal,totC,eP,nP,eF,nF,eC,totCa){
@@ -1013,7 +1202,7 @@ var nW=dayWaterGoal(B,dayObj);
 var sMin=B.sMin,sMax=B.sMax,hiLoad=c.act>=1.5||(dayObj.wtime||0)>=30||dayObj.steps>=10000;
 if(hiLoad&&c.act<1.5){sMin+=0.5;sMax+=0.5}
 var slpStr=sMin.toFixed(1)+'–'+sMax.toFixed(1)+' '+L.slph;
-var ids={td:L.td,tp:L.tp,lf:L.sf,lc:L.cal,lbasep:L.lbasep,lactp:L.lactp,lplnd:L.lplnd,lp:L.p,lfa:L.f,lca:L.c,ba:L.add,bcpd:L.bcpd,bcpw:L.bcpw,bendd:L.bendd,lch:L.lch,chleg:L.chleg,lda:L.da,ldat:L.dat,bada:L.bada,st2:L.st2,st5:L.st5,lw:L.sw,lwt:L.wt,w2:'+200 '+L.ml,w3:'+350 '+L.ml,w5:'+500 '+L.ml,lslp:L.slp,lslpt:L.slpt,lwp:L.wp,lwst:L.wst,bwlog:L.wbtn,la:L.app,ll:L.lg,lt:L.th,thl:L.thl,thd:L.thd,lsea:L.lsea,se1:L.se1,se2:L.se2,se3:L.se3,se4:L.se4,ln:L.nm,lnc:L.lnc,np:L.p,nf:L.f,nca:L.c,lnw:L.nw,lnslp:L.slpt,lb:L.bd,lg:L.gn,gm:L.gm,gf:L.gf,lage:L.ag,lswei:L.swe,lwei:L.we,ltwei:L.twe,lwks:L.wks,lhei:L.he,lgain:L.lgain,lbfmode:L.lbfmode,bfm1:L.bfm1,bfm2:L.bfm2,bfm3:L.bfm3,prm1:L.prm1,prm2:L.prm2,lmanbf:L.lmanbf,lcurbf1:L.lcurbf1,lcurbf2:L.lcurbf2,ltbf:L.ltbf,lneck:L.lneck,lwaist:L.lwaist,lnavel:L.lnavel,lhip:L.lhip,lacs:L.ac,ldiet:L.diet,dt1:L.dt1,dt2:L.dt2,lact:L.at,a1:L.a1,a2:L.a2,a3:L.a3,a4:L.a4,a5:L.a5,lnot:L.lnot,lnwtr:L.lnwtr,lwtrint:L.lwtrint,wi90:L.wi90,wi120:L.wi120,wi180:L.wi180,lwtrfrom:L.lwtrfrom,lwtrto:L.lwtrto,lnmeal:L.lnmeal,lmealtime:L.lmealtime,ioshint:L.ioshint,bics:L.bics,btour:L.btour};
+var ids={td:L.td,tp:L.tp,lf:L.sf,bcpmod:L.bcpmod,lc:L.cal,lbasep:L.lbasep,lactp:L.lactp,lplnd:L.lplnd,lp:L.p,lfa:L.f,lca:L.c,ba:L.add,bcpd:L.bcpd,bcpw:L.bcpw,bendd:L.bendd,lch:L.lch,chleg:L.chleg,lda:L.da,ldat:L.dat,bada:L.bada,st2:L.st2,st5:L.st5,lw:L.sw,lwt:L.wt,w2:'+200 '+L.ml,w3:'+350 '+L.ml,w5:'+500 '+L.ml,lslp:L.slp,lslpt:L.slpt,lwp:L.wp,lwst:L.wst,bwlog:L.wbtn,la:L.app,ll:L.lg,lt:L.th,thl:L.thl,thd:L.thd,lsea:L.lsea,se1:L.se1,se2:L.se2,se3:L.se3,se4:L.se4,ln:L.nm,lnc:L.lnc,np:L.p,nf:L.f,nca:L.c,lnw:L.nw,lnslp:L.slpt,lb:L.bd,lg:L.gn,gm:L.gm,gf:L.gf,lage:L.ag,lswei:L.swe,lwei:L.we,ltwei:L.twe,lwks:L.wks,lhei:L.he,lgain:L.lgain,lbfmode:L.lbfmode,bfm1:L.bfm1,bfm2:L.bfm2,bfm3:L.bfm3,prm1:L.prm1,prm2:L.prm2,lmanbf:L.lmanbf,lcurbf1:L.lcurbf1,lcurbf2:L.lcurbf2,ltbf:L.ltbf,lneck:L.lneck,lwaist:L.lwaist,lnavel:L.lnavel,lhip:L.lhip,lacs:L.ac,ldiet:L.diet,dt1:L.dt1,dt2:L.dt2,lact:L.at,a1:L.a1,a2:L.a2,a3:L.a3,a4:L.a4,a5:L.a5,lnot:L.lnot,lnwtr:L.lnwtr,lwtrint:L.lwtrint,wi90:L.wi90,wi120:L.wi120,wi180:L.wi180,lwtrfrom:L.lwtrfrom,lwtrto:L.lwtrto,lnmeal:L.lnmeal,lmealtime:L.lmealtime,ioshint:L.ioshint,bics:L.bics,btour:L.btour};
 for(var k in ids){var el=document.getElementById(k);if(el)el.innerText=ids[k]}
 var eCal=0,eP=0,eF=0,eC=0,pCal=0;
 dayObj.items.forEach(function(it){pCal+=it.k;if(it.eaten){eCal+=it.k;eP+=it.p;eF+=it.f;eC+=it.c}});
@@ -1024,12 +1213,22 @@ document.getElementById('vplnd').innerText=pCal+' '+L.kc+' ('+(rem>=0?L.rem1+' '
 document.getElementById('vp').innerText=eP+' / '+nP+' '+L.g;document.getElementById('vf').innerText=eF+' / '+nF+' '+L.g;document.getElementById('vca').innerText=eC+' / '+totCa+' '+L.g;
 rndAdvice(L,eCal,totC,eP,nP,eF,nF,eC,totCa);
 var fl=document.getElementById('flist');fl.innerHTML='';
-if(dayObj.items.length===0){var em=document.createElement('div');em.className='sub';em.style.textAlign='center';em.style.margin='8px 0';em.innerText=L.nofood;fl.appendChild(em)}
-else{
+if(dayObj.items.length===0){
+var box0=document.createElement('div');box0.className='mgrp';box0.setAttribute('data-tour-step','3');
+var hd0=document.createElement('div');hd0.className='mgrp-hd';
+var inf0=document.createElement('div');inf0.className='mgrp-info';
+var gt0=document.createElement('div');gt0.className='mgrp-tit';gt0.innerText=L.meals.br+' · 0 '+L.kc;
+var gs0=document.createElement('div');gs0.className='mgrp-sub';gs0.innerText=L.nofood;
+inf0.appendChild(gt0);inf0.appendChild(gs0);hd0.appendChild(inf0);
+var qb0=document.createElement('button');qb0.type='button';qb0.className='mgrp-add';qb0.innerText='＋';
+qb0.onclick=function(){openM('br')};
+hd0.appendChild(qb0);box0.appendChild(hd0);fl.appendChild(box0);
+}else{
 var mDefs=getMealDefs(L),knownIds=mDefs.map(function(x){return x.id});
 var groups=mDefs.slice();
 var hasOth=dayObj.items.some(function(it){return !it.mealType||knownIds.indexOf(it.mealType)===-1});
 if(hasOth)groups.push({id:'oth',name:L.meals.oth});
+var step3Set=false;
 groups.forEach(function(grp){
 var gItems=new Array();
 dayObj.items.forEach(function(it,idx){
@@ -1040,6 +1239,7 @@ if(gItems.length===0)return;
 var gK=0,gP=0,gF=0,gC=0;
 gItems.forEach(function(x){gK+=x.it.k;gP+=x.it.p;gF+=x.it.f;gC+=x.it.c});
 var box=document.createElement('div');box.className='mgrp';
+if(!step3Set){box.setAttribute('data-tour-step','3');step3Set=true}
 var hd=document.createElement('div');hd.className='mgrp-hd';
 var inf=document.createElement('div');inf.className='mgrp-info';
 var gt=document.createElement('div');gt.className='mgrp-tit';gt.innerText=grp.name+' · '+gK+' '+L.kc;
@@ -1305,6 +1505,29 @@ valid=Boolean(cur&&cur.id&&cur.nm&&cur.gr>0);
 }
 if(btn)btn.disabled=!valid;
 if(el)el.innerText=(valid?(cur.k+' '+L.kc+' · '+L.bju[0]+': '+cur.p+' '+L.g+' · '+L.bju[1]+': '+cur.f+' '+L.g+' · '+L.bju[2]+': '+cur.c+' '+L.g):('0 '+L.kc));
+updMRem();
+}
+function updMRem(){
+var L=T[G.lang]||T.ru,c=C(),di=parseInt(document.getElementById('smday').value,10)||0,dy=c.week[di],B=getBase(c);
+var totC=B.baseC+dy.akcal,nP=B.nP,nF=B.nF,totCa=Math.round(Math.max(0,totC-nP*4-nF*9)/4);
+var curK=0,curP=0,curF=0,curC=0;
+dy.items.forEach(function(it){curK+=it.k;curP+=it.p;curF+=it.f;curC+=it.c});
+var addK=(cur&&cur.gr>0)?(cur.k||0):0,addP=(cur&&cur.gr>0)?(cur.p||0):0,addF=(cur&&cur.gr>0)?(cur.f||0):0,addC=(cur&&cur.gr>0)?(cur.c||0):0;
+var nextK=curK+addK,nextP=curP+addP,nextF=curF+addF,nextC=curC+addC;
+var rem=totC-nextK;
+function clsSt(val,norm){
+if(norm<=0)return 'st-ok';
+var r=val/norm;
+return r<=1.05?'st-ok':(r<=1.15?'st-warn':'st-over');
+}
+var kCls=clsSt(nextK,totC),pCls=clsSt(nextP,nP),fCls=clsSt(nextF,nF),cCls=clsSt(nextC,totCa);
+var pcEl=document.getElementById('prevcal'),prEl=document.getElementById('prevrem');
+if(pcEl){pcEl.className='prev-cal '+kCls;pcEl.innerText=curK+' → '+nextK+' / '+totC+' '+L.kc}
+if(prEl){prEl.className=kCls;prEl.innerText=(rem>=0?(L.rem1+' '+rem):(L.rem2+' '+Math.abs(rem)))+' '+L.kc}
+var ppEl=document.getElementById('prevp'),pfEl=document.getElementById('prevf'),pcaEl=document.getElementById('prevc');
+if(ppEl){ppEl.className=pCls;ppEl.innerText=curP+' → '+nextP+' / '+nP+' '+L.g}
+if(pfEl){pfEl.className=fCls;pfEl.innerText=curF+' → '+nextF+' / '+nF+' '+L.g}
+if(pcaEl){pcaEl.className=cCls;pcaEl.innerText=curC+' → '+nextC+' / '+totCa+' '+L.g}
 }
 function calcRec(){
 var L=T[G.lang]||T.ru,box=document.getElementById('inglist');box.innerHTML='';
@@ -1322,11 +1545,6 @@ cur={id:'new',gr:Math.round(totG),k100:k100,p100:p100,f100:f100,c100:c100,k:Math
 updFootSum();
 }
 function setEat(v,e){eatSt=v;document.querySelectorAll('#seat button').forEach(function(b){b.classList.remove('act')});if(e)e.classList.add('act')}
-function updMRem(){
-var L=T[G.lang]||T.ru,c=C(),di=parseInt(document.getElementById('smday').value,10)||0,dy=c.week[di],B=getBase(c),totC=B.baseC+dy.akcal,pCal=0;
-dy.items.forEach(function(it){pCal+=it.k});var rem=totC-pCal;
-document.getElementById('mmremv').innerText=pCal+' / '+totC+' '+L.kc+' ('+(rem>=0?L.rem1+' '+rem:L.rem2+' '+Math.abs(rem))+' '+L.kc+')';
-}
 function rndSession(){
 var L=T[G.lang]||T.ru,box=document.getElementById('sessbox'),list=document.getElementById('sesslist'),can=document.getElementById('mcan');
 if(sessionAddedItems.length===0){
@@ -1359,13 +1577,13 @@ sessionAddedItems=new Array();
 if(preMeal)curMeal=preMeal;
 else if(!curMeal)curMeal='br';
 advMode=pickMode||null;
-var ids={mcan:L.cn,mtit:L.mt,mmeall:L.mmeall,bcusttop:L.bcusttop,mdayl:L.mdayl,mmreml:L.mmreml,mcat:L.ct,mprod:L.pr,mcook:L.ck,c1:L.c1,c2:L.c2,c3:L.c3,c4:L.c4,c5:L.c5,c6:L.c6,c7:L.c7,ws1:L.w1,ws2:L.w2,mgr:L.gr,meatst:L.meatst,et1:L.et1,et2:L.et2,rrawl:L.rr,rcookl:L.rc,rtot:L.tt,nm_man:L.nm_man,nm_rec:L.nm_rec,mnml:L.mnml,mkcl:L.mkcl,mpl:L.mpl,mfl:L.mfl,mcl:L.mcl,mgrn:L.mgrn,mingadd:L.mingadd,lrec100:L.lrec100,bdelc:L.delc};
+var ids={mcan:L.cn,mtit:L.mt,mmeall:L.mmeall,bcusttop:L.bcusttop,mdayl:L.mdayl,lprevtit:L.lprevtit,lprevp:L.p,lprevf:L.f,lprevc:L.c,mcat:L.ct,mprod:L.pr,mcook:L.ck,c1:L.c1,c2:L.c2,c3:L.c3,c4:L.c4,c5:L.c5,c6:L.c6,c7:L.c7,ws1:L.w1,ws2:L.w2,mgr:L.gr,meatst:L.meatst,et1:L.et1,et2:L.et2,rrawl:L.rr,rcookl:L.rc,rtot:L.tt,nm_man:L.nm_man,nm_rec:L.nm_rec,mnml:L.mnml,mkcl:L.mkcl,mpl:L.mpl,mfl:L.mfl,mcl:L.mcl,mgrn:L.mgrn,mingadd:L.mingadd,lrec100:L.lrec100,bdelc:L.delc};
 for(var k in ids){var el=document.getElementById(k);if(el)el.innerText=ids[k]}
 document.getElementById('isearch').placeholder=L.srch;document.getElementById('isearch').value='';document.getElementById('sres').classList.add('hide');
 rndMealChips();rndRecChips();rndSession();
 var sd=document.getElementById('smday');sd.innerHTML='';
 for(var i=0;i<7;i++){var o=document.createElement('option');o.value=i;o.innerText=L.daysf[i];if(i===c.day)o.selected=true;sd.appendChild(o)}
-updMRem();setEat(c.day===todayIdx(),document.getElementById(c.day===todayIdx()?'et1':'et2'));
+setEat(c.day===todayIdx(),document.getElementById(c.day===todayIdx()?'et1':'et2'));
 var sc=document.getElementById('scat');sc.innerHTML='';
 if(G.rec.length>0){var ro=document.createElement('option');ro.value='rec';ro.innerText=L.crec;sc.appendChild(ro)}
 if(G.cust.length>0){var co=document.createElement('option');co.value='my';co.innerText=L.cmy+' ('+G.cust.length+')';sc.appendChild(co)}
@@ -1538,28 +1756,67 @@ else{finishTour()}
 function finishTour(){
 try{localStorage.setItem('onboardingCompleted','true')}catch(e){}
 document.getElementById('obmod').classList.remove('show');syncModLock();
+var spDone=false;
+try{spDone=localStorage.getItem('spotlightCompleted')==='true'}catch(e){}
+if(!spDone)setTimeout(startSpotlight,240);
 }
 function checkOnboarding(){
 var done=false;
 try{done=localStorage.getItem('onboardingCompleted')==='true'}catch(e){}
 if(!done){obStep=0;document.getElementById('obmod').classList.add('show');syncModLock();rndTour()}
 }
+function positionSpotlight(){
+var el=document.querySelector('[data-tour-step="'+(spStep+1)+'"]');
+if(!el)return;
+var r=el.getBoundingClientRect();
+var hole=document.getElementById('sphole'),tip=document.getElementById('sptip');
+var pad=6;
+var top=Math.max(8,r.top-pad),left=Math.max(8,r.left-pad);
+var width=Math.min(window.innerWidth-16,r.width+pad*2),height=r.height+pad*2;
+hole.style.top=top+'px';hole.style.left=left+'px';hole.style.width=width+'px';hole.style.height=height+'px';
+var spaceBelow=window.innerHeight-(top+height);
+var tipH=tip.offsetHeight||165;
+if(spaceBelow>=tipH+18){tip.style.top=(top+height+12)+'px'}
+else{tip.style.top=Math.max(12,top-tipH-12)+'px'}
+}
+function rndSpotlight(){
+var L=T[G.lang]||T.ru,steps=L.spSteps||T.ru.spSteps;
+if(spStep<0)spStep=0;if(spStep>=steps.length)spStep=steps.length-1;
+tab(spStep>=3?'p':'d');
+var s=steps[spStep];
+document.getElementById('sptit').innerText=s.t;
+document.getElementById('sptxt').innerText=s.d;
+document.getElementById('spcnt').innerText=(spStep+1)+' / '+steps.length;
+document.getElementById('spskip').innerText=L.obSkip;
+document.getElementById('spnext').innerText=spStep===steps.length-1?L.spDone:L.obNext;
+var el=document.querySelector('[data-tour-step="'+(spStep+1)+'"]');
+if(el){
+useScrollLock(false);
+el.scrollIntoView({behavior:'smooth',block:'center'});
+setTimeout(function(){positionSpotlight();syncModLock()},320);
+}
+}
+function startSpotlight(){
+spStep=0;
+document.getElementById('spwrap').classList.add('show');
+rndSpotlight();
+}
+function nextSpotlight(){
+var L=T[G.lang]||T.ru,steps=L.spSteps||T.ru.spSteps;
+if(spStep<steps.length-1){spStep++;rndSpotlight()}
+else{endSpotlight()}
+}
+function endSpotlight(){
+try{localStorage.setItem('spotlightCompleted','true')}catch(e){}
+document.getElementById('spwrap').classList.remove('show');
+tab('d');syncModLock();
+}
+window.addEventListener('resize',function(){if(document.getElementById('spwrap').classList.contains('show'))positionSpotlight()});
 setInterval(checkReminders,60000);
 autoRoll();rnd();checkReminders();checkOnboarding();
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
 
 
 
