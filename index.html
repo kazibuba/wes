@@ -2240,6 +2240,7 @@ window.auSalt=(window.auSalt||0)+3;
 rndAutoVars();
 }
 function rndAutoVars(){
+var sk=0,sP=0,sF=0,sC=0;
 var L=T[G.lang]||T.ru,c=C(),b=getBase(c),box=document.getElementById('au_variants');
 if(box&&!document.getElementById('au_scroll_css')){
 var st=document.createElement('style');st.id='au_scroll_css';
