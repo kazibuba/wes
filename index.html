@@ -2112,9 +2112,9 @@ var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
 if(candIt&&candIt.c>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
 var clim=getPortionLimits(candIt);
-var maxCap=(candIt.cat==='gr'&&targetC>320)?Math.max(clim.max,145):(targetC>320?Math.round(clim.max*1.4):clim.max);
+if(targetC>320){clim.max=(candIt.cat==='gr')?Math.max(clim.max,145):Math.round(clim.max*1.4)}
 var hasGrainInMeal=(candIt.cat==='gr')&&items.some(function(x){return x.meal===candSpec.meal&&x.it&&x.it.cat==='gr'});
-if(exist&&exist.gr+clim.step<=maxCap){exist.gr+=clim.step;grew=true;break}
+if(exist&&exist.gr+clim.step<=clim.max){exist.gr+=clim.step;exist.lim=clim;grew=true;break}
 else if(!exist&&!hasGrainInMeal&&!(candSpec.meal==='sn'&&candIt.cat==='gr')){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,clim),role:candSpec.role,lim:clim});grew=true;break}
 }
 }
@@ -2254,7 +2254,7 @@ return(x.nm||x.name||'').replace(/хлебц\S*|хлібц\S*|wafle\S*|crispbrea
 }).join(' ').toLowerCase();
 var hasGrain=/сух\. вес|сух\. вага|sucha waga|dry weight|\b(овсян\S*|рис|гречк\S*|киноа|макарон\S*|булгур\S*|кускус\S*|перлов\S*|пшен\S*)\b/i.test(cleanItems);
 var hasMeat=/сырой вес|сира вага|surowa waga|raw weight|\b(куриц\S*|курин\S*|филе\S*|индейк\S*|говядин\S*|телятин\S*|рыб\S*|лосос\S*|треск\S*|тунец\S*|кревет\S*)\b/i.test(cleanItems);
-var hasEgg=/\b(яйц\S*|яєц\S*|jaj\S*|egg\S*)\b/i.test(cleanItems);
+var hasEgg=/яйц|яєц|jaj|egg/i.test(cleanItems);
 var parts=[];
 if(hasGrain)parts.push(lg==='en'?'boil grains in water (dry weight)':lg==='pl'?'kaszę/ryż ugotować na wodzie (sucha waga)':lg==='uk'?'крупу відварити на воді (суха вага)':'крупу отварить на воде (сухой вес)');
 if(hasMeat)parts.push(lg==='en'?'bake, steam, boil or grill meat/fish without oil (raw weight)':lg==='pl'?'mięso/rybę upiec, ugotować na parze lub grillować bez oleju (surowa waga)':lg==='uk'?'мʼясо/рибу запекти, відварити або на парі без олії (сира вага)':'мясо/рыбу запечь, отварить или на пару/гриле без масла (сырой вес)');
