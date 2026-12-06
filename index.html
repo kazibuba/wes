@@ -2087,8 +2087,11 @@ var wTag='';
 if(x.it.cat==='gr')wTag=(lg==='en'?' [dry weight]':lg==='pl'?' [sucha waga]':lg==='uk'?' [сух. вага]':' [сух. вес]');
 else if(x.it.cat==='mt'||x.it.cat==='sf')wTag=(lg==='en'?' [raw weight]':lg==='pl'?' [surowa waga]':lg==='uk'?' [сира вага]':' [сырой вес]');
 var baseTtl=(x.it.n&&(x.it.n[lg]||x.it.n.ru||x.it.n.en))||'Продукт';
-var nObj=x.it.n?{ru:(x.it.n.ru||baseTtl)+(x.it.cat==='gr'?' [сух. вес]':(x.it.cat==='mt'||x.it.cat==='sf')?' [сырой вес]':''),uk:(x.it.n.uk||baseTtl)+(x.it.cat==='gr'?' [сух. вага]':(x.it.cat==='mt'||x.it.cat==='sf')?' [сира вага]':''),pl:(x.it.n.pl||baseTtl)+(x.it.cat==='gr'?' [sucha waga]':(x.it.cat==='mt'||x.it.cat==='sf')?' [surowa waga]':''),en:(x.it.n.en||baseTtl)+(x.it.cat==='gr'?' [dry weight]':(x.it.cat==='mt'||x.it.cat==='sf')?' [raw weight]':'')}:(baseTtl+wTag);
-return{n:nObj,nm:baseTtl+wTag,title:baseTtl+wTag,name:baseTtl+wTag,gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
+var isChoice=baseTtl.indexOf(' / ')!==-1;
+var cRu=isChoice?' (на выбор)':'',cUk=isChoice?' (на вибір)':'',cPl=isChoice?' (do wyboru)':'',cEn=isChoice?' (choice)':'';
+var cTag=lg==='en'?cEn:lg==='pl'?cPl:lg==='uk'?cUk:cRu;
+var nObj=x.it.n?{ru:(x.it.n.ru||baseTtl)+cRu+(x.it.cat==='gr'?' [сух. вес]':(x.it.cat==='mt'||x.it.cat==='sf')?' [сырой вес]':''),uk:(x.it.n.uk||baseTtl)+cUk+(x.it.cat==='gr'?' [сух. вага]':(x.it.cat==='mt'||x.it.cat==='sf')?' [сира вага]':''),pl:(x.it.n.pl||baseTtl)+cPl+(x.it.cat==='gr'?' [sucha waga]':(x.it.cat==='mt'||x.it.cat==='sf')?' [surowa waga]':''),en:(x.it.n.en||baseTtl)+cEn+(x.it.cat==='gr'?' [dry weight]':(x.it.cat==='mt'||x.it.cat==='sf')?' [raw weight]':'')}:(baseTtl+cTag+wTag);
+return{n:nObj,nm:baseTtl+cTag+wTag,title:baseTtl+cTag+wTag,name:baseTtl+cTag+wTag,gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
 });
 }
 function buildOneDayMenu(vIdx,c,B,dy){
