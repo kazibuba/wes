@@ -2890,17 +2890,34 @@ row.appendChild(del);host.appendChild(row);
 });
 }
 function openStepsPrompt(){
-var d=D(),lg=G.lang||'ru';
-var msg=lg==='en'?'Enter steps for today:':lg==='pl'?'Wpisz liczbę kroków na dzisiaj:':lg==='uk'?'Введіть кількість кроків за сьогодні:':'Введите количество шагов за сегодня:';
-var val=prompt(msg,String(d.steps||0));
-if(val===null)return;
-var st=Math.max(0,parseInt(String(val).replace(/\D/g,''),10)||0);
+var d=D(),c=C(),lg=G.lang||'ru';
+var old=document.getElementById('steps_modal');if(old)old.remove();
+var ov=document.createElement('div');ov.id='steps_modal';ov.className='mod show';
+var title=lg==='en'?'Steps for today':lg==='pl'?'Kroki na dzisiaj':lg==='uk'?'Кроки за сьогодні':'Шаги за сегодня';
+var lbl=lg==='en'?'Number of steps':lg==='pl'?'Liczba kroków':lg==='uk'?'Кількість кроків':'Количество шагов';
+var bonLbl=lg==='en'?'Bonus for steps:':lg==='pl'?'Bonus za kroki:':lg==='uk'?'Бонус за кроки:':'Бонус за шаги:';
+var cancelTxt=lg==='en'?'Cancel':lg==='pl'?'Anuluj':lg==='uk'?'Скасувати':'Отмена';
+var saveTxt=lg==='en'?'Save':lg==='pl'?'Zapisz':lg==='uk'?'Зберегти':'Сохранить';
+ov.innerHTML='<div class="mbox" style="max-width:360px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button type="button" id="st_cancel" style="background:rgba(255,69,58,0.16);color:#ff453a;border:none;padding:6px 12px;border-radius:10px;font-weight:700;cursor:pointer">'+cancelTxt+'</button><b style="font-size:15px">👟 '+title+'</b><button type="button" id="st_save" style="background:#34c759;color:#000;border:none;padding:6px 14px;border-radius:10px;font-weight:700;cursor:pointer">'+saveTxt+'</button></div><div class="sub" style="margin-bottom:6px">'+lbl+'</div><input id="st_inp" type="number" inputmode="numeric" min="0" step="100" value="'+(d.steps||0)+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px"><span>'+bonLbl+'</span><b id="st_kcal_prev" style="color:#34c759">+0 ккал</b></div></div>';
+document.body.appendChild(ov);syncModLock();
+var inp=document.getElementById('st_inp'),prev=document.getElementById('st_kcal_prev');
+function updPrev(){
+var st=Math.max(0,parseInt(inp.value,10)||0);
+var ks=Math.round(st*0.04*((c.weight||75)/75));
+prev.innerText='+'+ks+' '+(lg==='en'?'kcal':'ккал');
+}
+updPrev();inp.oninput=updPrev;inp.focus();inp.select();
+function closeSt(){ov.remove();syncModLock()}
+document.getElementById('st_cancel').onclick=closeSt;
+ov.onclick=function(e){if(e.target===ov)closeSt()};
+document.getElementById('st_save').onclick=function(){
+var st=Math.max(0,parseInt(inp.value,10)||0);
 d.steps=st;
-var stK=Math.round(st*0.04*((C().weight||75)/75));
+var stK=Math.round(st*0.04*((c.weight||75)/75));
 var wkK=Array.isArray(d.workouts)?d.workouts.reduce(function(s,x){return s+(x.kcal||0)},0):0;
-d.akcal=stK+wkK;
-d.isActivityConfirmed=true;
-sv();rnd();injectSmartSnackBtn();
+d.akcal=stK+wkK;d.isActivityConfirmed=true;
+sv();rnd();injectSmartSnackBtn();closeSt();
+};
 }
 function openA(){
 var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={actm:L.actm,actit:L.actit,actl:L.actl,awki:L.awki,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
@@ -3013,6 +3030,7 @@ if(typeof origRnd==='function')origRnd.apply(this,arguments);
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
 document.querySelectorAll('button[onclick*="openA("]').forEach(function(btn){
+btn.innerText=btn.innerText.replace(/Шаги\s*\/\s*|Кроки\s*\/\s*|Kroki\s*\/\s*|Steps\s*\/\s*/i,'');
 if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
 var sb=document.createElement('button');sb.type='button';sb.className='btn steps-sep-btn';
 sb.style.cssText='margin-left:6px;padding:7px 11px;border-radius:10px;border:1px solid rgba(52,199,89,0.45);background:rgba(52,199,89,0.16);color:#34c759;font-size:12px;font-weight:700;cursor:pointer';
