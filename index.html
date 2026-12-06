@@ -2089,13 +2089,15 @@ if(itObj.gr+itObj.lim.step<=itObj.lim.max){
 itObj.gr+=itObj.lim.step;grew=true;break;
 }
 }
-if(!grew&&topUpPool.length>0){
+if(!grew){
 var extraCarbs=[
 {ids:['g1','g2','g3','g4'],gr:75,meal:'lu',role:'carb'},
 {ids:['g2','g4','g11','g12'],gr:70,meal:'di',role:'carb'},
 {ids:['b1','b2','b4','b8'],gr:65,meal:'di',role:'carb'},
 {ids:['f1','f2','f3','f4'],gr:140,meal:'as',role:'carb'},
-{ids:['sw6','sw7','sw8'],gr:25,meal:'br',role:'carb'}
+{ids:['sw6','sw7','sw8'],gr:25,meal:'br',role:'carb'},
+{ids:['g6','g5','b8','f1'],gr:75,meal:'as',role:'carb'},
+{ids:['b4','b2','sw6','f2'],gr:65,meal:'sn',role:'carb'}
 ];
 var fullPool=topUpPool.concat(extraCarbs);
 for(var tp=0;tp<fullPool.length;tp++){
@@ -2112,13 +2114,17 @@ else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpe
 }
 if(!grew)break;
 }
+for(var bPass=0;bPass<4;bPass++){
 var preSt=calcSum();
-if(targetC-preSt.c>10||targetK-preSt.k>45){
-var boostList=['f2','b8','b4','g11','sw6'].map(function(id){return pickCompat([id],c,!!noCookOnly)}).filter(function(it){return it&&it.k>0&&!items.some(function(x){return x.it.id===it.id})});
-var boostIt=boostList[0]||null;
-if(boostIt&&boostIt.k>0&&!items.some(function(x){return x.it.id===boostIt.id})){
-var bLim=getPortionLimits(boostIt);
-items.push({it:boostIt,meal:'sn',gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,boostIt.c))*100),bLim),role:'carb',lim:bLim});
+if(targetC-preSt.c<=10&&targetK-preSt.k<=45)break;
+var bMeals=['sn','as','br','lu','di'];
+var bMeal=bMeals[bPass%bMeals.length];
+var bCand=pickCompat(['g1','g2','g3','g4','g6','b4','b8','f1','f2','sw6'],c,!!noCookOnly);
+if(bCand&&bCand.k>0){
+var bLim=getPortionLimits(bCand);
+var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
+if(bEx&&bEx.gr+bLim.step<=bLim.max){bEx.gr+=bLim.step}
+else if(!bEx){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),bLim),role:'carb',lim:bLim})}
 }
 }
 for(var fine=0;fine<140;fine++){
@@ -2790,11 +2796,26 @@ sugBox.appendChild(row);
 };
 var onlyLbl=document.createElement('label');onlyLbl.className='chk-it';onlyLbl.style.marginBottom='8px';
 var onlyCb=document.createElement('input');onlyCb.type='checkbox';onlyCb.checked=!!c.onlyFavFoods;
-onlyCb.onchange=function(){c.onlyFavFoods=!!onlyCb.checked;sv()};
+var minWarn=document.createElement('div');minWarn.style.cssText='font-size:11px;color:#ff9f0a;margin-bottom:6px;display:none';
+function checkFavMin(){
+var fObjs=(c.favFoods||new Array()).map(function(id){return byId(id)}).filter(Boolean);
+var pCnt=fObjs.filter(function(x){return x.cat==='mt'||x.cat==='sf'||x.cat==='da'||x.cat==='pb'||x.cat==='cn'||x.p>=12}).length;
+var cCnt=fObjs.filter(function(x){return x.cat==='gr'||x.cat==='bc'||x.cat==='fr'||x.cat==='sw'||x.c>=15}).length;
+return{ok:fObjs.length>=6&&pCnt>=2&&cCnt>=3};
+}
+onlyCb.onchange=function(){
+if(onlyCb.checked&&!checkFavMin().ok){
+onlyCb.checked=false;c.onlyFavFoods=false;
+minWarn.style.display='block';
+minWarn.innerText=lgF==='en'?'Select at least 6 foods (min. 2 protein & 3 carb sources) to enable strict mode':lgF==='pl'?'Wybierz minimum 6 produktów (min. 2 białkowe i 3 węglowodanowe), aby włączyć ten tryb':lgF==='uk'?'Оберіть мінімум 6 продуктів (хоча б 2 білкові та 3 вуглеводні), щоб увімкнути цей режим':'Выберите минимум 6 продуктов (хотя бы 2 белковых и 3 углеводных), чтобы включить этот режим';
+sv();return;
+}
+minWarn.style.display='none';c.onlyFavFoods=!!onlyCb.checked;sv();
+};
 var onlySp=document.createElement('span');
 onlySp.innerText=lgF==='en'?'Build Auto-Plan strictly from preferred foods only':lgF==='pl'?'Twórz Auto-Plan wyłącznie z ulubionych produktów':lgF==='uk'?'Складати Авто-план тільки з улюбленої їжі':'Составлять Авто-план только из любимой еды';
 onlyLbl.appendChild(onlyCb);onlyLbl.appendChild(onlySp);
-favHost.appendChild(hd);favHost.appendChild(sb);favHost.appendChild(onlyLbl);favHost.appendChild(inp);favHost.appendChild(sugBox);favHost.appendChild(tagsBox);
+favHost.appendChild(hd);favHost.appendChild(sb);favHost.appendChild(onlyLbl);favHost.appendChild(minWarn);favHost.appendChild(inp);favHost.appendChild(sugBox);favHost.appendChild(tagsBox);
 renderFavTags();
 }
 document.getElementById('chk_supp').checked=!!c.useSupp;
