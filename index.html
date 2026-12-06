@@ -3109,13 +3109,30 @@ var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
 document.querySelectorAll('button').forEach(function(btn){
 var raw=(btn.textContent||'').trim();
-if(!/тренировк|тренуван|trening|workout/i.test(raw))return;
-if(raw.length>35)return;
-var clean=raw.replace(/^\s*\+\s*/,'').replace(/Шаги\s*\/\s*|Кроки\s*\/\s*|Kroki\s*\/\s*|Steps\s*\/\s*/i,'');
-if(raw!==clean)btn.textContent=clean;
+if(/^\+\s*/.test(raw)){
+var noPlus=raw.replace(/^\+\s*/,'');
+if(btn.children.length===0)btn.textContent=noPlus;
+else{
+var w=document.createTreeWalker(btn,NodeFilter.SHOW_TEXT,null,false),n;
+while((n=w.nextNode())){if(n.nodeValue&&n.nodeValue.trim()){n.nodeValue=n.nodeValue.replace(/^\s*\+\s*/,'');break}}
+}
+raw=(btn.textContent||'').trim();
+}
+var bg=window.getComputedStyle(btn).backgroundColor||'';
+var m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+if(m){
+var r=+m[1],g=+m[2],b=+m[3];
+var isGreen=(g>150&&r<110&&b<130);
+var isBlue=(b>190&&r<60);
+if(isGreen||isBlue){
+btn.style.setProperty('color','#000','important');
+btn.querySelectorAll('*').forEach(function(ch){ch.style.setProperty('color','#000','important')});
+}
+}
+if(!/тренировк|тренуван|trening|workout/i.test(raw)||raw.length>35)return;
 if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
 var sb=document.createElement('button');sb.type='button';sb.className=btn.className+' steps-sep-btn';
-sb.style.cssText='margin-left:6px;background:#34c759;color:#000;border:none;font-weight:700;cursor:pointer';
+sb.style.cssText='margin-left:6px;background:#34c759;color:#000 !important;border:none;font-weight:700;cursor:pointer';
 sb.textContent=sLbl;sb.onclick=openStepsPrompt;
 btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
