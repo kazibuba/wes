@@ -2233,19 +2233,41 @@ document.querySelectorAll('#sauper button').forEach(function(b){b.classList.remo
 if(e)e.classList.add('act');
 rndAutoVars();
 }
+window.auSalt=window.auSalt||0;
+window.auSeenSigs=window.auSeenSigs||{};
+function refreshAutoVars(){
+window.auSalt=(window.auSalt||0)+3;
+rndAutoVars();
+}
 function rndAutoVars(){
-var L=T[G.lang]||T.ru,c=C(),B=getBase(c),box=document.getElementById('au_variants');
+var L=T[G.lang]||T.ru,c=C(),b=getBase(c),box=document.getElementById('au_variants');
+var titEl=document.getElementById('autit');
+if(titEl&&titEl.parentNode&&!document.getElementById('au_ref_btn')){
+var rb=document.createElement('button');rb.id='au_ref_btn';rb.type='button';
+var lgR=G.lang||'ru';
+rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
+rb.style.cssText='background:#34c759;color:#000 !important;border:none;padding:6px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer';
+rb.onclick=refreshAutoVars;
+titEl.parentNode.appendChild(rb);
+}
 document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:L.auDescWeek;
 box.innerHTML='';auPlans=new Array();
 var vNames=L.auVars||T.ru.auVars,mealOrder=new Array('br','lu','as','di','sn');
 for(var v=0;v<3;v++){
 var weekPlan=new Array();
 if(auPer==='day'){
-weekPlan.push({di:c.day,items:buildOneDayMenu(v,c,B,D())});
-}else{
-for(var d=0;d<7;d++)weekPlan.push({di:d,items:buildOneDayMenu(v,c,B,c.week[d])});
+var dayItems=null,tryIdx=0;
+while(tryIdx<25){
+var candItems=buildOneDayMenu(v+(window.auSalt||0)+tryIdx*3,c,0,D());
+var sig=v+'_'+candItems.map(function(x){return x.name}).sort().join('|');
+if(!window.auSeenSigs[sig]){window.auSeenSigs[sig]=1;dayItems=candItems;break}
+tryIdx++;
 }
-auPlans.push(weekPlan);
+if(!dayItems){window.auSeenSigs={};dayItems=buildOneDayMenu(v+(window.auSalt||0),c,0,D());window.auSeenSigs[v+'_'+dayItems.map(function(x){return x.name}).sort().join('|')]=1}
+weekPlan.push({d:0,day:dayItems});
+}else{
+for(var d=0;d<7;d++)weekPlan.push({d:d,items:buildOneDayMenu(v+(window.auSalt||0),c,d,week[d])});
+}
 var sample=weekPlan[0].items,sK=0,sP=0,sF=0,sC=0;
 sample.forEach(function(x){sK+=x.k;sP+=x.p;sF+=x.f;sC+=x.c});
 var card=document.createElement('div');card.className='var-card';
