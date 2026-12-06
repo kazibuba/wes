@@ -2976,6 +2976,7 @@ d.akcal=acur.ks+d.workouts.reduce(function(s,x){return s+x.kcal},0);
 d.isActivityConfirmed=true;
 sv();rnd();injectSmartSnackBtn();closeA();
 }
+window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;
 }
 function showAdvPicks(mode){
 var L=T[G.lang]||T.ru,box=document.getElementById('sres'),list=getAdvPicks(mode);
