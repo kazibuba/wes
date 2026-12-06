@@ -2243,14 +2243,21 @@ function rndAutoVars(){
 var L=T[G.lang]||T.ru,c=C(),b=getBase(c),box=document.getElementById('au_variants');
 if(box&&!document.getElementById('au_scroll_css')){
 var st=document.createElement('style');st.id='au_scroll_css';
-st.textContent='#modauto .mbox::-webkit-scrollbar,#au_variants::-webkit-scrollbar{width:4px}#modauto .mbox::-webkit-scrollbar-track,#au_variants::-webkit-scrollbar-track{background:transparent}#modauto .mbox::-webkit-scrollbar-thumb,#au_variants::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:4px}#modauto .mbox,#au_variants{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.16) transparent}';
+st.textContent='#modauto *::-webkit-scrollbar{display:none;width:0;height:0}#modauto *{scrollbar-width:none;-ms-overflow-style:none}';
 document.head.appendChild(st);
 }
 var titEl=document.getElementById('autit');
 if(titEl&&titEl.parentNode){
-titEl.parentNode.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%';
-titEl.style.cssText='flex:1;text-align:center;white-space:nowrap;font-size:15px;font-weight:700;margin:0';
+titEl.parentNode.style.cssText='display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%';
+titEl.style.cssText='grid-column:2;text-align:center;white-space:nowrap;font-size:15px;font-weight:700;margin:0';
 if(!document.getElementById('au_ref_btn')){
+var rb=document.createElement('button');rb.id='au_ref_btn';rb.type='button';
+var lgR=G.lang||'ru';
+rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
+rb.style.cssText='grid-column:3;justify-self:end;background:#34c759;color:#000 !important;border:none;padding:5px 10px;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer';
+rb.onclick=refreshAutoVars;
+titEl.parentNode.appendChild(rb);
+}
 var rb=document.createElement('button');rb.id='au_ref_btn';rb.type='button';
 var lgR=G.lang||'ru';
 rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
@@ -2277,8 +2284,11 @@ weekPlan.push({d:0,items:dayItems});
 }else{
 for(var d=0;d<7;d++)weekPlan.push({d:d,items:buildOneDayMenu(v,c,d+(window.auSalt||0),week[d])});
 }
-var sample=weekPlan[0].items,sK=0,sP=0,sF=0,sC=0;
-sample.forEach(function(x){sK+=x.k;sP+=x.p;sF+=x.f;sC+=x.c});
+var sample=weekPlan[0].items,sk=0,sP=0,sF=0,sC=0;
+sample.forEach(function(x){
+if(!isFinite(x.gr)||x.gr<=0){x.gr=100;var baseIt=DB.find(function(z){return z.id===x.id||z.nm===x.name});if(baseIt){x.k=Math.round(baseIt.k);x.p=+(baseIt.p).toFixed(1);x.f=+(baseIt.f).toFixed(1);x.c=+(baseIt.c).toFixed(1)}else{x.k=100;x.p=5;x.f=2;x.c=15}}
+sk+=Number(x.k)||0;sP+=Number(x.p)||0;sF+=Number(x.f)||0;sC+=Number(x.c)||0;
+});
 var card=document.createElement('div');card.className='var-card';
 var hd=document.createElement('div');hd.className='var-hd';
 var b1=document.createElement('div');b1.className='var-title';b1.innerText=vNames[v];
