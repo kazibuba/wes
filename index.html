@@ -2032,22 +2032,23 @@ itObj.gr+=itObj.lim.step;grew=true;break;
 }
 }
 if(!grew&&topUpPool.length>0){
-var candSpec=null;
-for(var tp=0;tp<topUpPool.length;tp++){if(topUpPool[tp].role===needRole){candSpec=topUpPool[tp];break}}
-if(!candSpec)candSpec=topUpPool[tu%topUpPool.length];
+for(var tp=0;tp<topUpPool.length;tp++){
+var candSpec=topUpPool[(tu+tp)%topUpPool.length];
+if(candSpec.role!==needRole&&tp<topUpPool.length-1)continue;
 var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
 if(candIt&&candIt.k>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
 var cLim=getPortionLimits(candIt);
-if(exist&&exist.gr+cLim.step<=cLim.max){exist.gr+=cLim.step;grew=true}
-else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,cLim),role:candSpec.role,lim:cLim});grew=true}
+if(exist&&exist.gr+cLim.step<=cLim.max){exist.gr+=cLim.step;grew=true;break}
+else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,cLim),role:candSpec.role,lim:cLim});grew=true;break}
+}
 }
 }
 if(!grew)break;
 }
-for(var fine=0;fine<40;fine++){
+for(var fine=0;fine<60;fine++){
 var fSt=calcSum(),diffK=targetK-fSt.k;
-if(Math.abs(diffK)<=8)break;
+if(Math.abs(diffK)<=6)break;
 var best=null,bestScore=999;
 items.forEach(function(x){
 if(x.role==='veg'||x.it.cat==='sp'||x.it.id==='d1')return;
@@ -2063,7 +2064,7 @@ best.gr=Math.max(best.lim.min,Math.min(best.lim.max,Math.round(best.gr+(diffK>0?
 }
 return items.map(function(x){
 var m=x.gr/100;
-return{n:prodTitle(x.it),gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
+return{name:prodTitle(x.it),gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
 });
 }
 function buildOneDayMenu(vIdx,c,B,dy){
