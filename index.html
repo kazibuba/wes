@@ -25,7 +25,7 @@ ctx.fillStyle='#ffffff';ctx.font='800 76px -apple-system,BlinkMacSystemFont,sans
 ctx.fillStyle='#38bdf8';ctx.font='700 44px -apple-system,BlinkMacSystemFont,sans-serif';ctx.fillText('PRO',256,312);
 var png=cv.toDataURL('image/png');
 var ai=document.getElementById('apple-icon');if(ai)ai.href=png;
-var mf={name:'КБЖУ Трекер',short_name:'КБЖУ',start_url:'./',display:'standalone',background_color:'#000000',theme_color:'#000000',icons:[{src:png,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+var mf={name:'КБЖУ Трекер',short_name:'КБЖУ',start_url:location.href.split('#')[0],display:'standalone',background_color:'#000000',theme_color:'#000000',icons:[{src:png,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
 var ml=document.getElementById('pwa-manifest');if(ml)ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
 }catch(e){}
 })();
@@ -815,7 +815,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 var SUPABASE_URL=(typeof window!=='undefined'&&window.VITE_SUPABASE_URL)||('https://'+'bjjojkljwpdmckrdsrsn'+'.supabase.co');
 var SUPABASE_ANON_KEY=(typeof window!=='undefined'&&window.VITE_SUPABASE_ANON_KEY)||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqam9qa2xqd3BkbWNrcmRzcnNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzAzMjksImV4cCI6MjExMjEwNjMyOX0.uHpLaCxHUjoUErasDomJf1jX2OhOoQQjS7ltQ6gj_Qk';
 var sbClient=(function(){
-var SK='kbju_sb_sess',cbs=new Array();
+var SK='kbju_sb_sess',cbs=new Array(),_refP=null;
 function getS(){try{var r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
 function setS(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}cbs.forEach(function(fn){try{fn('SIGNED',s)}catch(e){}})}
 function hdr(tok){var h={'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;return h}
@@ -826,6 +826,15 @@ var sess=d.access_token?d:(d.session||null),usr=d.user||(sess&&sess.user)||null;
 if(sess&&usr){sess.user=usr;setS(sess)}
 return{data:{user:usr,session:sess},error:null};
 })}).catch(function(e){return{data:null,error:{message:e.message||'Network error'}}});
+}
+function refreshOnce(rt){
+if(_refP)return _refP;
+_refP=authReq('/token?grant_type=refresh_token',{refresh_token:rt}).then(function(r){
+_refP=null;
+if(r.error||!r.data||!r.data.session){setS(null);return null}
+return r.data.session.access_token;
+});
+return _refP;
 }
 return{
 auth:{
@@ -839,10 +848,10 @@ from:function(tbl){
 function runQ(fn){
 var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
 return fn(tok).then(function(res){
-if(res.error&&s.refresh_token){
-return authReq('/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(function(r2){
-if(r2.error||!r2.data||!r2.data.session)return res;
-return fn(r2.data.session.access_token);
+if(res.error&&res.status===401&&s.refresh_token){
+return refreshOnce(s.refresh_token).then(function(newTok){
+if(!newTok)return res;
+return fn(newTok);
 });
 }
 return res;
@@ -852,7 +861,7 @@ return{
 select:function(cols){return{eq:function(col,val){return{maybeSingle:function(){
 return runQ(function(tok){
 return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?select='+encodeURIComponent(cols)+'&'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)+'&limit=1',{credentials:'omit',mode:'cors',headers:hdr(tok)}).then(function(r){return r.json().then(function(arr){
-if(!r.ok)return{data:null,error:arr};return{data:(Array.isArray(arr)&&arr[0])||null,error:null};
+if(!r.ok)return{data:null,status:r.status,error:arr};return{data:(Array.isArray(arr)&&arr[0])||null,error:null};
 })}).catch(function(e){return{data:null,error:e}});
 });
 }}}}},
@@ -860,7 +869,7 @@ upsert:function(row){
 return runQ(function(tok){
 var h=hdr(tok);h['Prefer']='resolution=merge-duplicates,return=minimal';
 return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?on_conflict=user_id',{method:'POST',credentials:'omit',mode:'cors',headers:h,body:JSON.stringify(row)}).then(function(r){
-return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,error:e}});
+return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,status:r.status,error:e}});
 }).catch(function(e){return{data:null,error:e}});
 });
 }
