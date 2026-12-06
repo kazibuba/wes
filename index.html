@@ -1971,88 +1971,101 @@ if(!s.it||s.it.k<=0)return;
 var lim=getPortionLimits(s.it);
 items.push({it:s.it,meal:s.meal,gr:clampPortion(s.gr,lim),role:s.role||'main',lim:lim});
 });
-for(var pass=0;pass<6;pass++){
-var curK=0,curP=0,curF=0,curC=0;
-items.forEach(function(x){var m=x.gr/100;curK+=x.it.k*m;curP+=x.it.p*m;curF+=x.it.f*m;curC+=x.it.c*m});
+function calcSum(){
+var k=0,p=0,f=0,cb=0;
+items.forEach(function(x){var m=x.gr/100;k+=x.it.k*m;p+=x.it.p*m;f+=x.it.f*m;cb+=x.it.c*m});
+return{k:k,p:p,f:f,c:cb};
+}
+for(var pass=0;pass<12;pass++){
+var st=calcSum();
 items.forEach(function(x){
 if(x.role==='prot'&&targetP>0&&x.it.p>5){
-var needP=targetP-curP;
-if(Math.abs(needP)>4){
-var nextG=clampPortion(x.gr+(needP/x.it.p)*100*0.6,x.lim);
-var dG=nextG-x.gr;x.gr=nextG;
-curP+=x.it.p*(dG/100);curK+=x.it.k*(dG/100);
+var needP=targetP-st.p;
+if(Math.abs(needP)>2){
+var nextP=clampPortion(x.gr+(needP/x.it.p)*100*0.65,x.lim);
+var dP=nextP-x.gr;x.gr=nextP;st.p+=x.it.p*(dP/100);st.f+=x.it.f*(dP/100);st.k+=x.it.k*(dP/100);
+}
+}else if(x.role==='fat'&&targetF>0&&x.it.f>5){
+var needF=targetF-st.f;
+if(Math.abs(needF)>2){
+var nextF=clampPortion(x.gr+(needF/x.it.f)*100*0.65,x.lim);
+var dF=nextF-x.gr;x.gr=nextF;st.f+=x.it.f*(dF/100);st.k+=x.it.k*(dF/100);
 }
 }else if(x.role==='carb'&&targetC>0&&x.it.c>10){
-var needC=targetC-curC;
-if(Math.abs(needC)>6){
-var nextGc=clampPortion(x.gr+(needC/x.it.c)*100*0.6,x.lim);
-var dGc=nextGc-x.gr;x.gr=nextGc;
-curC+=x.it.c*(dGc/100);curK+=x.it.k*(dGc/100);
+var needC=targetC-st.c;
+if(Math.abs(needC)>3){
+var nextC=clampPortion(x.gr+(needC/x.it.c)*100*0.65,x.lim);
+var dC=nextC-x.gr;x.gr=nextC;st.c+=x.it.c*(dC/100);st.k+=x.it.k*(dC/100);
 }
-}else if(x.role==='fat'&&targetF>0&&x.it.f>10){
-var nextGf=clampPortion(x.gr+((targetF-curF)/x.it.f)*100*0.6,x.lim);
-var dGf=nextGf-x.gr;x.gr=nextGf;
-curF+=x.it.f*(dGf/100);curK+=x.it.k*(dGf/100);
 }
 });
-var totK=0;items.forEach(function(x){totK+=x.it.k*(x.gr/100)});
-if(totK>0&&Math.abs(totK-targetK)/targetK>0.03){
-var ratio=targetK/totK;
-items.forEach(function(x){
-if(x.role!=='veg'&&x.it.cat!=='sp'){
-x.gr=clampPortion(x.gr*ratio,x.lim);
-}
-});
-}
 }
 var topUpPool=new Array();
 if(c){
 if(c.useSupp&&Array.isArray(c.suppsMac)){
-if(c.suppsMac.indexOf('gain')!==-1)topUpPool.push({ids:['sp5'],gr:100,meal:'as'});
-if(c.suppsMac.indexOf('whey')!==-1)topUpPool.push({ids:['sp1'],gr:30,meal:'sn'});
-if(c.suppsMac.indexOf('iso_p')!==-1)topUpPool.push({ids:['sp3'],gr:30,meal:'sn'});
-if(c.suppsMac.indexOf('vgn_p')!==-1)topUpPool.push({ids:['sp4'],gr:30,meal:'sn'});
+if(c.suppsMac.indexOf('gain')!==-1)topUpPool.push({ids:['sp5'],gr:80,meal:'as',role:'carb'});
+if(c.suppsMac.indexOf('whey')!==-1)topUpPool.push({ids:['sp1'],gr:30,meal:'sn',role:'prot'});
+if(c.suppsMac.indexOf('iso_p')!==-1)topUpPool.push({ids:['sp3'],gr:30,meal:'sn',role:'prot'});
+if(c.suppsMac.indexOf('vgn_p')!==-1)topUpPool.push({ids:['sp4'],gr:30,meal:'sn',role:'prot'});
 }
-topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:30,meal:'sn'});
-topUpPool.push({ids:['sw13','sw3'],gr:45,meal:'as'});
-topUpPool.push({ids:['sc1','sc3'],gr:12,meal:'di'});
-topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br'});
+topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br',role:'carb'});
+topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:20,meal:'sn',role:'carb'});
+topUpPool.push({ids:['sw13','sw3'],gr:25,meal:'as',role:'fat'});
+topUpPool.push({ids:['sc1','sc5'],gr:10,meal:'di',role:'fat'});
 }
-for(var tu=0;tu<8;tu++){
-var sumK=0;items.forEach(function(x){sumK+=Math.round(x.it.k*(x.gr/100))});
-if(sumK>=targetK*0.97)break;
-var deficit=targetK-sumK;
+for(var tu=0;tu<10;tu++){
+var cur=calcSum();
+var defP=targetP-cur.p,defF=targetF-cur.f,defC=targetC-cur.c,defK=targetK-cur.k;
+if(Math.abs(defK)<=25&&Math.abs(defP)<=5&&Math.abs(defF)<=4&&Math.abs(defC)<=6)break;
+var needRole='carb';
+if(defP>8&&defP>=defC*0.5)needRole='prot';
+else if(defF>6&&defF*9>=defK*0.35)needRole='fat';
+else if(defC>8)needRole='carb';
+else if(defK>30)needRole='carb';
+else break;
 var grew=false;
 for(var j=0;j<items.length;j++){
 var itObj=items[j];
-if(itObj.role==='veg'||itObj.it.cat==='sp')continue;
+if(itObj.role!==needRole)continue;
 if(itObj.gr+itObj.lim.step<=itObj.lim.max){
-var addStepK=Math.round(itObj.it.k*(itObj.lim.step/100));
-if(addStepK>0&&sumK+addStepK<=targetK*1.03){
-itObj.gr+=itObj.lim.step;sumK+=addStepK;grew=true;
-if(sumK>=targetK*0.97)break;
+itObj.gr+=itObj.lim.step;grew=true;break;
 }
 }
-}
-if(sumK>=targetK*0.97)break;
-if(!grew&&c&&topUpPool.length>0){
-var candSpec=topUpPool[tu%topUpPool.length];
+if(!grew&&topUpPool.length>0){
+var candSpec=null;
+for(var tp=0;tp<topUpPool.length;tp++){if(topUpPool[tp].role===needRole){candSpec=topUpPool[tp];break}}
+if(!candSpec)candSpec=topUpPool[tu%topUpPool.length];
 var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
 if(candIt&&candIt.k>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
-var targetAddG=Math.min(candSpec.gr,Math.max(10,Math.round((deficit/candIt.k)*100/5)*5));
-var addKcal=Math.round(candIt.k*(targetAddG/100));
-if(sumK+addKcal<=targetK*1.03){
-if(exist)exist.gr+=targetAddG;
-else items.push({it:candIt,meal:candSpec.meal,gr:targetAddG,role:'topup',lim:{min:10,max:300,step:5}});
+var cLim=getPortionLimits(candIt);
+if(exist&&exist.gr+cLim.step<=cLim.max){exist.gr+=cLim.step;grew=true}
+else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,cLim),role:candSpec.role,lim:cLim});grew=true}
 }
 }
+if(!grew)break;
 }
+for(var fine=0;fine<40;fine++){
+var fSt=calcSum(),diffK=targetK-fSt.k;
+if(Math.abs(diffK)<=8)break;
+var best=null,bestScore=999;
+items.forEach(function(x){
+if(x.role==='veg'||x.it.cat==='sp'||x.it.id==='d1')return;
+var dir=diffK>0?1:-1;
+var nextG=x.gr+dir*2;
+if(nextG<x.lim.min||nextG>x.lim.max)return;
+var dk=x.it.k*(dir*2/100),dp=x.it.p*(dir*2/100),df=x.it.f*(dir*2/100),dc=x.it.c*(dir*2/100);
+var sc=Math.abs((targetK-(fSt.k+dk))/Math.max(1,targetK))+Math.abs((targetP-(fSt.p+dp))/Math.max(1,targetP))+Math.abs((targetF-(fSt.f+df))/Math.max(1,targetF))+Math.abs((targetC-(fSt.c+dc))/Math.max(1,targetC));
+if(sc<bestScore){bestScore=sc;best=x}
+});
+if(!best)break;
+best.gr=Math.max(best.lim.min,Math.min(best.lim.max,Math.round(best.gr+(diffK>0?2:-2))));
 }
 return items.map(function(x){
 var m=x.gr/100;
-return{nm:prodTitle(x.it),gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
+return{n:prodTitle(x.it),gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
 });
+}
 }
 function buildOneDayMenu(vIdx,c,B,dy){
 var totC=B.baseC+(dy.akcal||0),nP=B.nP,nF=B.nF;
