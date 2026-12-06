@@ -2071,7 +2071,7 @@ if(!best)break;
 best.gr=Math.max(best.lim.min,Math.min(best.lim.max,Math.round(best.gr+(diffK>0?2:-2))));
 }
 return items.map(function(x){
-var m=x.gr/100,ttl=prodTitle(x.it);
+var m=x.gr/100,ttl=prodTitle(x.it)||x.it[G.lang]||x.it.ru||x.it.en||x.it.title||x.it.name||'Продукт';
 return{title:ttl,name:ttl,n:ttl,gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
 });
 }
