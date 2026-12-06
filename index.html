@@ -1961,17 +1961,32 @@ _pickCtx.seed=((c&&typeof c.day==='number'?c.day:0)*7+(vIdx||0)*3+Math.floor(Dat
 }
 function pickCompat(ids,c,noCookOnly){
 var favs=(c&&Array.isArray(c.favFoods))?c.favFoods:new Array();
+var onlyFav=!!(c&&c.onlyFavFoods&&favs.length>0);
 var valid=new Array();
 for(var i=0;i<ids.length;i++){var it=byId(ids[i]);if(it&&isItemCompat(it,c,noCookOnly))valid.push(it)}
 if(!valid.length){
 valid=allDB().filter(function(x){return isItemCompat(x,c,noCookOnly)&&x.k>20&&x.cat!=='al'&&x.cat!=='sc'&&x.cat!=='sp'});
 }
 if(!valid.length)return DB[0];
-var favUnused=valid.filter(function(x){return favs.indexOf(x.id)!==-1&&!_pickCtx.used[x.id]});
-var favAny=valid.filter(function(x){return favs.indexOf(x.id)!==-1});
+if(onlyFav){
+var slotCats={};
+valid.forEach(function(v){slotCats[v.cat]=true});
+if(slotCats.gr||slotCats.bc){slotCats.gr=true;slotCats.bc=true}
+if(slotCats.mt||slotCats.sf||slotCats.pb||slotCats.cn){slotCats.mt=true;slotCats.sf=true;slotCats.pb=true;slotCats.cn=true}
+if(slotCats.fr||slotCats.sw){slotCats.fr=true;slotCats.sw=true}
+var allFavObjs=favs.map(function(fid){return byId(fid)}).filter(function(it){return it&&isItemCompat(it,c,noCookOnly)});
+var favCatItems=allFavObjs.filter(function(it){return slotCats[it.cat]});
+var strictPool=favCatItems.length?favCatItems:(allFavObjs.length?allFavObjs:valid);
+var fUnused=strictPool.filter(function(x){return!_pickCtx.used[x.id]});
+var fPool=fUnused.length?fUnused:strictPool;
+var fChosen=fPool[(_pickCtx.seed+(_pickCtx.used._cnt||0))%fPool.length];
+_pickCtx.used[fChosen.id]=true;
+_pickCtx.used._cnt=(_pickCtx.used._cnt||0)+1;
+return fChosen;
+}
 var unused=valid.filter(function(x){return!_pickCtx.used[x.id]});
-var cand=favUnused.length?favUnused:(unused.length?unused:(favAny.length?favAny:valid));
-var chosen=cand[(_pickCtx.seed+_pickCtx.used._cnt||0)%cand.length];
+var cand=unused.length?unused:valid;
+var chosen=cand[(_pickCtx.seed+(_pickCtx.used._cnt||0))%cand.length];
 _pickCtx.used[chosen.id]=true;
 _pickCtx.used._cnt=(_pickCtx.used._cnt||0)+1;
 return chosen;
@@ -2773,7 +2788,13 @@ sv();renderFavTags();
 sugBox.appendChild(row);
 });
 };
-favHost.appendChild(hd);favHost.appendChild(sb);favHost.appendChild(inp);favHost.appendChild(sugBox);favHost.appendChild(tagsBox);
+var onlyLbl=document.createElement('label');onlyLbl.className='chk-it';onlyLbl.style.marginBottom='8px';
+var onlyCb=document.createElement('input');onlyCb.type='checkbox';onlyCb.checked=!!c.onlyFavFoods;
+onlyCb.onchange=function(){c.onlyFavFoods=!!onlyCb.checked;sv()};
+var onlySp=document.createElement('span');
+onlySp.innerText=lgF==='en'?'Build Auto-Plan strictly from preferred foods only':lgF==='pl'?'Twórz Auto-Plan wyłącznie z ulubionych produktów':lgF==='uk'?'Складати Авто-план тільки з улюбленої їжі':'Составлять Авто-план только из любимой еды';
+onlyLbl.appendChild(onlyCb);onlyLbl.appendChild(onlySp);
+favHost.appendChild(hd);favHost.appendChild(sb);favHost.appendChild(onlyLbl);favHost.appendChild(inp);favHost.appendChild(sugBox);favHost.appendChild(tagsBox);
 renderFavTags();
 }
 document.getElementById('chk_supp').checked=!!c.useSupp;
