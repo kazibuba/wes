@@ -2249,13 +2249,13 @@ document.head.appendChild(st);
 }
 var titEl=document.getElementById('autit');
 if(titEl&&titEl.parentNode){
-titEl.parentNode.style.cssText='display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%';
-titEl.style.cssText='grid-column:2;text-align:center;white-space:nowrap;font-size:15px;font-weight:700;margin:0';
+titEl.parentNode.style.cssText='position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:32px';
+titEl.style.cssText='position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:700;margin:0;pointer-events:none';
 if(!document.getElementById('au_ref_btn')){
 var rb=document.createElement('button');rb.id='au_ref_btn';rb.type='button';
 var lgR=G.lang||'ru';
 rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
-rb.style.cssText='grid-column:3;justify-self:end;background:#34c759;color:#000 !important;border:none;padding:5px 10px;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer';
+rb.style.cssText='margin-left:auto;background:#34c759;color:#000 !important;border:none;padding:6px 11px;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;position:relative;z-index:2';
 rb.onclick=refreshAutoVars;
 titEl.parentNode.appendChild(rb);
 }
@@ -2288,6 +2288,7 @@ var card=document.createElement('div');card.className='var-card';
 var hd=document.createElement('div');hd.className='var-hd';
 var b1=document.createElement('div');b1.className='var-title';b1.innerText=vNames[v];
 var b2=document.createElement('div');b2.className='var-macros';b2.innerText=sk+' '+L.kc+' · '+L.bju[0]+':'+sP+' '+L.bju[1]+':'+sF+' '+L.bju[2]+':'+sC;
+hd.appendChild(b1);hd.appendChild(b2);card.appendChild(hd);
 function buildPrepHint(mItems,lg){
 var cleanItems=mItems.map(function(x){
 return(x.nm||x.name||'').replace(/хлебц\S*|хлібц\S*|wafle\S*|crispbread\S*|ветчин\S*|шинк\S*|szynk\S*|ham\S*|консерв\S*|canned\S*/gi,'');
