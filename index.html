@@ -2070,6 +2070,7 @@ topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br',role:'carb'});
 topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:20,meal:'sn',role:'carb'});
 topUpPool.push({ids:['sw13','sw3'],gr:25,meal:'as',role:'fat'});
 topUpPool.push({ids:['sc1','sc5'],gr:10,meal:'di',role:'fat'});
+if(targetC>320){items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,145);else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*1.4)})}
 }
 for(var tu=0;tu<10;tu++){
 var cur=calcSum();
