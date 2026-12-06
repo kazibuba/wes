@@ -2054,6 +2054,14 @@ else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpe
 }
 if(!grew)break;
 }
+var preSt=calcSum();
+if(targetC-preSt.c>10||targetK-preSt.k>45){
+var boostIt=pickCompat(['sw6','f2','b8','b4','g11'],c,!!noCookOnly);
+if(boostIt&&boostIt.k>0&&!items.some(function(x){return x.it.id===boostIt.id})){
+var bLim=getPortionLimits(boostIt);
+items.push({it:boostIt,meal:'sn',gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,boostIt.c))*100),bLim),role:'carb',lim:bLim});
+}
+}
 for(var fine=0;fine<140;fine++){
 var fSt=calcSum();
 var curErr=Math.abs((targetK-fSt.k)/Math.max(1,targetK))+Math.abs((targetP-fSt.p)/Math.max(1,targetP))*1.4+Math.abs((targetF-fSt.f)/Math.max(1,targetF))*1.4+Math.abs((targetC-fSt.c)/Math.max(1,targetC))*1.4;
