@@ -2337,6 +2337,7 @@ var btn=document.createElement('button');btn.type='button';btn.className='btn bg
 btn.onclick=(function(idx){return function(){applyAutoVar(idx)}})(v);
 card.appendChild(hd);card.appendChild(mWrap);card.appendChild(btn);box.appendChild(card);
 }
+}
 function applyAutoVar(idx){
 var L=T[G.lang]||T.ru,c=C(),plan=auPlans[idx];if(!plan)return;
 plan.forEach(function(entry){c.week[entry.di].items=entry.items.map(function(x){return{nm:x.nm,gr:x.gr,k:x.k,p:x.p,f:x.f,c:x.c,eaten:false,mealType:x.mealType}});c.week[entry.di].isActivityConfirmed=true});
