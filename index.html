@@ -3025,10 +3025,7 @@ d.isActivityConfirmed=true;
 sv();rnd();injectSmartSnackBtn();closeA();
 }
 window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;window.openStepsPrompt=openStepsPrompt;
-(function(){
-var origRnd=window.rnd||rnd;
-function wrapRnd(){
-if(typeof origRnd==='function')origRnd.apply(this,arguments);
+function applyStepsUi(){
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
 document.querySelectorAll('button[onclick*="openA("]').forEach(function(btn){
@@ -3044,8 +3041,13 @@ btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
 injectSmartSnackBtn();
 }
-if(typeof rnd==='function')rnd=wrapRnd;
-window.rnd=wrapRnd;
+(function(){
+var origRnd=window.rnd;
+if(typeof origRnd==='function'){
+window.rnd=function(){origRnd.apply(this,arguments);applyStepsUi()};
+}
+document.addEventListener('click',function(){setTimeout(applyStepsUi,10)});
+setTimeout(applyStepsUi,50);
 })();
 function showAdvPicks(mode){
 var L=T[G.lang]||T.ru,box=document.getElementById('sres'),list=getAdvPicks(mode);
