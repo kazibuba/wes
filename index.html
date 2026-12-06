@@ -2243,10 +2243,12 @@ var b1=document.createElement('div');b1.className='var-title';b1.innerText=vName
 var b2=document.createElement('div');b2.className='var-macros';b2.innerText=sK+' '+L.kc+' · '+L.bju[0]+':'+sP+' '+L.bju[1]+':'+sF+' '+L.bju[2]+':'+sC;
 hd.appendChild(b1);hd.appendChild(b2);
 function buildPrepHint(mItems,lg){
-var txt=mItems.map(function(x){return(x.nm||x.name||'')}).join(' ').toLowerCase();
-var hasGrain=/сух\. вес|сух\. вага|sucha waga|dry weight|овсян|рис|греч|киноа|макарон|булгур|кускус|перлов|пшен/i.test(txt);
-var hasMeat=/сырой вес|сира вага|surowa waga|raw weight|куриц|индейк|говядин|телятин|рыб|лосос|треск|тунец|кревет|филе/i.test(txt);
-var hasEgg=/яйц|яєц|jaj|egg/i.test(txt);
+var cleanItems=mItems.map(function(x){
+return(x.nm||x.name||'').replace(/хлебц\S*|хлібц\S*|wafle\S*|crispbread\S*|ветчин\S*|шинк\S*|szynk\S*|ham\S*|консерв\S*|canned\S*/gi,'');
+}).join(' ').toLowerCase();
+var hasGrain=/сух\. вес|сух\. вага|sucha waga|dry weight|\b(овсян\S*|рис|гречк\S*|киноа|макарон\S*|булгур\S*|кускус\S*|перлов\S*|пшен\S*)\b/i.test(cleanItems);
+var hasMeat=/сырой вес|сира вага|surowa waga|raw weight|\b(куриц\S*|курин\S*|филе\S*|индейк\S*|говядин\S*|телятин\S*|рыб\S*|лосос\S*|треск\S*|тунец\S*|кревет\S*)\b/i.test(cleanItems);
+var hasEgg=/\b(яйц\S*|яєц\S*|jaj\S*|egg\S*)\b/i.test(cleanItems);
 var parts=[];
 if(hasGrain)parts.push(lg==='en'?'boil grains in water (dry weight)':lg==='pl'?'kaszę/ryż ugotować na wodzie (sucha waga)':lg==='uk'?'крупу відварити на воді (суха вага)':'крупу отварить на воде (сухой вес)');
 if(hasMeat)parts.push(lg==='en'?'bake, steam, boil or grill meat/fish without oil (raw weight)':lg==='pl'?'mięso/rybę upiec, ugotować na parze lub grillować bez oleju (surowa waga)':lg==='uk'?'мʼясо/рибу запекти, відварити або на парі без олії (сира вага)':'мясо/рыбу запечь, отварить или на пару/гриле без масла (сырой вес)');
