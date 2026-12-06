@@ -2841,13 +2841,25 @@ lbl3.appendChild(cb3);lbl3.appendChild(sp3);spFnBox.appendChild(lbl3);
 document.getElementById('sact').value=c.act;
 new Array('spr','sum','aut','win').forEach(function(x,ix){document.getElementById('se'+(ix+1)).classList.toggle('act',c.season===x)});
 updSaveProfBtn();
-rndNotif();
+function isDistWorkout(w){
+if(!w)return false;
+var nm=((w.n&&w.n.ru)||'')+' '+((w.n&&w.n.en)||'')+' '+(w.id||'');
+return /бег|велос|плав|ходьб|поход|лыж|run|cycl|bike|swim|walk|hik/i.test(nm);
+}
+function calcDistKcal(w,km,weight){
+var nm=((w.n&&w.n.ru)||'')+' '+((w.n&&w.n.en)||'');
+var factor=0.85;
+if(/плав|swim/i.test(nm))factor=3.5;
+else if(/велос|cycl|bike/i.test(nm))factor=0.42;
+else if(/бег|run/i.test(nm))factor=1.0;
+else if(/ходьб|поход|walk|hik/i.test(nm))factor=0.72;
+return Math.round(factor*(weight||75)*km);
 }
 function renderTodayWorkouts(d){
 var host=document.getElementById('wk_list_box');
 if(!host){
-var outEl=document.getElementById('akcal');
-if(outEl&&outEl.parentNode){host=document.createElement('div');host.id='wk_list_box';host.style.cssText='margin-top:8px;display:flex;flex-direction:column;gap:4px';outEl.parentNode.appendChild(host)}
+var outEl=document.getElementById('oakcal');
+if(outEl&&outEl.parentNode&&outEl.parentNode.parentNode){host=document.createElement('div');host.id='wk_list_box';host.style.cssText='margin-top:10px;display:flex;flex-direction:column;gap:5px';outEl.parentNode.parentNode.appendChild(host)}
 }
 if(!host)return;
 host.innerHTML='';
@@ -2855,17 +2867,19 @@ if(!Array.isArray(d.workouts))d.workouts=new Array();
 if(!d.workouts.length)return;
 var lg=G.lang||'ru';
 var h=document.createElement('div');h.className='sub';h.style.fontSize='11px';
-h.innerText=lg==='en'?'Logged today:':lg==='pl'?'Zapisane dzisiaj:':lg==='uk'?'Записано сьогодні:':'Записано за сегодня:';
+h.innerText=lg==='en'?'Logged workouts today:':lg==='pl'?'Zapisane treningi dzisiaj:':lg==='uk'?'Записані тренування сьогодні:':'Записанные тренировки за сегодня:';
 host.appendChild(h);
 d.workouts.forEach(function(wk,idx){
 var row=document.createElement('div');
-row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.06);font-size:12px';
-row.innerHTML='<span>'+wk.name+' ('+wk.min+' мин) · +'+wk.kcal+' ккал</span>';
+row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.06);font-size:12px';
+var tLabel=lg==='en'?'Workout '+(idx+1):lg==='pl'?'Trening '+(idx+1):lg==='uk'?'Тренування '+(idx+1):'Тренировка '+(idx+1);
+var valTxt=wk.isDist?(wk.dist+' км'):(wk.min+' мин');
+row.innerHTML='<span><b>'+tLabel+':</b> '+wk.name+' ('+valTxt+') · +'+wk.kcal+' ккал</span>';
 var del=document.createElement('button');del.type='button';del.innerText='×';
-del.style.cssText='border:none;background:none;color:#ff453a;font-size:15px;font-weight:700;cursor:pointer;padding:0 4px';
+del.style.cssText='border:none;background:none;color:#ff453a;font-size:16px;font-weight:700;cursor:pointer;padding:0 4px';
 del.onclick=function(){
 d.workouts.splice(idx,1);
-d.wmin=d.workouts.reduce(function(s,x){return s+x.min},0);
+d.wmin=d.workouts.reduce(function(s,x){return s+(x.min||0)},0);
 d.wtime=d.workouts.reduce(function(s,x){return s+(x.wtime||0)},0);
 d.sauna=d.workouts.reduce(function(s,x){return s+(x.sauna||0)},0);
 var stK=Math.round((d.steps||0)*0.04*((C().weight||75)/75));
@@ -2876,23 +2890,38 @@ row.appendChild(del);host.appendChild(row);
 });
 }
 function openA(){
-var L=T[G.lang]||T.ru,d=D(),ids={actm:L.actm,actit:L.actit,actk:L.actk,actl:L.actl,awki:L.awki,amini:L.amini,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
+var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={actm:L.actm,actit:L.actit,actk:L.actk,actl:L.actl,awki:L.awki,amini:L.amini,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
 for(var k in ids){var el=document.getElementById(k);if(el)el.innerText=ids[k]}
+var actkEl=document.getElementById('actk');
+if(actkEl)actkEl.innerText=lg==='en'?'Steps (separate from workouts)':lg==='pl'?'Kroki (niezależnie od treningów)':lg==='uk'?'Кроки (окремо від тренувань)':'Шаги за день (отдельно от тренировок)';
 var sw=document.getElementById('swrk');sw.innerHTML='';
 WK.forEach(function(w){var o=document.createElement('option');o.value=w.id;o.innerText=w.n[G.lang]||w.n.en;sw.appendChild(o)});
 var istpEl=document.getElementById('istp'),iminEl=document.getElementById('imin');
 if(istpEl)istpEl.value=d.steps||0;
-if(iminEl)iminEl.value=0;
+if(iminEl){iminEl.step='any';iminEl.value='';iminEl.placeholder='0'}
 renderTodayWorkouts(d);
 document.getElementById('moda').classList.add('show');syncModLock();calcA();
 }
 function closeA(){document.getElementById('moda').classList.remove('show');syncModLock()}
 function calcA(){
-var L=T[G.lang]||T.ru,c=C(),st=Math.max(0,parseInt(document.getElementById('istp').value,10)||0),m=Math.max(0,parseInt(document.getElementById('imin').value,10)||0);
+var L=T[G.lang]||T.ru,c=C(),lg=G.lang||'ru';
+var st=Math.max(0,parseInt(document.getElementById('istp').value,10)||0);
+var rawVal=parseFloat(String(document.getElementById('imin').value||'0').replace(',','.'))||0;
+var val=Math.max(0,rawVal);
 var wid=document.getElementById('swrk').value,w=WK.find(function(x){return x.id===wid})||WK[0];
+var isDist=isDistWorkout(w);
+var amLbl=document.getElementById('amini');
+if(amLbl){
+amLbl.innerText=isDist?(lg==='en'?'Distance (km)':lg==='pl'?'Dystans (km)':lg==='uk'?'Відстань (км)':'Расстояние (км)'):L.amini;
+}
 var isS=wid==='w9';
-var ks=Math.round(st*0.04*(c.weight/75)),kw=isS?30:Math.round(w.met*3.5*c.weight/200*m);
-acur={st:st,m:m,ks:ks,kw:kw,wtime:isS?0:m,sauna:isS?m:0,wname:(w.n[G.lang]||w.n.ru||w.n.en||'Тренировка')};
+var ks=Math.round(st*0.04*(c.weight/75));
+var kw=0,estMin=Math.round(val);
+if(val>0){
+if(isDist){kw=calcDistKcal(w,val,c.weight);estMin=Math.round(val*6)}
+else{kw=isS?30:Math.round(w.met*3.5*c.weight/200*val)}
+}
+acur={st:st,m:estMin,dist:isDist?val:0,isDist:isDist,ks:ks,kw:kw,wtime:isS?0:estMin,sauna:isS?estMin:0,wname:(w.n[G.lang]||w.n.ru||w.n.en||'Тренировка')};
 document.getElementById('ostk').innerText='~'+ks+' '+L.kc;document.getElementById('owk').innerText='~'+kw+' '+L.kc;document.getElementById('oakcal').innerText='+'+(ks+kw)+' '+L.kc;
 }
 function addExtraSnackForGap(gapK){
@@ -2937,15 +2966,16 @@ function addA(){
 var d=D();
 if(!Array.isArray(d.workouts))d.workouts=new Array();
 if(acur.m>0){
-d.workouts.push({name:acur.wname||'Тренировка',min:acur.m,kcal:acur.kw,wtime:acur.wtime,sauna:acur.sauna});
+d.workouts.push({name:acur.wname||'Тренировка',min:acur.m,dist:acur.dist,isDist:acur.isDist,kcal:acur.kw,wtime:acur.wtime,sauna:acur.sauna});
 }
 d.steps=acur.st;
-d.wmin=d.workouts.reduce(function(s,x){return s+x.min},0);
+d.wmin=d.workouts.reduce(function(s,x){return s+(x.min||0)},0);
 d.wtime=d.workouts.reduce(function(s,x){return s+(x.wtime||0)},0);
 d.sauna=d.workouts.reduce(function(s,x){return s+(x.sauna||0)},0);
 d.akcal=acur.ks+d.workouts.reduce(function(s,x){return s+x.kcal},0);
 d.isActivityConfirmed=true;
 sv();rnd();injectSmartSnackBtn();closeA();
+}
 }
 function showAdvPicks(mode){
 var L=T[G.lang]||T.ru,box=document.getElementById('sres'),list=getAdvPicks(mode);
