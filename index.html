@@ -3141,6 +3141,24 @@ sb.textContent=sLbl;sb.onclick=openStepsPrompt;
 btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
 injectSmartSnackBtn();
+var d=D();
+document.querySelectorAll('button').forEach(function(btn){
+if(!btn.classList.contains('steps-sep-btn'))return;
+var card=btn.closest('.card')||btn.parentNode.parentNode;
+if(!card)return;
+var box=card.querySelector('.wk-card-summary');
+var wks=(d&&Array.isArray(d.workouts))?d.workouts:new Array();
+if(!wks.length){if(box)box.remove();return}
+if(!box){box=document.createElement('div');box.className='wk-card-summary';box.style.cssText='margin-top:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px';btn.parentNode.parentNode.insertBefore(box,btn.parentNode)}
+var sig=wks.map(function(w){return w.name+':'+(w.isDist?w.dist:w.min)+':'+w.kcal}).join('|')+'_'+lg;
+if(box.dataset.sig===sig)return;
+box.dataset.sig=sig;
+box.innerHTML=wks.map(function(wk,i){
+var tLbl=lg==='en'?'Workout '+(i+1):lg==='pl'?'Trening '+(i+1):lg==='uk'?'Тренування '+(i+1):'Тренировка '+(i+1);
+var vTxt=wk.isDist?(wk.dist+' км'):(wk.min+' мин');
+return '<div style="font-size:12px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center"><span><b>'+tLbl+':</b> '+wk.name+' ('+vTxt+')</span><b style="color:#34c759">+'+wk.kcal+' ккал</b></div>';
+}).join('');
+});
 }
 (function(){
 var obs=new MutationObserver(function(){applyStepsUi()});
