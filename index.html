@@ -2261,7 +2261,7 @@ mealOrder.forEach(function(mid){
 var mItems=sample.filter(function(x){return(x.mealType||'br')===mid});
 if(mItems.length===0)return;
 var mKcal=0,prods=mItems.map(function(x){mKcal+=x.k;return x.name+' ('+x.gr+L.g+')'}).join(' · ');
-var cleanTitle=mealTitleById(mid).replace(/^[^\p{L}\p{N}]+/u,'');
+var cleanTitle=mealTitleById(L,mid).replace(/^[^\p{L}\p{N}]+/u,'');
 var row=document.createElement('div');row.className='var-row';row.style.marginBottom='6px';
 var hMeal=document.createElement('b');hMeal.innerText=cleanTitle+': ';
 var spProd=document.createElement('span');spProd.innerText=prods+' ';
