@@ -2713,24 +2713,68 @@ hBox.parentNode.insertBefore(favHost,hBox.nextSibling);
 }
 if(favHost){
 if(!Array.isArray(c.favFoods))c.favFoods=new Array();
-var fTitle=G.lang==='en'?'❤️ Preferred foods for Auto-Plan':G.lang==='pl'?'❤️ Ulubione produkty do Auto-Planu':G.lang==='uk'?'❤️ Улюблені продукти для Авто-плану':'❤️ Любимая еда для Авто-плана';
-var fSub=G.lang==='en'?'Auto-plan will prioritize these foods and rotate them across days':G.lang==='pl'?'Auto-plan będzie wybierał je w pierwszej kolejności i zmieniał co dzień':G.lang==='uk'?'Авто-план обиратиме їх у першу чергу та чергуватиме по днях':'Авто-план будет ставить их в первую очередь и чередовать по дням';
-favHost.innerHTML='<div style="font-size:12px;font-weight:700;margin-bottom:4px">'+fTitle+'</div><div class="sub" style="margin-bottom:6px">'+fSub+'</div>';
-var fList=document.createElement('div');fList.className='chk-grid';
-var favIds=['g1','g2','g3','g4','g6','g5','g11','b4','b2','v12','m1','m6','m2','m3','m4','m8','d1','d6','d8','d17','f1','f2','f7','v13','sw6','sw7'];
-favIds.forEach(function(fid){
+var lgF=G.lang||'ru';
+var fTitle=lgF==='en'?'❤️ Preferred foods for Auto-Plan':lgF==='pl'?'❤️ Ulubione produkty do Auto-Planu':lgF==='uk'?'❤️ Улюблені продукти для Авто-плану':'❤️ Любимая еда для Авто-плана';
+var fSub=lgF==='en'?'Type a food name to add it to your priority list':lgF==='pl'?'Wpisz nazwę produktu, aby dodać go do listy':lgF==='uk'?'Введіть назву продукту, щоб додати його до списку':'Начните вводить название, чтобы добавить продукт в список';
+var fPh=lgF==='en'?'Search food (e.g., buckwheat, chicken)...':lgF==='pl'?'Szukaj produktu (np. kasza, kurczak)...':lgF==='uk'?'Пошук продукту (напр., гречка, курка)...':'Поиск еды (например: гречка, курица, лосось)...';
+favHost.innerHTML='';
+var hd=document.createElement('div');hd.style.cssText='font-size:12px;font-weight:700;margin-bottom:4px';hd.innerText=fTitle;
+var sb=document.createElement('div');sb.className='sub';sb.style.marginBottom='6px';sb.innerText=fSub;
+var inp=document.createElement('input');inp.type='text';inp.placeholder=fPh;inp.style.cssText='width:100%;box-sizing:border-box;margin-bottom:6px';
+var sugBox=document.createElement('div');sugBox.style.cssText='display:none;flex-direction:column;gap:4px;margin-bottom:8px;max-height:160px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px;background:rgba(255,255,255,0.04)';
+var tagsBox=document.createElement('div');tagsBox.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+function renderFavTags(){
+tagsBox.innerHTML='';
+if(!c.favFoods.length){
+var emp=document.createElement('div');emp.className='sub';emp.style.fontSize='11px';
+emp.innerText=lgF==='en'?'No preferred foods selected yet (auto-plan uses all compatible foods)':lgF==='pl'?'Brak wybranych produktów (auto-plan używa całej bazy)':lgF==='uk'?'Поки нічого не вибрано (авто-план бере всі продукти)':'Пока ничего не выбрано (авто-план берёт всю базу)';
+tagsBox.appendChild(emp);return;
+}
+c.favFoods.forEach(function(fid){
 var fit=byId(fid);if(!fit)return;
-var lblF=document.createElement('label');lblF.className='chk-it';
-var cbF=document.createElement('input');cbF.type='checkbox';cbF.checked=c.favFoods.indexOf(fid)!==-1;
-cbF.onchange=(function(id){return function(){
-if(!Array.isArray(c.favFoods))c.favFoods=new Array();
-var ix=c.favFoods.indexOf(id);if(ix===-1)c.favFoods.push(id);else c.favFoods.splice(ix,1);
-sv();
-}})(fid);
-var spF=document.createElement('span');spF.innerText=(fit.n&&(fit.n[G.lang]||fit.n.ru||fit.n.en))||fid;
-lblF.appendChild(cbF);lblF.appendChild(spF);fList.appendChild(lblF);
+var nm=(fit.n&&(fit.n[lgF]||fit.n.ru||fit.n.en))||fid;
+var chip=document.createElement('button');chip.type='button';
+chip.style.cssText='display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(52,199,89,0.5);background:rgba(52,199,89,0.16);color:inherit;font-size:12px;font-weight:600;cursor:pointer';
+chip.innerText=nm+' ×';
+chip.onclick=function(){
+var ix=c.favFoods.indexOf(fid);if(ix!==-1)c.favFoods.splice(ix,1);
+sv();renderFavTags();inp.oninput();
+};
+tagsBox.appendChild(chip);
 });
-favHost.appendChild(fList);
+}
+inp.oninput=function(){
+var q=(inp.value||'').trim().toLowerCase();
+sugBox.innerHTML='';
+if(!q){sugBox.style.display='none';return}
+var matches=allDB().filter(function(it){
+if(!it||!it.n||it.cat==='al'||it.cat==='sc'||it.cat==='sp')return false;
+if(c.favFoods.indexOf(it.id)!==-1)return false;
+var tAll=((it.n.ru||'')+' '+(it.n.uk||'')+' '+(it.n.pl||'')+' '+(it.n.en||'')).toLowerCase();
+return tAll.indexOf(q)!==-1;
+}).slice(0,12);
+if(!matches.length){
+sugBox.style.display='flex';
+var noRes=document.createElement('div');noRes.className='sub';noRes.style.padding='4px 6px';
+noRes.innerText=lgF==='en'?'Nothing found':lgF==='pl'?'Nic nie znaleziono':lgF==='uk'?'Нічого не знайдено':'Ничего не найдено';
+sugBox.appendChild(noRes);return;
+}
+sugBox.style.display='flex';
+matches.forEach(function(it){
+var nm=(it.n&&(it.n[lgF]||it.n.ru||it.n.en))||it.id;
+var row=document.createElement('button');row.type='button';
+row.style.cssText='text-align:left;padding:6px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:inherit;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center';
+row.innerHTML='<span>'+nm+'</span><span style="opacity:0.7;font-size:11px">+ '+Math.round(it.k)+' ккал</span>';
+row.onclick=function(){
+if(c.favFoods.indexOf(it.id)===-1)c.favFoods.push(it.id);
+inp.value='';sugBox.style.display='none';
+sv();renderFavTags();
+};
+sugBox.appendChild(row);
+});
+};
+favHost.appendChild(hd);favHost.appendChild(sb);favHost.appendChild(inp);favHost.appendChild(sugBox);favHost.appendChild(tagsBox);
+renderFavTags();
 }
 document.getElementById('chk_supp').checked=!!c.useSupp;
 document.getElementById('supp_box').classList.toggle('hide',!c.useSupp);
