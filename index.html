@@ -3107,9 +3107,13 @@ window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;wind
 function applyStepsUi(){
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
+var wLbl=lg==='en'?'Workout':lg==='pl'?'Trening':lg==='uk'?'Тренування':'Тренировка';
 document.querySelectorAll('button').forEach(function(btn){
 var raw=(btn.textContent||'').trim();
-if(/^\+\s*/.test(raw)){
+if(/тренировк|тренуван|trening|workout/i.test(raw)&&raw.length<=40){
+if(raw!==wLbl)btn.textContent=wLbl;
+raw=wLbl;
+}else if(/^\+\s*/.test(raw)){
 var noPlus=raw.replace(/^\+\s*/,'');
 if(btn.children.length===0)btn.textContent=noPlus;
 else{
@@ -3129,7 +3133,7 @@ btn.style.setProperty('color','#000','important');
 btn.querySelectorAll('*').forEach(function(ch){ch.style.setProperty('color','#000','important')});
 }
 }
-if(!/тренировк|тренуван|trening|workout/i.test(raw)||raw.length>35)return;
+if(raw!==wLbl)return;
 if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
 var sb=document.createElement('button');sb.type='button';sb.className=btn.className+' steps-sep-btn';
 sb.style.cssText='margin-left:6px;background:#34c759;color:#000 !important;border:none;font-weight:700;cursor:pointer';
