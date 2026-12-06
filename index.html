@@ -2160,7 +2160,7 @@ return{n:nObj,nm:baseTtl+cTag+wTag,title:baseTtl+cTag+wTag,name:baseTtl+cTag+wTa
 }
 function buildOneDayMenu(vIdx,c,B,dy){
 resetPickCtx(vIdx,c);
-var totC=B.baseC-(dy.akcal||0),nP=B.nP,nF=B.nF;
+var totC=B.baseC+(dy.akcal||0),nP=B.nP,nF=B.nF;
 var totCa=(c.diet==='lc'||c.diet==='keto')?50:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
 var dt=c.diet||'st',isKeto=(dt==='keto'||dt==='lc'),noCk=vIdx===1;
 var slots=new Array();
