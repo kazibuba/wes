@@ -2169,7 +2169,6 @@ slots.push({meal:'sn',it:pickCompat(['f1','f2','f3','f4','f7','sw8'],c,false),gr
 slots.push({meal:'di',it:pickCompat(['m4','m2','m8','m5','d8','d6','p1'],c,false),gr:130,role:'prot'});
 slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4']:['g2','g4','v12','b4','b2'],c,false),gr:isKeto?160:65,role:isKeto?'veg':'carb'});
 slots.push({meal:'di',it:pickCompat(['sc1','sc5','sc3','v13','sw7'],c,false),gr:12,role:'fat'});
-}
 var sm=c.suppsMac;
 if(sm.indexOf('whey')!==-1){var wIt=byId('sp1');if(wIt&&isItemCompat(wIt,c,false))slots.push({meal:'sn',it:wIt,gr:30,role:'prot'})}
 if(sm.indexOf('iso_p')!==-1){var ipIt=byId('sp3');if(ipIt&&isItemCompat(ipIt,c,false))slots.push({meal:'sn',it:ipIt,gr:30,role:'prot'})}
