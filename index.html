@@ -2258,13 +2258,6 @@ rb.style.cssText='grid-column:3;justify-self:end;background:#34c759;color:#000 !
 rb.onclick=refreshAutoVars;
 titEl.parentNode.appendChild(rb);
 }
-var rb=document.createElement('button');rb.id='au_ref_btn';rb.type='button';
-var lgR=G.lang||'ru';
-rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
-rb.style.cssText='background:#34c759;color:#000 !important;border:none;padding:5px 10px;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;flex-shrink:0';
-rb.onclick=refreshAutoVars;
-titEl.parentNode.appendChild(rb);
-}
 }
 document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:L.auDescWeek;
 box.innerHTML='';auPlans=new Array();
