@@ -2243,14 +2243,14 @@ function rndAutoVars(){
 var L=T[G.lang]||T.ru,c=C(),b=getBase(c),box=document.getElementById('au_variants');
 if(box&&!document.getElementById('au_scroll_css')){
 var st=document.createElement('style');st.id='au_scroll_css';
-st.textContent='#modauto *::-webkit-scrollbar{display:none;width:0;height:0}#modauto *{scrollbar-width:none;-ms-overflow-style:none}';
+st.textContent='#modauto *::-webkit-scrollbar{display:none;width:0;height:0}#modauto *{scrollbar-width:none;-ms-overflow-style:none}#modauto .var-card{padding:11px 12px;margin-bottom:10px}#modauto .var-title{font-size:13px}#modauto .var-macros{font-size:11px}#modauto .var-meals,#modauto .var-row{font-size:12px;line-height:1.35}#modauto .var-mkc{font-size:11px}#modauto .var-card .btn{padding:9px 12px;font-size:13px;margin-top:8px}';
 document.head.appendChild(st);
 }
 var titEl=document.getElementById('autit');
 if(titEl&&titEl.parentNode){
 var headEl=titEl.parentNode;
 headEl.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%';
-titEl.style.cssText='flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;margin:0';
+titEl.style.cssText='flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;margin:0';
 var rightSpacer=headEl.lastElementChild;
 if(rightSpacer&&rightSpacer.id!=='au_ref_btn'&&rightSpacer!==titEl){
 rightSpacer.style.display='none';
