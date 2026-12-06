@@ -3107,25 +3107,24 @@ window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;wind
 function applyStepsUi(){
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
-document.querySelectorAll('button[onclick*="openA("]').forEach(function(btn){
-var raw=btn.innerText||'';
-var hadPlus=raw.indexOf('+')!==-1;
+document.querySelectorAll('button').forEach(function(btn){
+var raw=(btn.textContent||'').trim();
+if(!/тренировк|тренуван|trening|workout/i.test(raw))return;
+if(raw.length>35)return;
 var clean=raw.replace(/^\s*\+\s*/,'').replace(/Шаги\s*\/\s*|Кроки\s*\/\s*|Kroki\s*\/\s*|Steps\s*\/\s*/i,'');
-if(raw!==clean)btn.innerText=clean;
-if(!hadPlus&&!btn.dataset.isWkMain)return;
-btn.dataset.isWkMain='1';
+if(raw!==clean)btn.textContent=clean;
 if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
 var sb=document.createElement('button');sb.type='button';sb.className=btn.className+' steps-sep-btn';
 sb.style.cssText='margin-left:6px;background:#34c759;color:#000;border:none;font-weight:700;cursor:pointer';
-sb.innerText=sLbl;sb.onclick=openStepsPrompt;
+sb.textContent=sLbl;sb.onclick=openStepsPrompt;
 btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
 injectSmartSnackBtn();
 }
 (function(){
 var obs=new MutationObserver(function(){applyStepsUi()});
-if(document.body)obs.observe(document.body,{childList:true,subtree:true});
-else document.addEventListener('DOMContentLoaded',function(){obs.observe(document.body,{childList:true,subtree:true});applyStepsUi()});
+if(document.body)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+else document.addEventListener('DOMContentLoaded',function(){obs.observe(document.body,{childList:true,subtree:true,characterData:true});applyStepsUi()});
 setTimeout(applyStepsUi,50);
 })();
 function showAdvPicks(mode){
