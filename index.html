@@ -820,7 +820,7 @@ function getS(){try{var r=localStorage.getItem(SK);return r?JSON.parse(r):null}c
 function setS(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}cbs.forEach(function(fn){try{fn('SIGNED',s)}catch(e){}})}
 function hdr(tok){var h={'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;return h}
 function authReq(path,body){
-return fetch(SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:hdr(),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
+return fetch(SUPABASE_URL+'/auth/v1'+path,{method:'POST',credentials:'omit',mode:'cors',headers:hdr(),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
 if(!r.ok)return{data:null,error:{message:d.error_description||d.msg||d.message||'Auth error'}};
 var sess=d.access_token?d:(d.session||null),usr=d.user||(sess&&sess.user)||null;
 if(sess&&usr){sess.user=usr;setS(sess)}
@@ -832,7 +832,7 @@ auth:{
 signInWithPassword:function(p){return authReq('/token?grant_type=password',{email:p.email,password:p.password})},
 signUp:function(p){return authReq('/signup',{email:p.email,password:p.password})},
 getSession:function(){return Promise.resolve({data:{session:getS()},error:null})},
-signOut:function(){var s=getS();if(s&&s.access_token)fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:hdr(s.access_token)}).catch(function(){});setS(null);return Promise.resolve({error:null})},
+signOut:function(){var s=getS();if(s&&s.access_token)fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',credentials:'omit',mode:'cors',headers:hdr(s.access_token)}).catch(function(){});setS(null);return Promise.resolve({error:null})},
 onAuthStateChange:function(fn){cbs.push(fn)}
 },
 from:function(tbl){
@@ -851,7 +851,7 @@ return res;
 return{
 select:function(cols){return{eq:function(col,val){return{maybeSingle:function(){
 return runQ(function(tok){
-return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?select='+encodeURIComponent(cols)+'&'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)+'&limit=1',{headers:hdr(tok)}).then(function(r){return r.json().then(function(arr){
+return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?select='+encodeURIComponent(cols)+'&'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)+'&limit=1',{credentials:'omit',mode:'cors',headers:hdr(tok)}).then(function(r){return r.json().then(function(arr){
 if(!r.ok)return{data:null,error:arr};return{data:(Array.isArray(arr)&&arr[0])||null,error:null};
 })}).catch(function(e){return{data:null,error:e}});
 });
@@ -859,7 +859,7 @@ if(!r.ok)return{data:null,error:arr};return{data:(Array.isArray(arr)&&arr[0])||n
 upsert:function(row){
 return runQ(function(tok){
 var h=hdr(tok);h['Prefer']='resolution=merge-duplicates,return=minimal';
-return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify(row)}).then(function(r){
+return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?on_conflict=user_id',{method:'POST',credentials:'omit',mode:'cors',headers:h,body:JSON.stringify(row)}).then(function(r){
 return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,error:e}});
 }).catch(function(e){return{data:null,error:e}});
 });
@@ -869,7 +869,7 @@ return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,err
 storage:{from:function(bkt){return{upload:function(path,blob,opts){
 var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
 var h={'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+tok,'Content-Type':(opts&&opts.contentType)||'image/jpeg','x-upsert':'true'};
-return fetch(SUPABASE_URL+'/storage/v1/object/'+bkt+'/'+path,{method:'POST',headers:h,body:blob}).then(function(r){
+return fetch(SUPABASE_URL+'/storage/v1/object/'+bkt+'/'+path,{method:'POST',credentials:'omit',mode:'cors',headers:h,body:blob}).then(function(r){
 return r.ok?{data:{path:path},error:null}:r.json().then(function(e){return{data:null,error:e}});
 }).catch(function(e){return{data:null,error:e}});
 }}}}
