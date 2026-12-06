@@ -2921,6 +2921,20 @@ sv();rnd();injectSmartSnackBtn();closeSt();
 };
 }
 }
+function isDistWorkout(w){
+if(!w)return false;
+var nm=((w.n&&w.n.ru)||'')+' '+((w.n&&w.n.en)||'')+' '+(w.id||'');
+return /бег|велос|плав|ходьб|поход|лыж|run|cycl|bike|swim|walk|hik/i.test(nm);
+}
+function calcDistKcal(w,km,weight){
+var nm=((w.n&&w.n.ru)||'')+' '+((w.n&&w.n.en)||'');
+var factor=0.85;
+if(/плав|swim/i.test(nm))factor=3.5;
+else if(/велос|cycl|bike/i.test(nm))factor=0.42;
+else if(/бег|run/i.test(nm))factor=1.0;
+else if(/ходьб|поход|walk|hik/i.test(nm))factor=0.72;
+return Math.round(factor*(weight||75)*km);
+}
 function renderTodayWorkouts(d){
 var host=document.getElementById('wk_list_box');
 if(!host){
