@@ -2070,9 +2070,9 @@ topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br',role:'carb'});
 topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:20,meal:'sn',role:'carb'});
 topUpPool.push({ids:['sw13','sw3'],gr:25,meal:'as',role:'fat'});
 topUpPool.push({ids:['sc1','sc5'],gr:10,meal:'di',role:'fat'});
-if(targetC>320){items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,145);else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*1.4)})}
+if(targetC>320){var grCap=targetC>480?195:145,cMult=targetC>480?2.1:1.4;items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,grCap);else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*cMult)})}
 }
-for(var tu=0;tu<10;tu++){
+for(var tu=0;tu<45;tu++){
 var cur=calcSum();
 var defP=targetP-cur.p,defF=targetF-cur.f,defC=targetC-cur.c,defK=targetK-cur.k;
 if(Math.abs(defK)<=25&&Math.abs(defP)<=5&&Math.abs(defF)<=4&&Math.abs(defC)<=6)break;
