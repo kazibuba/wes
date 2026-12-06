@@ -2889,16 +2889,40 @@ sv();rnd();renderTodayWorkouts(d);
 row.appendChild(del);host.appendChild(row);
 });
 }
+function openStepsPrompt(){
+var d=D(),lg=G.lang||'ru';
+var msg=lg==='en'?'Enter steps for today:':lg==='pl'?'Wpisz liczbę kroków na dzisiaj:':lg==='uk'?'Введіть кількість кроків за сьогодні:':'Введите количество шагов за сегодня:';
+var val=prompt(msg,String(d.steps||0));
+if(val===null)return;
+var st=Math.max(0,parseInt(String(val).replace(/\D/g,''),10)||0);
+d.steps=st;
+var stK=Math.round(st*0.04*((C().weight||75)/75));
+var wkK=Array.isArray(d.workouts)?d.workouts.reduce(function(s,x){return s+(x.kcal||0)},0):0;
+d.akcal=stK+wkK;
+d.isActivityConfirmed=true;
+sv();rnd();injectSmartSnackBtn();
+}
 function openA(){
-var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={actm:L.actm,actit:L.actit,actk:L.actk,actl:L.actl,awki:L.awki,amini:L.amini,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
+var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={actm:L.actm,actit:L.actit,actl:L.actl,awki:L.awki,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
 for(var k in ids){var el=document.getElementById(k);if(el)el.innerText=ids[k]}
-var actkEl=document.getElementById('actk');
-if(actkEl)actkEl.innerText=lg==='en'?'Steps (separate from workouts)':lg==='pl'?'Kroki (niezależnie od treningów)':lg==='uk'?'Кроки (окремо від тренувань)':'Шаги за день (отдельно от тренировок)';
-var sw=document.getElementById('swrk');sw.innerHTML='';
+var actmEl=document.getElementById('actm');
+if(actmEl)actmEl.innerText=lg==='en'?'Add workout':lg==='pl'?'Dodaj trening':lg==='uk'?'Додати тренування':'Добавить тренировку';
+var istpEl=document.getElementById('istp');
+if(istpEl){
+istpEl.value=d.steps||0;
+istpEl.style.display='none';
+if(istpEl.previousElementSibling)istpEl.previousElementSibling.style.display='none';
+}
+var ostkEl=document.getElementById('ostk');
+if(ostkEl&&ostkEl.parentNode)ostkEl.parentNode.style.display='none';
+var sw=document.getElementById('swrk');
+if(sw){
+sw.innerHTML='';
 WK.forEach(function(w){var o=document.createElement('option');o.value=w.id;o.innerText=w.n[G.lang]||w.n.en;sw.appendChild(o)});
-var istpEl=document.getElementById('istp'),iminEl=document.getElementById('imin');
-if(istpEl)istpEl.value=d.steps||0;
-if(iminEl){iminEl.step='any';iminEl.value='';iminEl.placeholder='0'}
+sw.onchange=calcA;
+}
+var iminEl=document.getElementById('imin');
+if(iminEl){iminEl.step='any';iminEl.value='';iminEl.placeholder='0';iminEl.oninput=calcA}
 renderTodayWorkouts(d);
 document.getElementById('moda').classList.add('show');syncModLock();calcA();
 }
@@ -2906,14 +2930,16 @@ function closeA(){document.getElementById('moda').classList.remove('show');syncM
 function calcA(){
 var L=T[G.lang]||T.ru,c=C(),lg=G.lang||'ru';
 var st=Math.max(0,parseInt(document.getElementById('istp').value,10)||0);
-var rawVal=parseFloat(String(document.getElementById('imin').value||'0').replace(',','.'))||0;
+var iminEl=document.getElementById('imin');
+var rawVal=parseFloat(String((iminEl&&iminEl.value)||'0').replace(',','.'))||0;
 var val=Math.max(0,rawVal);
-var wid=document.getElementById('swrk').value,w=WK.find(function(x){return x.id===wid})||WK[0];
+var sw=document.getElementById('swrk');
+var wid=sw?sw.value:'w1',w=WK.find(function(x){return x.id===wid})||WK[0];
 var isDist=isDistWorkout(w);
-var amLbl=document.getElementById('amini');
-if(amLbl){
-amLbl.innerText=isDist?(lg==='en'?'Distance (km)':lg==='pl'?'Dystans (km)':lg==='uk'?'Відстань (км)':'Расстояние (км)'):L.amini;
-}
+var lblText=isDist?(lg==='en'?'Distance (km)':lg==='pl'?'Dystans (km)':lg==='uk'?'Відстань (км)':'Расстояние (км)'):(lg==='en'?'Duration (min)':lg==='pl'?'Czas (min)':lg==='uk'?'Тривалість (хв)':'Длительность (мин)');
+var amLbl=document.getElementById('amini')||(iminEl&&iminEl.previousElementSibling);
+if(amLbl)amLbl.innerText=lblText;
+if(iminEl&&iminEl.previousElementSibling)iminEl.previousElementSibling.innerText=lblText;
 var isS=wid==='w9';
 var ks=Math.round(st*0.04*(c.weight/75));
 var kw=0,estMin=Math.round(val);
@@ -2922,7 +2948,10 @@ if(isDist){kw=calcDistKcal(w,val,c.weight);estMin=Math.round(val*6)}
 else{kw=isS?30:Math.round(w.met*3.5*c.weight/200*val)}
 }
 acur={st:st,m:estMin,dist:isDist?val:0,isDist:isDist,ks:ks,kw:kw,wtime:isS?0:estMin,sauna:isS?estMin:0,wname:(w.n[G.lang]||w.n.ru||w.n.en||'Тренировка')};
-document.getElementById('ostk').innerText='~'+ks+' '+L.kc;document.getElementById('owk').innerText='~'+kw+' '+L.kc;document.getElementById('oakcal').innerText='+'+(ks+kw)+' '+L.kc;
+var ostk=document.getElementById('ostk'),owk=document.getElementById('owk'),oakcal=document.getElementById('oakcal');
+if(ostk)ostk.innerText='~'+ks+' '+L.kc;
+if(owk)owk.innerText='~'+kw+' '+L.kc;
+if(oakcal)oakcal.innerText='+'+kw+' '+L.kc;
 }
 function addExtraSnackForGap(gapK){
 var c=C(),d=D(),lg=G.lang||'ru';
@@ -2976,7 +3005,25 @@ d.akcal=acur.ks+d.workouts.reduce(function(s,x){return s+x.kcal},0);
 d.isActivityConfirmed=true;
 sv();rnd();injectSmartSnackBtn();closeA();
 }
-window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;
+window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;window.openStepsPrompt=openStepsPrompt;
+(function(){
+var origRnd=window.rnd||rnd;
+function wrapRnd(){
+if(typeof origRnd==='function')origRnd.apply(this,arguments);
+var lg=G.lang||'ru';
+var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
+document.querySelectorAll('button[onclick*="openA("]').forEach(function(btn){
+if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
+var sb=document.createElement('button');sb.type='button';sb.className='btn steps-sep-btn';
+sb.style.cssText='margin-left:6px;padding:7px 11px;border-radius:10px;border:1px solid rgba(52,199,89,0.45);background:rgba(52,199,89,0.16);color:#34c759;font-size:12px;font-weight:700;cursor:pointer';
+sb.innerText=sLbl;sb.onclick=openStepsPrompt;
+btn.parentNode.insertBefore(sb,btn.nextSibling);
+});
+injectSmartSnackBtn();
+}
+if(typeof rnd==='function')rnd=wrapRnd;
+window.rnd=wrapRnd;
+})();
 }
 function showAdvPicks(mode){
 var L=T[G.lang]||T.ru,box=document.getElementById('sres'),list=getAdvPicks(mode);
