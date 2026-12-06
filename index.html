@@ -2032,9 +2032,17 @@ itObj.gr+=itObj.lim.step;grew=true;break;
 }
 }
 if(!grew&&topUpPool.length>0){
-for(var tp=0;tp<topUpPool.length;tp++){
-var candSpec=topUpPool[(tu+tp)%topUpPool.length];
-if(candSpec.role!==needRole&&tp<topUpPool.length-1)continue;
+var extraCarbs=[
+{ids:['g1','g2','g3','g4'],gr:75,meal:'lu',role:'carb'},
+{ids:['g2','g4','g11','g12'],gr:70,meal:'di',role:'carb'},
+{ids:['b1','b2','b4','b8'],gr:65,meal:'di',role:'carb'},
+{ids:['f1','f2','f3','f4'],gr:140,meal:'as',role:'carb'},
+{ids:['sw6','sw7','sw8'],gr:25,meal:'br',role:'carb'}
+];
+var fullPool=topUpPool.concat(extraCarbs);
+for(var tp=0;tp<fullPool.length;tp++){
+var candSpec=fullPool[(tu+tp)%fullPool.length];
+if(candSpec.role!==needRole&&tp<fullPool.length-1)continue;
 var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
 if(candIt&&candIt.k>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
@@ -2046,9 +2054,9 @@ else if(!exist){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpe
 }
 if(!grew)break;
 }
-for(var fine=0;fine<60;fine++){
+for(var fine=0;fine<80;fine++){
 var fSt=calcSum(),diffK=targetK-fSt.k;
-if(Math.abs(diffK)<=6)break;
+if(Math.abs(diffK)<=5)break;
 var best=null,bestScore=999;
 items.forEach(function(x){
 if(x.role==='veg'||x.it.cat==='sp'||x.it.id==='d1')return;
@@ -2063,8 +2071,8 @@ if(!best)break;
 best.gr=Math.max(best.lim.min,Math.min(best.lim.max,Math.round(best.gr+(diffK>0?2:-2))));
 }
 return items.map(function(x){
-var m=x.gr/100;
-return{name:prodTitle(x.it),gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
+var m=x.gr/100,ttl=prodTitle(x.it);
+return{name:ttl,n:ttl,gr:Math.round(x.gr),k:Math.round(x.it.k*m),p:Math.round(x.it.p*m),f:Math.round(x.it.f*m),c:Math.round(x.it.c*m),eaten:false,mealType:x.meal};
 });
 }
 function buildOneDayMenu(vIdx,c,B,dy){
