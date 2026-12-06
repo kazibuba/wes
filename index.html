@@ -2277,7 +2277,8 @@ weekPlan.push({d:0,items:dayItems});
 }else{
 for(var d=0;d<7;d++)weekPlan.push({d:d,items:buildOneDayMenu(v,c,d+(window.auSalt||0),week[d])});
 }
-var sample=weekPlan[0].items,sk=0,sP=0,sF=0,sC=0;
+var sample=weekPlan.at(0).items;
+var sk=0,sP=0,sF=0,sC=0;
 sample.forEach(function(x){
 if(!isFinite(x.gr)||x.gr<=0){x.gr=100;var baseIt=DB.find(function(z){return z.id===x.id||z.nm===x.name});if(baseIt){x.k=Math.round(baseIt.k);x.p=+(baseIt.p).toFixed(1);x.f=+(baseIt.f).toFixed(1);x.c=+(baseIt.c).toFixed(1)}else{x.k=100;x.p=5;x.f=2;x.c=15}}
 sk+=Number(x.k)||0;sP+=Number(x.p)||0;sF+=Number(x.f)||0;sC+=Number(x.c)||0;
