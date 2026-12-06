@@ -789,7 +789,53 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 <script>
 var SUPABASE_URL=(typeof window!=='undefined'&&window.VITE_SUPABASE_URL)||'https://supabase.co';
 var SUPABASE_ANON_KEY=(typeof window!=='undefined'&&window.VITE_SUPABASE_ANON_KEY)||'sb_publishable_pKIUpxM85OBwzpmWCm8emA_uqdwcQjP';
-var sbClient=(typeof window!=='undefined'&&window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+var sbClient=(function(){
+var SK='kbju_sb_sess',cbs=new Array();
+function getS(){try{var r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
+function setS(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}cbs.forEach(function(fn){try{fn('SIGNED',s)}catch(e){}})}
+function hdr(tok){var h={'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;return h}
+function authReq(path,body){
+return fetch(SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:hdr(),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
+if(!r.ok)return{data:null,error:{message:d.error_description||d.msg||d.message||'Auth error'}};
+var sess=d.access_token?d:(d.session||null),usr=d.user||(sess&&sess.user)||null;
+if(sess&&usr){sess.user=usr;setS(sess)}
+return{data:{user:usr,session:sess},error:null};
+})}).catch(function(e){return{data:null,error:{message:e.message||'Network error'}}});
+}
+return{
+auth:{
+signInWithPassword:function(p){return authReq('/token?grant_type=password',{email:p.email,password:p.password})},
+signUp:function(p){return authReq('/signup',{email:p.email,password:p.password})},
+getSession:function(){return Promise.resolve({data:{session:getS()},error:null})},
+signOut:function(){var s=getS();if(s&&s.access_token)fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:hdr(s.access_token)}).catch(function(){});setS(null);return Promise.resolve({error:null})},
+onAuthStateChange:function(fn){cbs.push(fn)}
+},
+from:function(tbl){
+return{
+select:function(cols){return{eq:function(col,val){return{maybeSingle:function(){
+var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?select='+encodeURIComponent(cols)+'&'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)+'&limit=1',{headers:hdr(tok)}).then(function(r){return r.json().then(function(arr){
+if(!r.ok)return{data:null,error:arr};return{data:(Array.isArray(arr)&&arr[0])||null,error:null};
+})}).catch(function(e){return{data:null,error:e}});
+}}}}},
+upsert:function(row){
+var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+var h=hdr(tok);h['Prefer']='resolution=merge-duplicates,return=minimal';
+return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify(row)}).then(function(r){
+return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,error:e}});
+}).catch(function(e){return{data:null,error:e}});
+}
+};
+},
+storage:{from:function(bkt){return{upload:function(path,blob,opts){
+var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+var h={'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+tok,'Content-Type':(opts&&opts.contentType)||'image/jpeg','x-upsert':'true'};
+return fetch(SUPABASE_URL+'/storage/v1/object/'+bkt+'/'+path,{method:'POST',headers:h,body:blob}).then(function(r){
+return r.ok?{data:{path:path},error:null}:r.json().then(function(e){return{data:null,error:e}});
+}).catch(function(e){return{data:null,error:e}});
+}}}}
+};
+})();
 var DB=[
 {id:'g1',cat:'gr',k:313,p:12.6,f:3.3,c:62.1,r:2.5,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Гречка',uk:'Гречка',pl:'Kasza gryczana',en:'Buckwheat',de:'Buchweizen'}},
 {id:'g2',cat:'gr',k:344,p:6.7,f:0.7,c:78.9,r:2.8,vg:1,vn:1,gf:1,lf:1,lgi:0,lfat:1,lsod:1,cook:1,n:{ru:'Рис белый',uk:'Рис білий',pl:'Ryż biały',en:'White Rice',de:'Weißer Reis'}},
