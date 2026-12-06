@@ -2892,13 +2892,14 @@ row.appendChild(del);host.appendChild(row);
 function openStepsPrompt(){
 var d=D(),c=C(),lg=G.lang||'ru';
 var old=document.getElementById('steps_modal');if(old)old.remove();
-var ov=document.createElement('div');ov.id='steps_modal';ov.className='mod show';
+var ov=document.createElement('div');ov.id='steps_modal';
+ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px';
 var title=lg==='en'?'Steps for today':lg==='pl'?'Kroki na dzisiaj':lg==='uk'?'Кроки за сьогодні':'Шаги за сегодня';
 var lbl=lg==='en'?'Number of steps':lg==='pl'?'Liczba kroków':lg==='uk'?'Кількість кроків':'Количество шагов';
 var bonLbl=lg==='en'?'Bonus for steps:':lg==='pl'?'Bonus za kroki:':lg==='uk'?'Бонус за кроки:':'Бонус за шаги:';
 var cancelTxt=lg==='en'?'Cancel':lg==='pl'?'Anuluj':lg==='uk'?'Скасувати':'Отмена';
 var saveTxt=lg==='en'?'Save':lg==='pl'?'Zapisz':lg==='uk'?'Зберегти':'Сохранить';
-ov.innerHTML='<div class="mbox" style="max-width:360px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button type="button" id="st_cancel" style="background:rgba(255,69,58,0.16);color:#ff453a;border:none;padding:6px 12px;border-radius:10px;font-weight:700;cursor:pointer">'+cancelTxt+'</button><b style="font-size:15px">👟 '+title+'</b><button type="button" id="st_save" style="background:#34c759;color:#000;border:none;padding:6px 14px;border-radius:10px;font-weight:700;cursor:pointer">'+saveTxt+'</button></div><div class="sub" style="margin-bottom:6px">'+lbl+'</div><input id="st_inp" type="number" inputmode="numeric" min="0" step="100" value="'+(d.steps||0)+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px"><span>'+bonLbl+'</span><b id="st_kcal_prev" style="color:#34c759">+0 ккал</b></div></div>';
+ov.innerHTML='<div style="width:100%;max-width:360px;background:#1c1c1e;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.6);color:#fff"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button type="button" id="st_cancel" style="background:rgba(255,69,58,0.16);color:#ff453a;border:none;padding:6px 12px;border-radius:10px;font-weight:700;cursor:pointer">'+cancelTxt+'</button><b style="font-size:15px">👟 '+title+'</b><button type="button" id="st_save" style="background:#34c759;color:#000;border:none;padding:6px 14px;border-radius:10px;font-weight:700;cursor:pointer">'+saveTxt+'</button></div><div class="sub" style="margin-bottom:6px">'+lbl+'</div><input id="st_inp" type="number" inputmode="numeric" min="0" step="100" value="'+(d.steps||0)+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;margin-bottom:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.07);color:#fff"><div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px"><span>'+bonLbl+'</span><b id="st_kcal_prev" style="color:#34c759">+0 ккал</b></div></div>';
 document.body.appendChild(ov);syncModLock();
 var inp=document.getElementById('st_inp'),prev=document.getElementById('st_kcal_prev');
 function updPrev(){
@@ -2918,6 +2919,7 @@ var wkK=Array.isArray(d.workouts)?d.workouts.reduce(function(s,x){return s+(x.kc
 d.akcal=stK+wkK;d.isActivityConfirmed=true;
 sv();rnd();injectSmartSnackBtn();closeSt();
 };
+}
 }
 function openA(){
 var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={actm:L.actm,actit:L.actit,actl:L.actl,awki:L.awki,actkcl:L.actkcl,awk:L.awk,atot:L.atot,arst_btn:L.actModalRstBtn};
@@ -3030,10 +3032,13 @@ if(typeof origRnd==='function')origRnd.apply(this,arguments);
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
 document.querySelectorAll('button[onclick*="openA("]').forEach(function(btn){
-btn.innerText=btn.innerText.replace(/Шаги\s*\/\s*|Кроки\s*\/\s*|Kroki\s*\/\s*|Steps\s*\/\s*/i,'');
+var hadPlus=btn.innerText.indexOf('+')!==-1;
+btn.innerText=btn.innerText.replace(/^\s*\+\s*/,'').replace(/Шаги\s*\/\s*|Кроки\s*\/\s*|Kroki\s*\/\s*|Steps\s*\/\s*/i,'');
+if(!hadPlus&&!btn.dataset.isWkMain)return;
+btn.dataset.isWkMain='1';
 if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
-var sb=document.createElement('button');sb.type='button';sb.className='btn steps-sep-btn';
-sb.style.cssText='margin-left:6px;padding:7px 11px;border-radius:10px;border:1px solid rgba(52,199,89,0.45);background:rgba(52,199,89,0.16);color:#34c759;font-size:12px;font-weight:700;cursor:pointer';
+var sb=document.createElement('button');sb.type='button';sb.className=btn.className+' steps-sep-btn';
+sb.style.cssText='margin-left:6px;background:#34c759;color:#000;border:none;font-weight:700;cursor:pointer';
 sb.innerText=sLbl;sb.onclick=openStepsPrompt;
 btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
