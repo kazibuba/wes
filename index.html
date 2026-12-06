@@ -2125,7 +2125,7 @@ if(bCand&&bCand.k>0){
 var bLim=getPortionLimits(bCand);
 var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
 if(bEx&&bEx.gr+bLim.step<=bLim.max){bEx.gr+=bLim.step}
-else if(!bEx&&!(bCand.cat==='gr'&&(bMeal==='sn'||bMeal==='as'||items.some(function(x){return x.meal===bMeal&&x.it&&x.it.cat==='gr'})))){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
+else if(!bEx&&!(bCand.cat==='gr'&&(bMeal==='sn'||bMeal==='as'||items.some(function(x){return x.meal===bMeal&&x.it&&x.it.cat==='gr'})))){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),bLim),role:'carb',lim:bLim})}
 }
 }
 for(var fine=0;fine<160;fine++){
