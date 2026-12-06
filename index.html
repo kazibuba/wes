@@ -2141,12 +2141,12 @@ else if(!bEx&&!(bCand.cat==='gr'&&(bMeal==='sn'||bMeal==='as'||items.some(functi
 for(var fine=0;fine<160;fine++){
 var fSt=calcSum();
 var curErr=Math.abs((targetK-fSt.k)/Math.max(1,targetK))*1.3+Math.abs((targetP-fSt.p)/Math.max(1,targetP))*1.4+Math.abs((targetF-fSt.f)/Math.max(1,targetF))*1.4+Math.abs((targetC-fSt.c)/Math.max(1,targetC))*1.4;
-if(Math.abs(targetK-fSt.k)<=4&&Math.abs(targetP-fSt.p)<=2&&Math.abs(targetF-fSt.f)<=2&&Math.abs(targetC-fSt.c)<=3)break;
+if(Math.abs(targetK-fSt.k)<=8&&Math.abs(targetP-fSt.p)<=1&&Math.abs(targetF-fSt.f)<=1&&Math.abs(targetC-fSt.c)<=1)break;
 var best=null,bestDir=0,bestErr=curErr;
 items.forEach(function(x){
 if(x.role==='veg'||x.it.cat==='sp'||x.it.id==='d1')return;
 var minAllow=Math.max(10,Math.round(x.lim.min*0.5));
-[-2,2].forEach(function(stepG){
+[-2,-1,1,2].forEach(function(stepG){
 var nextG=x.gr+stepG;
 if(nextG<minAllow||nextG>x.lim.max)return;
 var nk=fSt.k+x.it.k*(stepG/100),np=fSt.p+x.it.p*(stepG/100),nf=fSt.f+x.it.f*(stepG/100),nc=fSt.c+x.it.c*(stepG/100);
