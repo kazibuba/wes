@@ -2279,7 +2279,7 @@ weekPlan.push({d:0,items:dayItems});
 for(var d=0;d<7;d++)weekPlan.push({d:d,items:buildOneDayMenu(v,c,d+(window.auSalt||0),week[d])});
 }
 var sample=weekPlan.at(0).items;
-window.sk=0;window.sP=0;window.sF=0;window.sC=0;
+var sk=0,sP=0,sF=0,sC=0;
 sample.forEach(function(x){
 if(!isFinite(x.gr)||x.gr<=0){x.gr=100;var baseIt=DB.find(function(z){return z.id===x.id||z.nm===x.name});if(baseIt){x.k=Math.round(baseIt.k);x.p=+(baseIt.p).toFixed(1);x.f=+(baseIt.f).toFixed(1);x.c=+(baseIt.c).toFixed(1)}else{x.k=100;x.p=5;x.f=2;x.c=15}}
 sk+=Number(x.k)||0;sP+=Number(x.p)||0;sF+=Number(x.f)||0;sC+=Number(x.c)||0;
@@ -2287,8 +2287,7 @@ sk+=Number(x.k)||0;sP+=Number(x.p)||0;sF+=Number(x.f)||0;sC+=Number(x.c)||0;
 var card=document.createElement('div');card.className='var-card';
 var hd=document.createElement('div');hd.className='var-hd';
 var b1=document.createElement('div');b1.className='var-title';b1.innerText=vNames[v];
-var b2=document.createElement('div');b2.className='var-macros';b2.innerText=sK+' '+L.kc+' · '+L.bju[0]+':'+sP+' '+L.bju[1]+':'+sF+' '+L.bju[2]+':'+sC;
-hd.appendChild(b1);hd.appendChild(b2);
+var b2=document.createElement('div');b2.className='var-macros';b2.innerText=sk+' '+L.kc+' · '+L.bju[0]+':'+sP+' '+L.bju[1]+':'+sF+' '+L.bju[2]+':'+sC;
 function buildPrepHint(mItems,lg){
 var cleanItems=mItems.map(function(x){
 return(x.nm||x.name||'').replace(/хлебц\S*|хлібц\S*|wafle\S*|crispbread\S*|ветчин\S*|шинк\S*|szynk\S*|ham\S*|консерв\S*|canned\S*/gi,'');
