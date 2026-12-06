@@ -2056,7 +2056,8 @@ if(!grew)break;
 }
 var preSt=calcSum();
 if(targetC-preSt.c>10||targetK-preSt.k>45){
-var boostIt=pickCompat(['sw6','f2','b8','b4','g11'],c,!!noCookOnly);
+var boostList=['f2','b8','b4','g11','sw6'].map(function(id){return pickCompat([id],c,!!noCookOnly)}).filter(function(it){return it&&it.k>0&&!items.some(function(x){return x.it.id===it.id})});
+var boostIt=boostList[0]||null;
 if(boostIt&&boostIt.k>0&&!items.some(function(x){return x.it.id===boostIt.id})){
 var bLim=getPortionLimits(boostIt);
 items.push({it:boostIt,meal:'sn',gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,boostIt.c))*100),bLim),role:'carb',lim:bLim});
