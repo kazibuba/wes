@@ -2127,23 +2127,25 @@ if(bEx&&bEx.gr+bLim.step<=bLim.max){bEx.gr+=bLim.step}
 else if(!bEx){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),bLim),role:'carb',lim:bLim})}
 }
 }
-for(var fine=0;fine<140;fine++){
+for(var fine=0;fine<160;fine++){
 var fSt=calcSum();
-var curErr=Math.abs((targetK-fSt.k)/Math.max(1,targetK))+Math.abs((targetP-fSt.p)/Math.max(1,targetP))*1.4+Math.abs((targetF-fSt.f)/Math.max(1,targetF))*1.4+Math.abs((targetC-fSt.c)/Math.max(1,targetC))*1.4;
+var curErr=Math.abs((targetK-fSt.k)/Math.max(1,targetK))*1.3+Math.abs((targetP-fSt.p)/Math.max(1,targetP))*1.4+Math.abs((targetF-fSt.f)/Math.max(1,targetF))*1.4+Math.abs((targetC-fSt.c)/Math.max(1,targetC))*1.4;
 if(Math.abs(targetK-fSt.k)<=4&&Math.abs(targetP-fSt.p)<=2&&Math.abs(targetF-fSt.f)<=2&&Math.abs(targetC-fSt.c)<=3)break;
 var best=null,bestDir=0,bestErr=curErr;
 items.forEach(function(x){
 if(x.role==='veg'||x.it.cat==='sp'||x.it.id==='d1')return;
+var minAllow=Math.max(10,Math.round(x.lim.min*0.5));
 [-2,2].forEach(function(stepG){
 var nextG=x.gr+stepG;
-if(nextG<x.lim.min||nextG>x.lim.max)return;
+if(nextG<minAllow||nextG>x.lim.max)return;
 var nk=fSt.k+x.it.k*(stepG/100),np=fSt.p+x.it.p*(stepG/100),nf=fSt.f+x.it.f*(stepG/100),nc=fSt.c+x.it.c*(stepG/100);
-var err=Math.abs((targetK-nk)/Math.max(1,targetK))+Math.abs((targetP-np)/Math.max(1,targetP))*1.4+Math.abs((targetF-nf)/Math.max(1,targetF))*1.4+Math.abs((targetC-nc)/Math.max(1,targetC))*1.4;
+var err=Math.abs((targetK-nk)/Math.max(1,targetK))*1.3+Math.abs((targetP-np)/Math.max(1,targetP))*1.4+Math.abs((targetF-nf)/Math.max(1,targetF))*1.4+Math.abs((targetC-nc)/Math.max(1,targetC))*1.4;
 if(err<bestErr-0.0001){bestErr=err;best=x;bestDir=stepG}
 });
 });
 if(!best)break;
-best.gr=Math.max(best.lim.min,Math.min(best.lim.max,Math.round(best.gr+bestDir)));
+var bMin=Math.max(10,Math.round(best.lim.min*0.5));
+best.gr=Math.max(bMin,Math.min(best.lim.max,Math.round(best.gr+bestDir)));
 }
 return items.map(function(x){
 var m=x.gr/100,lg=G.lang||'ru';
