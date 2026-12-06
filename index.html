@@ -2101,8 +2101,8 @@ var extraCarbs=[
 ];
 var fullPool=topUpPool.concat(extraCarbs);
 for(var tp=0;tp<fullPool.length;tp++){
-var candSpec=fullPool[(tp+step)%fullPool.length];
-if(candSpec.role!==needRole&&step<fullPool.length-1)continue;
+var candSpec=fullPool[tp];
+if(candSpec.role!==needRole)continue;
 var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
 if(candIt&&candIt.c>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
