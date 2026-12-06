@@ -734,13 +734,14 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 </div>
 </div>
 </div>
-<div class="modal" id="modauth" onclick="if(event.target===this)closeAuthModal()">
-<div class="sheet compact">
+<div class="modal" id="modauth" style="align-items:center;padding:16px;background:rgba(0,0,0,.92)" onclick="if(event.target===this&&cloudUser)closeAuthModal()">
+<div class="sheet compact" style="border-radius:22px;border:1px solid var(--brd)">
 <div class="mhead">
 <button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeAuthModal()" id="authcan">Отмена</button>
 <b id="authtit">Облачный аккаунт</b>
 <div style="flex:0 0 85px"></div>
 </div>
+<div class="ob-langs" id="auth_langs" style="margin-bottom:10px"></div>
 <div class="seg" id="sauthmode" style="margin-bottom:10px">
 <button type="button" class="act" onclick="setAuthMode('in',this)" id="authm_in">Вход</button>
 <button type="button" class="setAuthMode('up',this)" id="authm_up">Регистрация</button>
@@ -1361,22 +1362,31 @@ setCloudStatus(cloudStatus);
 gBox.classList.remove('hide');uBox.classList.add('hide');
 }
 }
-function openAuthModal(){
-var L=T[G.lang]||T.ru;
-authMode='in';
-document.getElementById('authcan').innerText=L.cn;
+function rndAuthLangs(){
+var box=document.getElementById('auth_langs');if(!box)return;box.innerHTML='';
+new Array({k:'ru',t:'RU'},{k:'uk',t:'UA'},{k:'pl',t:'PL'},{k:'en',t:'EN'},{k:'de',t:'DE'}).forEach(function(item){
+var b=document.createElement('button');b.type='button';b.className='ob-lbtn'+(G.lang===item.k?' act':'');
+b.innerText=item.t;b.onclick=function(){setL(item.k);openAuthModal(true)};box.appendChild(b);
+});
+}
+function openAuthModal(isGate){
+var L=T[G.lang]||T.ru,gate=!cloudUser||!!isGate;
+if(!authMode)authMode='up';
+var canBtn=document.getElementById('authcan');
+if(canBtn){canBtn.innerText=L.cn;canBtn.classList.toggle('hide',gate)}
 document.getElementById('authtit').innerText=L.authTit;
 document.getElementById('authm_in').innerText=L.authIn;
 document.getElementById('authm_up').innerText=L.authUp;
-document.getElementById('authm_in').classList.add('act');
-document.getElementById('authm_up').classList.remove('act');
+document.getElementById('authm_in').classList.toggle('act',authMode==='in');
+document.getElementById('authm_up').classList.toggle('act',authMode==='up');
 document.getElementById('auth_elbl').innerText=L.authEmail;
 document.getElementById('auth_plbl').innerText=L.authPass;
-document.getElementById('auth_sub').innerText=L.authSubIn;
+document.getElementById('auth_sub').innerText=authMode==='in'?L.authSubIn:L.authSubUp;
 document.getElementById('auth_err').classList.add('hide');
+rndAuthLangs();
 document.getElementById('modauth').classList.add('show');syncModLock();
 }
-function closeAuthModal(){document.getElementById('modauth').classList.remove('show');syncModLock()}
+function closeAuthModal(){if(!cloudUser)return;document.getElementById('modauth').classList.remove('show');syncModLock()}
 function setAuthMode(m,e){
 var L=T[G.lang]||T.ru;authMode=m;
 document.querySelectorAll('#sauthmode button').forEach(function(b){b.classList.remove('act')});
@@ -1397,7 +1407,7 @@ promise.then(function(res){
 btn.disabled=false;
 if(res.error){errEl.innerText=res.error.message;errEl.classList.remove('hide');return}
 if(res.data&&res.data.user&&res.data.session){
-cloudUser=res.data.user;closeAuthModal();rndCloudCard();checkInitialCloudSync();
+cloudUser=res.data.user;closeAuthModal();rndCloudCard();checkInitialCloudSync();checkOnboarding();
 }else{
 errEl.style.color='var(--grn)';errEl.innerText=L.authCheckMail;errEl.classList.remove('hide');
 }
@@ -1405,7 +1415,7 @@ errEl.style.color='var(--grn)';errEl.innerText=L.authCheckMail;errEl.classList.r
 }
 function cloudSignOut(){
 if(sbClient)sbClient.auth.signOut().catch(function(){});
-cloudUser=null;rndCloudCard();
+cloudUser=null;rndCloudCard();authMode='in';openAuthModal(true);
 }
 function buildSanitizedPayload(){
 var clone=JSON.parse(JSON.stringify(G));
@@ -1488,15 +1498,18 @@ return res.error?'':path;
 }).catch(function(){return''});
 }
 function initSupabaseAuth(){
-if(!sbClient)return;
+if(!sbClient){authMode='up';openAuthModal(true);return}
 sbClient.auth.getSession().then(function(res){
 if(res.data&&res.data.session&&res.data.session.user){
-cloudUser=res.data.session.user;rndCloudCard();
+cloudUser=res.data.session.user;rndCloudCard();checkOnboarding();
+}else{
+authMode='up';openAuthModal(true);
 }
-}).catch(function(){});
+}).catch(function(){authMode='up';openAuthModal(true)});
 sbClient.auth.onAuthStateChange(function(_ev,session){
 cloudUser=(session&&session.user)?session.user:null;
 rndCloudCard();
+if(!cloudUser){authMode='up';openAuthModal(true)}
 });
 }
 function exportBackupJSON(){
@@ -2956,8 +2969,8 @@ var bAuthUp=document.getElementById('authm_up');if(bAuthUp)bAuthUp.onclick=funct
 window.addEventListener('resize',function(){if(document.getElementById('spwrap').classList.contains('show'))positionSpotlight()});
 setInterval(checkReminders,60000);
 migrateLegacyPhotosToIDB();
-window.addEventListener('DOMContentLoaded',function(){if(!sbClient&&window.supabase&&window.supabase.createClient)sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);initSupabaseAuth()});
-autoRoll();rnd();checkReminders();checkOnboarding();
+initSupabaseAuth();
+autoRoll();rnd();checkReminders();
 </script>
 </body>
 </html>
