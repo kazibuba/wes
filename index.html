@@ -3162,6 +3162,15 @@ btn.parentNode.insertBefore(sb,btn.nextSibling);
 });
 injectSmartSnackBtn();
 var d=D();
+document.querySelectorAll('button').forEach(function(rb){
+if((rb.textContent||'').trim()==='↺'&&!rb.dataset.wkResetBound){
+rb.dataset.wkResetBound='1';
+rb.addEventListener('click',function(){
+var curD=D();curD.workouts=[];curD.steps=0;curD.wmin=0;curD.wtime=0;curD.sauna=0;curD.akcal=0;curD.isActivityConfirmed=false;
+sv();setTimeout(function(){rnd();applyStepsUi()},20);
+},true);
+}
+});
 document.querySelectorAll('button').forEach(function(btn){
 if(!btn.classList.contains('steps-sep-btn'))return;
 var card=btn.closest('.card')||btn.parentNode.parentNode;
