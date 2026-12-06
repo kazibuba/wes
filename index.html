@@ -1942,22 +1942,23 @@ if(it.id==='sp5')return{min:100,max:200,step:25};
 if(it.id==='sp6')return{min:60,max:120,step:60};
 return{min:30,max:60,step:30};
 }
-if(it.cat==='sc')return{min:10,max:25,step:5};
+if(it.cat==='sc')return{min:5,max:15,step:5};
 if(it.cat==='sw'){
-if(it.f>=25)return{min:20,max:50,step:5};
-return{min:30,max:80,step:5};
+if(it.f>25)return{min:15,max:35,step:5};
+return{min:10,max:25,step:5};
 }
-if(it.cat==='gr')return{min:60,max:150,step:5};
-if(it.cat==='bk')return{min:40,max:140,step:5};
+if(it.cat==='gr')return{min:50,max:95,step:5};
+if(it.cat==='bc')return{min:35,max:70,step:5};
 if(it.cat==='da'){
-if(it.id==='d17'||it.id==='d18'||it.id==='d19')return{min:30,max:80,step:5};
-return{min:100,max:280,step:10};
+if(it.id==='d17'||it.id==='d18'||it.id==='d19')return{min:25,max:60,step:5};
+return{min:100,max:220,step:10};
 }
 if(it.cat==='mt'||it.cat==='sf'||it.cat==='pb'||it.cat==='cn'){
-return{min:100,max:280,step:10};
+return{min:100,max:200,step:10};
 }
-if(it.cat==='vg'||it.cat==='fr')return{min:100,max:280,step:10};
-return{min:50,max:280,step:5};
+if(it.cat==='vg')return{min:100,max:250,step:10};
+if(it.cat==='fr')return{min:80,max:160,step:10};
+return{min:40,max:150,step:5};
 }
 function clampPortion(gr,lim){
 var snapped=Math.round(gr/lim.step)*lim.step;
