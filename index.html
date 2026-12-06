@@ -1471,8 +1471,16 @@ if(!sbClient||!cloudUser)return Promise.resolve();
 setCloudStatus('syncing');
 var payload=buildSanitizedPayload();
 return sbClient.from('user_backups').upsert({user_id:cloudUser.id,data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(res){
-if(res.error)setCloudStatus('err');else setCloudStatus('ok');
-}).catch(function(){setCloudStatus('err')});
+if(res.error){
+setCloudStatus('err');
+var stEl=document.getElementById('cloud_st');
+if(stEl&&res.error.message)stEl.innerText='⚠️ '+res.error.message;
+}else{setCloudStatus('ok')}
+}).catch(function(e){
+setCloudStatus('err');
+var stEl=document.getElementById('cloud_st');
+if(stEl&&e&&e.message)stEl.innerText='⚠️ '+e.message;
+});
 }
 function scheduleCloudSync(){
 if(!sbClient||!cloudUser)return;
@@ -3009,6 +3017,7 @@ setInterval(checkReminders,60000);
 migrateLegacyPhotosToIDB();
 initSupabaseAuth();
 autoRoll();rnd();checkReminders();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&cloudUser)pushToCloudNow()});
 </script>
 </body>
 </html>
