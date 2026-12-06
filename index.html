@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>КБЖУ Трекер</title>
-<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net" defer></script>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sec:#8e8e93;--inp:#e5e5ea;--brd:#d1d1d6;--blue:#007aff;--grn:#34c759;--org:#ff9500;--red:#ff3b30;--cyn:#32ade6;--ind:#5856d6;--pur:#af52de;--nav:rgba(255,255,255,.92)}
 .dark{--bg:#0a0a0a;--card:#161618;--text:#fff;--sec:#8e8e93;--inp:#242428;--brd:#2c2c30;--blue:#0a84ff;--grn:#30d158;--org:#ff9f0a;--red:#ff453a;--cyn:#64d2ff;--ind:#5e5ce6;--pur:#bf5af2;--nav:rgba(22,22,24,.92)}
@@ -2910,7 +2910,7 @@ var bAuthUp=document.getElementById('authm_up');if(bAuthUp)bAuthUp.onclick=funct
 window.addEventListener('resize',function(){if(document.getElementById('spwrap').classList.contains('show'))positionSpotlight()});
 setInterval(checkReminders,60000);
 migrateLegacyPhotosToIDB();
-initSupabaseAuth();
+window.addEventListener('DOMContentLoaded',function(){if(!sbClient&&window.supabase&&window.supabase.createClient)sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);initSupabaseAuth()});
 autoRoll();rnd();checkReminders();checkOnboarding();
 </script>
 </body>
