@@ -1741,8 +1741,34 @@ if(!Array.isArray(c.wLog))c.wLog=new Array();if(!Array.isArray(c.photos))c.photo
 if(typeof c.calAdj!=='number')c.calAdj=0;
 return c;
 }
+function getWeekDayDateStr(dayIdx){
+var now=new Date();
+var curIdx=(now.getDay()+6)%7;
+var diff=dayIdx-curIdx;
+var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+diff);
+var y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0');
+return y+'-'+m+'-'+d;
+}
+function resetExpiredWeekDays(c){
+if(!c||!Array.isArray(c.week)||c.week.length!==7)return;
+var changed=false;
+for(var i=0;i<7;i++){
+var w=c.week[i];if(!w)continue;
+var expDate=getWeekDayDateStr(i);
+if(!w.planDate){w.planDate=expDate;changed=true}
+else if(w.planDate!==expDate){
+w.planDate=expDate;w.items=new Array();w.water=0;w.steps=0;w.wmin=0;w.akcal=0;w.sauna=0;w.wtime=0;w.isActivityConfirmed=false;w.takenSupps=new Array();
+changed=true;
+}
+}
+if(changed){
+c.day=todayIdx();
+try{localStorage.setItem('kbju26',JSON.stringify(G))}catch(e){}
+}
+}
 function D(){
 var c=C();if(!Array.isArray(c.week)||c.week.length!==7)c.week=mkWeek();if(c.day<0||c.day>6)c.day=todayIdx();
+resetExpiredWeekDays(c);
 var dy=c.week[c.day];if(typeof dy.wtime!=='number')dy.wtime=0;if(typeof dy.sauna!=='number')dy.sauna=0;
 if(!Array.isArray(dy.takenSupps))dy.takenSupps=new Array();
 if(typeof dy.isActivityConfirmed!=='boolean')dy.isActivityConfirmed=(dy.steps>0||dy.wmin>0||dy.akcal>0||dy.items.length>0);
@@ -3061,6 +3087,13 @@ var bAuthUp=document.getElementById('authm_up');if(bAuthUp)bAuthUp.onclick=funct
 window.addEventListener('resize',function(){if(document.getElementById('spwrap').classList.contains('show'))positionSpotlight()});
 setInterval(checkReminders,60000);
 migrateLegacyPhotosToIDB();
+(function scheduleMidnightReset(){
+var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,2);
+setTimeout(function(){
+var c=C();if(c){c.day=todayIdx();resetExpiredWeekDays(c);sv();rnd();}
+scheduleMidnightReset();
+},Math.max(1000,next.getTime()-now.getTime()));
+})();
 initSupabaseAuth();
 autoRoll();rnd();checkReminders();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&cloudUser)pushToCloudNow()});
