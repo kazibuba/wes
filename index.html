@@ -836,19 +836,33 @@ signOut:function(){var s=getS();if(s&&s.access_token)fetch(SUPABASE_URL+'/auth/v
 onAuthStateChange:function(fn){cbs.push(fn)}
 },
 from:function(tbl){
+function runQ(fn){
+var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+return fn(tok).then(function(res){
+if(res.error&&s.refresh_token){
+return authReq('/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(function(r2){
+if(r2.error||!r2.data||!r2.data.session)return res;
+return fn(r2.data.session.access_token);
+});
+}
+return res;
+});
+}
 return{
 select:function(cols){return{eq:function(col,val){return{maybeSingle:function(){
-var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+return runQ(function(tok){
 return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?select='+encodeURIComponent(cols)+'&'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)+'&limit=1',{headers:hdr(tok)}).then(function(r){return r.json().then(function(arr){
 if(!r.ok)return{data:null,error:arr};return{data:(Array.isArray(arr)&&arr[0])||null,error:null};
 })}).catch(function(e){return{data:null,error:e}});
+});
 }}}}},
 upsert:function(row){
-var s=getS(),tok=s&&s.access_token;if(!tok)return Promise.resolve({data:null,error:{message:'No session'}});
+return runQ(function(tok){
 var h=hdr(tok);h['Prefer']='resolution=merge-duplicates,return=minimal';
 return fetch(SUPABASE_URL+'/rest/v1/'+tbl+'?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify(row)}).then(function(r){
 return r.ok?{data:row,error:null}:r.json().then(function(e){return{data:null,error:e}});
 }).catch(function(e){return{data:null,error:e}});
+});
 }
 };
 },
