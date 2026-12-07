@@ -2177,7 +2177,7 @@ return{n:nObj,nm:baseTtl+cTag+wTag,title:baseTtl+cTag+wTag,name:baseTtl+cTag+wTa
 var sumK=resArr.reduce(function(a,b){return a+b.k},0),diffK=Math.round(targetC)-sumK;
 var sumP=resArr.reduce(function(a,b){return a+b.p},0),diffP=Math.round(targetP)-sumP;
 var sumF=resArr.reduce(function(a,b){return a+b.f},0),diffF=Math.round(targetF)-sumF;
-var sumC=resArr.reduce(function(a,b){return a+b.c},0),diffC=Math.round(targetCarb)-sumC;
+var sumC=resArr.reduce(function(a,b){return a+b.c},0),diffC=Math.round(targetCa)-sumC;
 if(resArr.length>0){
 var topK=0,topP=0,topF=0,topC=0;
 resArr.forEach(function(r,idx){if(r.k>resArr[topK].k)topK=idx;if(r.p>resArr[topP].p)topP=idx;if(r.f>resArr[topF].f)topF=idx;if(r.c>resArr[topC].c)topC=idx;});
