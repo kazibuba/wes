@@ -2218,77 +2218,7 @@ slots.push({meal:'di',it:vf2,gr:vf2.cat==='vg'?150:15,role:vf2.cat==='vg'?'veg':
 if(slots.length===0&&favObjs.length>0){
 favObjs.forEach(function(it,idx){slots.push({meal:['br','lu','as','di','sn'][idx%5],it:it,gr:120,role:'carb'})});
 }
-var favList=Array.isArray(c.favs)?c.favs:[];
-if(c.onlyFav&&favList.length>0){
-var favObjs=favList.map(function(id){return byId(id)}).filter(Boolean);
-var isDairySweet=function(it){return it.cat==='da'||it.cat==='fr'||it.cat==='sw'||it.id==='g5'||it.id==='g6'||it.id==='g10'||it.id==='g11'};
-var isMainProt=function(it){return it.cat==='mt'||it.cat==='sf'||it.cat==='pb'||it.id==='d1'||it.id==='d4'};
-var isMainSide=function(it){return it.cat==='gr'||it.id==='v12'||it.cat==='br'};
-var brItems=favObjs.filter(isDairySweet);
-var protItems=favObjs.filter(isMainProt);
-var sideItems=favObjs.filter(isMainSide);
-var vegFatItems=favObjs.filter(function(it){return it.cat==='vg'||it.cat==='sc'||it.id==='v13'||it.id==='sw6'||it.id==='sw7'});
-var shuf=function(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=(vIdx+i*3)%a.length;var t=a[i];a[i]=a[j];a[j]=t}return a};
-brItems=shuf(brItems);protItems=shuf(protItems);sideItems=shuf(sideItems);vegFatItems=shuf(vegFatItems);
-if(brItems.length>0){
-brItems.slice(0,2).forEach(function(it){slots.push({meal:'br',it:it,gr:it.cat==='fr'?150:it.cat==='da'?180:80,role:it.cat==='da'?'prot':'carb'})});
-if(brItems.length>1)slots.push({meal:'sn',it:brItems[brItems.length-1],gr:brItems[brItems.length-1].cat==='fr'?150:150,role:'carb'});
-if(brItems.length>0)slots.push({meal:'as',it:brItems[0],gr:brItems[0].cat==='fr'?150:160,role:brItems[0].cat==='da'?'prot':'carb'});
-}
-if(protItems.length>0){
-slots.push({meal:'lu',it:protItems[0],gr:140,role:'prot'});
-var p2=protItems[1%protItems.length];
-slots.push({meal:'di',it:p2,gr:140,role:'prot'});
-}else if(brItems.length>0){
-slots.push({meal:'lu',it:brItems[0],gr:180,role:'prot'});
-}
-if(sideItems.length>0){
-slots.push({meal:'lu',it:sideItems[0],gr:sideItems[0].cat==='br'?80:100,role:'carb'});
-var s2=sideItems[1%sideItems.length];
-slots.push({meal:'di',it:s2,gr:s2.cat==='br'?80:100,role:'carb'});
-}
-if(vegFatItems.length>0){
-slots.push({meal:'lu',it:vegFatItems[0],gr:vegFatItems[0].cat==='vg'?150:15,role:vegFatItems[0].cat==='vg'?'veg':'fat'});
-var vf2=vegFatItems[1%vegFatItems.length];
-slots.push({meal:'di',it:vf2,gr:vf2.cat==='vg'?150:15,role:vf2.cat==='vg'?'veg':'fat'});
-}
-if(slots.length===0&&favObjs.length>0){
-favObjs.forEach(function(it,idx){slots.push({meal:['br','lu','as','di','sn'][idx%5],it:it,gr:120,role:'carb'})});
-}
-}else if((vIdx%3)===0){
-slots.push({meal:'br',it:pickCompat(isKeto?['v13','sw6','d17']:['g6','g5','g11','b4','b2','g10'],c,false),gr:80,role:isKeto?'fat':'carb'});
-slots.push({meal:'br',it:pickCompat(['d1','d6','d4','d8','d17','p1'],c,false),gr:110,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(isKeto?['v5','v7','v8']:['g1','g2','g3','g4','g11','g12','v12'],c,false),gr:isKeto?180:85,role:isKeto?'veg':'carb'});
-slots.push({meal:'lu',it:pickCompat(['m1','m6','m2','m3','m4','m7','p2','p1'],c,false),gr:130,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(['v3','v4','v5','v8','v1','v2'],c,false),gr:150,role:'veg'});
-slots.push({meal:'di',it:pickCompat(['m2','m4','m5','m8','m9','p1','d8','d6'],c,false),gr:130,role:'prot'});
-slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4','v6']:['g2','g4','g1','g3','v12','b4','b2'],c,false),gr:isKeto?160:70,role:isKeto?'veg':'carb'});
-slots.push({meal:'di',it:pickCompat(['sc1','sc3','sc5','v13'],c,false),gr:12,role:'fat'});
-}else if((vIdx%3)===1){
-slots.push({meal:'br',it:pickCompat(['d6','d8','d4','d17','p1','p5'],c,true),gr:150,role:'prot'});
-slots.push({meal:'br',it:pickCompat(isKeto?['sw6','sw7','v13']:['f1','f7','f6','f2','f3','b4','b8','b7'],c,true),gr:isKeto?30:130,role:isKeto?'fat':'carb'});
-slots.push({meal:'lu',it:pickCompat(['c1','c2','d1','d4','m14','p7'],c,true),gr:130,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(isKeto?['v3','v4','v1']:['b4','b2','b5','b8','b7','g11'],c,true),gr:isKeto?160:65,role:isKeto?'veg':'carb'});
-slots.push({meal:'sn',it:pickCompat(['v13','sw6','sw12','sw13','sw3'],c,true),gr:25,role:'fat'});
-slots.push({meal:'di',it:pickCompat(['d8','d4','d6','m14','c1','p1'],c,true),gr:140,role:'prot'});
-slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4','v2']:['b4','b2','f1','f2','f4','b8'],c,true),gr:isKeto?150:65,role:isKeto?'veg':'carb'});
-}else{
-slots.push({meal:'br',it:pickCompat(isKeto?['v13','sw6']:['g5','g10','g11','g6','b4','b2'],c,false),gr:75,role:isKeto?'fat':'carb'});
-slots.push({meal:'br',it:pickCompat(['d1','d17','d6','d8','p1'],c,false),gr:110,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(isKeto?['v5','v7']:['g3','g4','g11','g12','g1','g2','v12'],c,false),gr:isKeto?180:85,role:isKeto?'veg':'carb'});
-slots.push({meal:'lu',it:pickCompat(['m3','m7','m6','m1','m2','p3','p2'],c,false),gr:130,role:'prot'});
-slots.push({meal:'sn',it:pickCompat(['f1','f2','f3','f4','f7','sw8'],c,false),gr:140,role:'carb'});
-slots.push({meal:'di',it:pickCompat(['m4','m2','m8','m5','d8','d6','p1'],c,false),gr:130,role:'prot'});
-slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4']:['g2','g4','v12','b4','b2'],c,false),gr:isKeto?160:65,role:isKeto?'veg':'carb'});
-slots.push({meal:'di',it:pickCompat(['sc1','sc5','sc3','v13'],c,false),gr:12,role:'fat'});
-var sm=c.suppsMac;
-if(sm.indexOf('whey')!==-1){var wIt=byId('sp1');if(wIt&&isItemCompat(wIt,c,false))slots.push({meal:'sn',it:wIt,gr:30,role:'prot'})}
-if(sm.indexOf('iso_p')!==-1){var ipIt=byId('sp3');if(ipIt&&isItemCompat(ipIt,c,false))slots.push({meal:'sn',it:ipIt,gr:30,role:'prot'})}
-if(sm.indexOf('vgn_p')!==-1){var vpIt=byId('sp4');if(vpIt&&isItemCompat(vpIt,c,false))slots.push({meal:'sn',it:vpIt,gr:30,role:'prot'})}
-if(sm.indexOf('cas')!==-1){var csIt=byId('sp2');if(csIt&&isItemCompat(csIt,c,false))slots.push({meal:'di',it:csIt,gr:30,role:'prot'})}
-if(sm.indexOf('pbar')!==-1){var pbIt=byId('sp6');if(pbIt&&isItemCompat(pbIt,c,false))slots.push({meal:'as',it:pbIt,gr:60,role:'prot'})}
-if(sm.indexOf('gain')!==-1&&(B.goalType==='gain'||totC>3200)){var gnIt=byId('sp5');if(gnIt&&isItemCompat(gnIt,c,false))slots.push({meal:'as',it:gnIt,gr:100,role:'carb'})}
-}
+return scaleDayPlan(slots,totC,nP,nF,totCa,c,noCk);
 }
 function openAutoModal(){
 var L=T[G.lang]||T.ru;
