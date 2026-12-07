@@ -2135,7 +2135,7 @@ var preSt=calcSum();
 if(targetC-preSt.c<=10&&targetK-preSt.k<=45)break;
 var bMeals=['br','lu','di','as','sn'];
 var bMeal=bMeals[bPass%bMeals.length];
-var bCand=pickCompat(['g1','g2','g3','g4','g6','b4','b8','f1','f2','sw8'],c,limCookOnly);
+var bCand=pickCompat(['g1','g2','g3','g4','g6','b4','b8','f1','f2','sw8'],c,noCookOnly);
 if(bCand&&bCand.c>0){
 var blim=getPortionLimits(bCand);
 var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
