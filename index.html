@@ -2365,25 +2365,55 @@ var akD=dyObj.akcal||0,goalP=b.nP+Math.round((akD*0.18)/4),goalF=b.nF+Math.round
 var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0;});
 var dk=Math.round(goalK-finK),dP=Math.round(goalP-finP),dF=Math.round(goalF-finF),dC=Math.round(goalCarb-finC);
 if(entry.items.length>0){
-  if(Math.abs(dC)>10){
-    var cIt=entry.items.find(function(x){return/овсян|греч|рис|макарон|булгур|кускус|перлов|киноа|чечевиц|нут|картоф/i.test(x.nm||'')})||entry.items.reduce(function(a,b){return(Number(b.c)||0)>(Number(a.c)||0)?b:a});
-    var c100=(Number(cIt.c)||0)/Math.max(1,Number(cIt.gr)||100);
-    if(c100>0.05){
-      var addCGr=Math.round((dC/c100)/5)*5;
-      var oGr=Number(cIt.gr)||100,nCGr=Math.max(10,oGr+addCGr),mC=nCGr/oGr;
-      cIt.gr=nCGr;cIt.k=Math.round((Number(cIt.k)||0)*mC);cIt.p=Math.round((Number(cIt.p)||0)*mC);cIt.f=Math.round((Number(cIt.f)||0)*mC);cIt.c=Math.round((Number(cIt.c)||0)*mC);
+  var scaleItem=function(it,newGr){
+    var oG=Math.max(1,Number(it.gr)||100);
+    newGr=Math.max(30,Math.round(newGr/5)*5);
+    var m=newGr/oG;
+    it.gr=newGr;
+    it.k=Math.round((Number(it.k)||0)*m);
+    it.p=Math.round((Number(it.p)||0)*m);
+    it.f=Math.round((Number(it.f)||0)*m);
+    it.c=Math.round((Number(it.c)||0)*m);
+  };
+  var recalcFin=function(){
+    finK=0;finP=0;finF=0;finC=0;
+    entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
+    dk=Math.round(goalK-finK);dP=Math.round(goalP-finP);dF=Math.round(goalF-finF);dC=Math.round(goalCarb-finC);
+  };
+  var grains=entry.items.filter(function(x){return/овсян|греч|рис|макарон|булгур|кускус|перлов|киноа|чечевиц|нут|картоф/i.test(x.nm||'')});
+  if(grains.length>0&&Math.abs(dC)>5){
+    var gTotC=grains.reduce(function(s,x){return s+(Number(x.c)||0)},0);
+    if(gTotC>10){
+      var cMult=Math.max(0.5,Math.min(1.8,(gTotC+dC)/gTotC));
+      grains.forEach(function(g){scaleItem(g,(Number(g.gr)||100)*cMult)});
+      recalcFin();
     }
   }
-  finK=0;finP=0;finF=0;finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
-  dk=Math.round(goalK-finK);
-  if(Math.abs(dk)>15){
-    var best=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
-    var k100=(Number(best.k)||0)/Math.max(1,Number(best.gr)||100);
-    if(k100>0.1){
-      var addGr=Math.round((dk/k100)/5)*5;
-      var oldGr=Number(best.gr)||100,newGr=Math.max(10,oldGr+addGr),mult=newGr/oldGr;
-      best.gr=newGr;best.k=Math.round((Number(best.k)||0)*mult);best.p=Math.round((Number(best.p)||0)*mult);best.f=Math.round((Number(best.f)||0)*mult);best.c=Math.round((Number(best.c)||0)*mult);
-    }
+  if(Math.abs(dP)>4){
+    var pIt=entry.items.reduce(function(a,b){return(Number(b.p)||0)>(Number(a.p)||0)?b:a});
+    var p100=(Number(pIt.p)||0)/Math.max(1,Number(pIt.gr)||100);
+    if(p100>0.08){scaleItem(pIt,(Number(pIt.gr)||100)+dP/p100);recalcFin()}
+  }
+  if(Math.abs(dF)>3){
+    var fIt=entry.items.reduce(function(a,b){return(Number(b.f)||0)>(Number(a.f)||0)?b:a});
+    var f100=(Number(fIt.f)||0)/Math.max(1,Number(fIt.gr)||100);
+    if(f100>0.08){scaleItem(fIt,(Number(fIt.gr)||100)+dF/f100);recalcFin()}
+  }
+  if(Math.abs(dC)>4){
+    var cIt=grains[0]||entry.items.reduce(function(a,b){return(Number(b.c)||0)>(Number(a.c)||0)?b:a});
+    var c100=(Number(cIt.c)||0)/Math.max(1,Number(cIt.gr)||100);
+    if(c100>0.08){scaleItem(cIt,(Number(cIt.gr)||100)+dC/c100);recalcFin()}
+  }
+  var topP=entry.items.reduce(function(a,b){return(Number(b.p)||0)>(Number(a.p)||0)?b:a});
+  var topF=entry.items.reduce(function(a,b){return(Number(b.f)||0)>(Number(a.f)||0)?b:a});
+  var topC=entry.items.reduce(function(a,b){return(Number(b.c)||0)>(Number(a.c)||0)?b:a});
+  if(dP!==0)topP.p=Math.max(0,(Number(topP.p)||0)+dP);
+  if(dF!==0)topF.f=Math.max(0,(Number(topF.f)||0)+dF);
+  if(dC!==0)topC.c=Math.max(0,(Number(topC.c)||0)+dC);
+  recalcFin();
+  if(dk!==0){
+    var topK=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
+    topK.k=Math.max(0,(Number(topK.k)||0)+dk);
   }
 }
 });
