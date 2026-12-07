@@ -2252,6 +2252,7 @@ slots.push({meal:'lu',it:pickCompat(['v3','v4','v5','v8','v1','v2'],c,false),gr:
 slots.push({meal:'di',it:pickCompat(['m2','m4','m5','m8','m9','p1','d8','d6'],c,false),gr:130,role:'prot'});
 slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4','v6']:['g2','g4','g1','g3','v12','b4','b2'],c,false),gr:isKeto?160:70,role:isKeto?'veg':'carb'});
 slots.push({meal:'di',it:pickCompat(['sc1','sc3','sc5','v13'],c,false),gr:12,role:'fat'});
+if(totC>=2500&&!isKeto)slots.push({meal:'sn',it:pickCompat(['f1','b8','b4','sw13','g6'],c,true),gr:110,role:'carb'});
 }
 return scaleDayPlan(slots,totC,nP,nF,totCa,c,noCk);
 }
@@ -2345,7 +2346,7 @@ if(goalK>0&&sk<goalK*0.985&&sk>0){
 var ratio=Math.min(1.85,goalK/sk);
 entry.items.forEach(function(x){
 var oldGr=Number(x.gr)||100;
-var maxCap=/помидор|огур|салат|капуст|брокколи|перец|хлеб|лаваш|яблок|банан/i.test(x.nm||'')?200:999;var nGr=Math.min(maxCap,Math.max(5,Math.round((oldGr*ratio)/5)*5));
+var maxCap=/помидор|огур|салат|капуст|брокколи|перец|хлеб|лаваш|хлебц|яблок|банан|апельсин|морков|груш|киви|мандарин/i.test(x.nm||'')?200:999;var nGr=Math.min(maxCap,Math.max(5,Math.round((oldGr*ratio)/5)*5));
 if(nGr!==oldGr){
 var mult=nGr/oldGr;
 x.gr=nGr;
