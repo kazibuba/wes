@@ -2220,6 +2220,7 @@ favObjs.forEach(function(it,idx){slots.push({meal:['br','lu','as','di','sn'][idx
 }
 return scaleDayPlan(slots,totC,nP,nF,totCa,c,noCk);
 }
+}
 function openAutoModal(){
 var L=T[G.lang]||T.ru;
 auPer='day';
@@ -3669,6 +3670,7 @@ if(el){
 useScrollLock(false);
 el.scrollIntoView({behavior:'smooth',block:'center'});
 setTimeout(function(){positionSpotlight();syncModLock()},320);
+}
 }
 function startSpotlight(){spStep=0;document.getElementById('spwrap').classList.add('show');rndSpotlight()}
 function nextSpotlight(){var L=T[G.lang]||T.ru,steps=L.spSteps||T.ru.spSteps;if(spStep<steps.length-1){spStep++;rndSpotlight()}else{endSpotlight()}}
