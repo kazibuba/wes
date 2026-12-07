@@ -2080,6 +2080,8 @@ var isSide=function(it){return it&&(it.cat==='gr'||it.id==='v12')};
 var isBakery=function(it){return it&&it.cat==='bk'};
 var isProtMain=function(it){return it&&(it.cat==='mt'||it.cat==='sf'||it.cat==='pb'||it.id==='d1')};
 var isFruitOrSweet=function(it){return it&&(it.cat==='fr'||it.cat==='sw')};
+var isPureOil=function(it){return it&&(it.cat==='ol'||it.cat==='sc'||it.id==='sw1'||it.id==='sw2'||it.id==='sw3')};
+var isFatSource=function(it){return it&&(isPureOil(it)||it.id==='v13'||it.id==='sw6'||it.id==='sw7'||it.id==='sw8'||it.id==='sw9')};
 var hasDupInMeal=function(meal,cand){
 return items.some(function(x){
 if(x.meal!==meal||!x.it)return false;
@@ -2087,6 +2089,8 @@ if(x.it.id===cand.id)return true;
 if((isSide(cand)||isBakery(cand))&&(isSide(x.it)||isBakery(x.it)))return true;
 if(isProtMain(cand)&&isProtMain(x.it))return true;
 if(isFruitOrSweet(cand)&&isFruitOrSweet(x.it))return true;
+if(isPureOil(cand)&&isPureOil(x.it))return true;
+if(isFatSource(cand)&&isFatSource(x.it)&&meal==='di')return true;
 return false;
 });
 };
