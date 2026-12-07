@@ -2315,7 +2315,7 @@ entry.items.forEach(function(x){
 if(!isFinite(x.gr)||x.gr<=0){x.gr=100;x.k=120;x.p=8;x.f=3;x.c=15}
 sk+=Number(x.k)||0;
 });
-if(goalK>0&&sk<goalK*0.97&&sk>0){
+if(goalK>0&&sk<goalK*0.985&&sk>0){
 var ratio=Math.min(1.85,goalK/sk);
 entry.items.forEach(function(x){
 var oldGr=Number(x.gr)||100;
