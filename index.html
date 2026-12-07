@@ -2155,12 +2155,6 @@ if(bEx&&bEx.gr+blim.step<=blim.max){bEx.gr+=blim.step}
 else if(!bEx&&!((c.diet==='keto'||c.diet==='lc')&&bCand.c>15)&&!(isSide(bCand)&&(bMeal==='sn'||bMeal==='as'))&&!hasDupInMeal(bMeal,bCand)){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
 }
 }
-var blim=getPortionLimits(bCand);
-var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
-if(bEx&&bEx.gr+blim.step<=blim.max){bEx.gr+=blim.step}
-else if(!bEx&&!((c.diet==='keto'||c.diet==='lc')&&bCand.c>15)&&!(isSide(bCand)&&(bMeal==='sn'||bMeal==='as'||items.some(function(x){return x.meal===bMeal&&(isSide(x.it)||x.it.cat==='br')})))&&!((bCand.cat==='br'||bCand.cat==='sw')&&items.some(function(x){return x.meal===bMeal&&x.it&&(x.it.cat===bCand.cat||(bCand.cat==='br'&&isSide(x.it)))}))){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
-}
-}
 for(var fine=0;fine<160;fine++){
 var fSt=calcSum();
 var curErr=Math.abs((targetK-fSt.k)/Math.max(1,targetK))*1.3+Math.abs((targetP-fSt.p)/Math.max(1,targetP))*1.4+Math.abs((targetF-fSt.f)/Math.max(1,targetF))*1.4+Math.abs((targetC-fSt.c)/Math.max(1,targetC))*1.4;
