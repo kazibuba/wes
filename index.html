@@ -1609,6 +1609,7 @@ inp.value='';rnd();showToast(L.bkpDone);
 }catch(e){showToast(L.bkpErr);inp.value=''}
 };
 rdr.readAsText(f);
+}
 var _lockY=0,_locked=false,hasUnsavedChanges=false,_profSaveT=null;
 function useScrollLock(lock){
 if(lock&&!_locked){_lockY=window.scrollY||window.pageYOffset||0;document.body.style.position='fixed';document.body.style.top='-'+_lockY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.overflow='hidden';_locked=true}
