@@ -2361,7 +2361,7 @@ x.c=Math.round((Number(x.c)||0)*mult);
 }
 });
 }
-var e=dyObj[mKcal]||0,goalK=Number(e.k)||0,goalP=Number(e.p)||Math.round((goalK*0.28)/4),goalF=Number(e.f)||Math.round((goalK*0.22)/9),goalCarb=((c.diet==='lc'||c.diet==='keto')?50:(Number(e.c)||Math.round(Math.max(0,(goalK-goalP*4-goalF*9)/4))));
+var tObj=(typeof calcTargets==='function'?calcTargets(c):{k:2500,p:150,f:80,c:280}),goalK=Number(entry.goalK||entry.k||tObj.k)||2500,goalP=Number(entry.goalP||entry.p||tObj.p)||Math.round((goalK*0.28)/4),goalF=Number(entry.goalF||entry.f||tObj.f)||Math.round((goalK*0.22)/9),goalCarb=((c.diet==='lc'||c.diet==='keto')?50:(Number(entry.goalC||entry.c||tObj.c)||Math.round(Math.max(0,(goalK-goalP*4-goalF*9)/4))));
 var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
 var dk=Math.round(goalK-finK),dP=Math.round(goalP-finP),dF=Math.round(goalF-finF),dC=Math.round(goalCarb-finC);
 if(entry.items.length>0){
