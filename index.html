@@ -2359,14 +2359,28 @@ x.c=Math.round((Number(x.c)||0)*mult);
 }
 var akD=dyObj.akcal||0,goalP=b.nP+Math.round((akD*0.18)/4),goalF=b.nF+Math.round((akD*0.22)/9),goalCarb=(C().diet==='lc'||C().diet==='keto')?50:b.nC?b.nC:Math.round(Math.max(0,goalK-goalP*4-goalF*9)/4);
 var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0;});
-var dK=Math.round(goalK)-finK,dP=goalP-finP,dF=goalF-finF,dC=goalCarb-finC;
+var dk=Math.round(goalK-finK),dP=Math.round(goalP-finP),dF=Math.round(goalF-finF),dC=Math.round(goalCarb-finC);
 if(entry.items.length>0){
-var jK=0,jP=0,jF=0,jC=0;
-entry.items.forEach(function(x,idx){if((Number(x.k)||0)>(Number(entry.items[jK].k)||0))jK=idx;if((Number(x.p)||0)>(Number(entry.items[jP].p)||0))jP=idx;if((Number(x.f)||0)>(Number(entry.items[jF].f)||0))jF=idx;if((Number(x.c)||0)>(Number(entry.items[jC].c)||0))jC=idx;});
-if(dK!==0&&Math.abs(dK)<=120)entry.items[jK].k=Math.max(1,(Number(entry.items[jK].k)||0)+dK);
-if(dP!==0&&Math.abs(dP)<=25)entry.items[jP].p=Math.max(0,(Number(entry.items[jP].p)||0)+dP);
-if(dF!==0&&Math.abs(dF)<=20)entry.items[jF].f=Math.max(0,(Number(entry.items[jF].f)||0)+dF);
-if(dC!==0&&Math.abs(dC)<=40)entry.items[jC].c=Math.max(0,(Number(entry.items[jC].c)||0)+dC);
+  if(Math.abs(dC)>10){
+    var cIt=entry.items.find(function(x){return/овсян|греч|рис|макарон|булгур|кускус|перлов|киноа|чечевиц|нут|картоф/i.test(x.nm||'')})||entry.items.reduce(function(a,b){return(Number(b.c)||0)>(Number(a.c)||0)?b:a});
+    var c100=(Number(cIt.c)||0)/Math.max(1,Number(cIt.gr)||100);
+    if(c100>0.05){
+      var addCGr=Math.round((dC/c100)/5)*5;
+      var oGr=Number(cIt.gr)||100,nCGr=Math.max(10,oGr+addCGr),mC=nCGr/oGr;
+      cIt.gr=nCGr;cIt.k=Math.round((Number(cIt.k)||0)*mC);cIt.p=Math.round((Number(cIt.p)||0)*mC);cIt.f=Math.round((Number(cIt.f)||0)*mC);cIt.c=Math.round((Number(cIt.c)||0)*mC);
+    }
+  }
+  finK=0;finP=0;finF=0;finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
+  dk=Math.round(goalK-finK);
+  if(Math.abs(dk)>15){
+    var best=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
+    var k100=(Number(best.k)||0)/Math.max(1,Number(best.gr)||100);
+    if(k100>0.1){
+      var addGr=Math.round((dk/k100)/5)*5;
+      var oldGr=Number(best.gr)||100,newGr=Math.max(10,oldGr+addGr),mult=newGr/oldGr;
+      best.gr=newGr;best.k=Math.round((Number(best.k)||0)*mult);best.p=Math.round((Number(best.p)||0)*mult);best.f=Math.round((Number(best.f)||0)*mult);best.c=Math.round((Number(best.c)||0)*mult);
+    }
+  }
 }
 });
 auPlans.push(weekPlan);
