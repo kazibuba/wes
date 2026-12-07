@@ -2361,6 +2361,7 @@ x.c=Math.round((Number(x.c)||0)*mult);
 }
 });
 }
+var goalP=Math.round((goalK*0.233)/4),goalF=Math.round((goalK*0.264)/9);
 var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
 var dk=Math.round(goalK-finK),dP=Math.round(goalP-finP),dF=Math.round(goalF-finF),dC=Math.round(goalCarb-finC);
 if(entry.items.length>0){
