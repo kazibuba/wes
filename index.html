@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="FitMacro">
 <meta name="theme-color" content="#000000">
 <link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111114'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%232c2c2e' stroke-width='26'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%2330d158' stroke-width='26' stroke-dasharray='430 1106' stroke-linecap='round' transform='rotate(-90 256 256)'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%23ff9f0a' stroke-width='26' stroke-dasharray='220 1106' stroke-linecap='round' transform='rotate(58 256 256)'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%230a84ff' stroke-width='26' stroke-dasharray='360 1106' stroke-linecap='round' transform='rotate(138 256 256)'/%3E%3Ccircle cx='256' cy='256' r='118' fill='%2318181b' stroke='rgba(255,255,255,0.14)' stroke-width='4'/%3E%3Ccircle cx='256' cy='256' r='86' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3Cpath d='M188 188v56c0 16 12 28 24 28v52c0 7 5 12 12 12s12-5 12-12v-52c12 0 24-12 24-28v-56h-12v46h-12v-46h-12v46h-12v-46h-12z' fill='%23ffffff' transform='translate(-38 0) scale(0.92)'/%3E%3Cpath d='M332 186c-18 0-28 18-28 46v34h16v58c0 7 5 12 12 12s12-5 12-12V198c0-7-5-12-12-12z' fill='%23ffffff' transform='translate(26 0) scale(0.92)'/%3E%3C/svg%3E">
-<link id="apple-icon" rel="apple-touch-icon" sizes="512x512" href="">
+<link id="apple-icon" rel="apple-touch-icon" sizes="512x512" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111114'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%232c2c2e' stroke-width='26'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%2330d158' stroke-width='26' stroke-dasharray='430 1106' stroke-linecap='round' transform='rotate(-90 256 256)'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%23ff9f0a' stroke-width='26' stroke-dasharray='220 1106' stroke-linecap='round' transform='rotate(58 256 256)'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%230a84ff' stroke-width='26' stroke-dasharray='360 1106' stroke-linecap='round' transform='rotate(138 256 256)'/%3E%3Ccircle cx='256' cy='256' r='118' fill='%2318181b' stroke='rgba(255,255,255,0.14)' stroke-width='4'/%3E%3Ccircle cx='256' cy='256' r='86' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3Cpath d='M188 188v56c0 16 12 28 24 28v52c0 7 5 12 12 12s12-5 12-12v-52c12 0 24-12 24-28v-56h-12v46h-12v-46h-12v46h-12v-46h-12z' fill='%23ffffff' transform='translate(-38 0) scale(0.92)'/%3E%3Cpath d='M332 186c-18 0-28 18-28 46v34h16v58c0 7 5 12 12 12s12-5 12-12V198c0-7-5-12-12-12z' fill='%23ffffff' transform='translate(26 0) scale(0.92)'/%3E%3C/svg%3E">
 <link id="pwa-manifest" rel="manifest" href="">
 <title>FitMacro</title>
 <script>
@@ -354,8 +354,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 </div>
 </div>
 <div id="plan_build_btns" class="btns" style="margin-bottom:10px">
-<button type="button" class="btn bg" onclick="openAutoModal()" id="bauto">✨ Готовый автоплан</button>
-<button type="button" class="btn" onclick="openM()" id="ba">✍️ Собрать вручную</button>
+<button type="button" class="btn bg" style="display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:12px;padding:12px 6px" onclick="openAutoModal()" id="bauto">🪄 Готовый автоплан</button>
+<button type="button" class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:12px;padding:12px 6px" onclick="openA()" id="ba">✍️ Собрать вручную</button>
 <button type="button" class="btn br" onclick="rstF()">↺</button>
 </div>
 <div id="plan_flist" style="margin-bottom:10px"></div>
