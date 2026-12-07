@@ -2010,7 +2010,7 @@ if(it.f>25)return{min:15,max:35,step:5};
 return{min:10,max:25,step:5};
 }
 if(it.cat==='gr')return{min:45,max:125,step:5};
-if(it.cat==='br')return{min:30,max:95,step:5};
+if(it.cat==='bk')return{min:30,max:85,step:5};
 if(it.cat==='da'){
 if(it.id==='d17'||it.id==='d18'||it.id==='d19')return{min:25,max:60,step:5};
 return{min:100,max:220,step:10};
@@ -2074,8 +2074,22 @@ topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br',role:'carb'});
 topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:20,meal:'sn',role:'carb'});
 topUpPool.push({ids:['sw13','sw3'],gr:25,meal:'as',role:'fat'});
 topUpPool.push({ids:['sc1','sc5'],gr:10,meal:'di',role:'fat'});
-if(targetC>320){var grCap=targetC>450?155:130;items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,grCap);else if(x.it&&x.it.cat==='br')x.lim.max=Math.min(200,Math.round(x.lim.max*1.4));else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*1.6)})}
+if(targetC>320){var grCap=targetC>450?155:130;items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,grCap);else if(x.it&&x.it.cat==='bk')x.lim.max=Math.min(110,Math.round(x.lim.max*1.25));else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*1.6)})}
 }
+var isSide=function(it){return it&&(it.cat==='gr'||it.id==='v12')};
+var isBakery=function(it){return it&&it.cat==='bk'};
+var isProtMain=function(it){return it&&(it.cat==='mt'||it.cat==='sf'||it.cat==='pb'||it.id==='d1')};
+var isFruitOrSweet=function(it){return it&&(it.cat==='fr'||it.cat==='sw')};
+var hasDupInMeal=function(meal,cand){
+return items.some(function(x){
+if(x.meal!==meal||!x.it)return false;
+if(x.it.id===cand.id)return true;
+if((isSide(cand)||isBakery(cand))&&(isSide(x.it)||isBakery(x.it)))return true;
+if(isProtMain(cand)&&isProtMain(x.it))return true;
+if(isFruitOrSweet(cand)&&isFruitOrSweet(x.it))return true;
+return false;
+});
+};
 for(var tu=0;tu<80;tu++){
 var cur=calcSum();
 var defP=targetP-cur.p,defF=targetF-cur.f,defC=targetC-cur.c,defK=targetK-cur.k;
@@ -2096,34 +2110,33 @@ itObj.gr+=itObj.lim.step;grew=true;break;
 }
 if(!grew){
 var extraCarbs=[
-{ids:['b1','b2','b3','b4','b8'],gr:90,meal:'br',role:'carb'},
-{ids:['f1','f2','f3','f4','f5'],gr:180,meal:'br',role:'carb'},
-{ids:['sw6','sw7','sw8','sw9'],gr:35,meal:'br',role:'carb'},
-{ids:['b1','b2','b3','b4','b8'],gr:90,meal:'lu',role:'carb'},
-{ids:['f1','f2','f3','f4','f5'],gr:180,meal:'lu',role:'carb'},
-{ids:['b1','b2','b3','b4','b8'],gr:90,meal:'di',role:'carb'},
-{ids:['f1','f2','f3','f4','f5'],gr:180,meal:'as',role:'carb'},
-{ids:['sw6','sw7','sw8','sw9'],gr:40,meal:'as',role:'carb'},
-{ids:['f1','f2','f3','b4','b8'],gr:180,meal:'sn',role:'carb'},
-{ids:['sw6','sw7','sw8','sw9'],gr:40,meal:'sn',role:'carb'},
+{ids:['b1','b2','b3','b4','b8'],gr:70,meal:'br',role:'carb'},
+{ids:['f1','f2','f3','f4','f5'],gr:160,meal:'br',role:'carb'},
+{ids:['sw6','sw7','sw8','sw9'],gr:30,meal:'br',role:'fat'},
+{ids:['b1','b2','b3','b4','b8'],gr:70,meal:'lu',role:'carb'},
+{ids:['f1','f2','f3','f4','f5'],gr:160,meal:'lu',role:'carb'},
+{ids:['b1','b2','b3','b4','b8'],gr:70,meal:'di',role:'carb'},
+{ids:['f1','f2','f3','f4','f5'],gr:160,meal:'as',role:'carb'},
+{ids:['sw6','sw7','sw8','sw9'],gr:35,meal:'as',role:'fat'},
+{ids:['f1','f2','f3','b4','b8'],gr:160,meal:'sn',role:'carb'},
+{ids:['sw6','sw7','sw8','sw9'],gr:35,meal:'sn',role:'fat'},
 {ids:['d1','d2','d3','p1','p2'],gr:160,meal:'as',role:'prot'},
 {ids:['d1','d2','d3','p1','p2'],gr:160,meal:'sn',role:'prot'},
-{ids:['sw13','sw1','sw2','sw3'],gr:20,meal:'br',role:'fat'},
-{ids:['v13','sw1','sw2','sw3'],gr:70,meal:'lu',role:'fat'},
-{ids:['ol1','ol2','v13','sw13'],gr:12,meal:'di',role:'fat'}
+{ids:['sw13','sw1','sw2','sw3'],gr:20,meal:'br',role:'carb'},
+{ids:['v13','sw1','sw2','sw3'],gr:60,meal:'lu',role:'fat'},
+{ids:['sc1','sc3','v13','sw13'],gr:10,meal:'di',role:'fat'}
 ];
 var fullPool=topUpPool.concat(extraCarbs);
 for(var tp=0;tp<fullPool.length;tp++){
 var candSpec=fullPool[tp];
 if(candSpec.role!==needRole)continue;
 var candIt=pickCompat(candSpec.ids,c,!!noCookOnly);
-if(candIt&&candIt.c>0){
+if(candIt&&candIt.k>0){
 var exist=items.find(function(x){return x.it.id===candIt.id&&x.meal===candSpec.meal});
 var clim=getPortionLimits(candIt);
-if(targetC>320){var grCap2=targetC>450?155:130;clim.max=(candIt.cat==='gr')?Math.max(clim.max,grCap2):(candIt.cat==='br'?Math.min(200,Math.round(clim.max*1.4)):Math.round(clim.max*1.6))}
-var isSide=function(it){return it&&(it.cat==='gr'||it.id==='v12')};var isProtMain=function(it){return it&&(it.cat==='mt'||it.cat==='sf')};var hasDupCatInMeal=(isSide(candIt)||isProtMain(candIt)||candIt.cat==='br'||candIt.cat==='sw')&&items.some(function(x){return x.meal===candSpec.meal&&x.it&&(isSide(candIt)?(isSide(x.it)||x.it.cat==='br'):isProtMain(candIt)?isProtMain(x.it):candIt.cat==='br'?(x.it.cat==='br'||isSide(x.it)):x.it.cat===candIt.cat)});
+if(targetC>320){var grCap2=targetC>450?155:130;clim.max=(candIt.cat==='gr')?Math.max(clim.max,grCap2):(candIt.cat==='bk'?Math.min(110,Math.round(clim.max*1.25)):Math.round(clim.max*1.6))}
 if(exist&&exist.gr+clim.step<=clim.max){exist.gr+=clim.step;exist.lim=clim;grew=true;break}
-else if(!exist&&!hasDupCatInMeal&&!(candSpec.meal==='sn'&&candIt.cat==='gr')){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,clim),role:candSpec.role,lim:clim});grew=true;break}
+else if(!exist&&!hasDupInMeal(candSpec.meal,candIt)&&!(candSpec.meal==='sn'&&candIt.cat==='gr')){items.push({it:candIt,meal:candSpec.meal,gr:clampPortion(candSpec.gr,clim),role:candSpec.role,lim:clim});grew=true;break}
 }
 }
 if(!grew)break;
@@ -2136,6 +2149,12 @@ var bMeals=['br','lu','di','as','sn'];
 var bMeal=bMeals[bPass%bMeals.length];
 var bCand=pickCompat(['g1','g2','g3','g4','g6','b4','b8','f1','f2','sw8'],c,noCookOnly);
 if(bCand&&bCand.c>0){
+var blim=getPortionLimits(bCand);
+var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
+if(bEx&&bEx.gr+blim.step<=blim.max){bEx.gr+=blim.step}
+else if(!bEx&&!((c.diet==='keto'||c.diet==='lc')&&bCand.c>15)&&!(isSide(bCand)&&(bMeal==='sn'||bMeal==='as'))&&!hasDupInMeal(bMeal,bCand)){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
+}
+}
 var blim=getPortionLimits(bCand);
 var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
 if(bEx&&bEx.gr+blim.step<=blim.max){bEx.gr+=blim.step}
