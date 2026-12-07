@@ -2361,19 +2361,19 @@ x.c=Math.round((Number(x.c)||0)*mult);
 }
 });
 }
-var akD=dyObj.akcal||0,goalP=b.nP+Math.round((akD*0.18)/4),goalF=b.nF+Math.round((akD*0.22)/9),goalCarb=(C().diet==='lc'||C().diet==='keto')?50:b.nC?b.nC:Math.round(Math.max(0,goalK-goalP*4-goalF*9)/4);
-var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0;});
+var ekObj=objLocal[0],goalK=Number(e.k)||0,goalP=Number(e.p)||Math.round((goalK*0.28)/4),goalF=Number(e.f)||Math.round((goalK*0.22)/9),goalCarb=((c.diet==='lc'||c.diet==='keto')?50:(Number(e.c)||Math.round(Math.max(0,(goalK-goalP*4-goalF*9)/4))));
+var finK=0,finP=0,finF=0,finC=0;entry.items.forEach(function(x){finK+=Number(x.k)||0;finP+=Number(x.p)||0;finF+=Number(x.f)||0;finC+=Number(x.c)||0});
 var dk=Math.round(goalK-finK),dP=Math.round(goalP-finP),dF=Math.round(goalF-finF),dC=Math.round(goalCarb-finC);
 if(entry.items.length>0){
   var scaleItem=function(it,newGr){
     var oG=Math.max(1,Number(it.gr)||100);
-    newGr=Math.max(30,Math.round(newGr/5)*5);
+    newGr=Math.max(25,Math.round(newGr/5)*5);
     var m=newGr/oG;
     it.gr=newGr;
-    it.k=Math.round((Number(it.k)||0)*m);
     it.p=Math.round((Number(it.p)||0)*m);
     it.f=Math.round((Number(it.f)||0)*m);
     it.c=Math.round((Number(it.c)||0)*m);
+    it.k=Math.round(it.p*4+it.f*9+it.c*4);
   };
   var recalcFin=function(){
     finK=0;finP=0;finF=0;finC=0;
@@ -2384,7 +2384,7 @@ if(entry.items.length>0){
   if(grains.length>0&&Math.abs(dC)>5){
     var gTotC=grains.reduce(function(s,x){return s+(Number(x.c)||0)},0);
     if(gTotC>10){
-      var cMult=Math.max(0.5,Math.min(1.8,(gTotC+dC)/gTotC));
+      var cMult=Math.max(0.5,Math.min(2.2,(gTotC+dC)/gTotC));
       grains.forEach(function(g){scaleItem(g,(Number(g.gr)||100)*cMult)});
       recalcFin();
     }
@@ -2410,6 +2410,7 @@ if(entry.items.length>0){
   if(dP!==0)topP.p=Math.max(0,(Number(topP.p)||0)+dP);
   if(dF!==0)topF.f=Math.max(0,(Number(topF.f)||0)+dF);
   if(dC!==0)topC.c=Math.max(0,(Number(topC.c)||0)+dC);
+  entry.items.forEach(function(x){x.k=Math.round((Number(x.p)||0)*4+(Number(x.f)||0)*9+(Number(x.c)||0)*4)});
   recalcFin();
   if(dk!==0){
     var topK=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
