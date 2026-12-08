@@ -3851,7 +3851,7 @@ n.lastMeal=tk;sv();fireNotif(L.notMealT,L.notMealB);
 }
 function dlICS(){
 var L=T[G.lang]||T.ru,hm=(G.notif.mealTime||'20:30').split(':');
-var hh=('0'+(parseInt(hm,10)||20)).slice(-2),mm=('0'+(parseInt(hm,10)||30)).slice(-2);
+var hh=('0'+(parseInt(hm[0],10)||20)).slice(-2),mm=('0'+(parseInt(hm[1],10)||30)).slice(-2);
 var d=new Date(),ds=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
 var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KBJU Tracker//EN\r\nBEGIN:VEVENT\r\nUID:kbju-'+Date.now()+'@app\r\nDTSTAMP:'+ds+'T'+hh+mm+'00\r\nDTSTART:'+ds+'T'+hh+mm+'00\r\nRRULE:FREQ=DAILY\r\nSUMMARY:'+L.icsSum+'\r\nDESCRIPTION:'+L.icsDesc+'\r\nEND:VEVENT\r\nEND:VCALENDAR';
 var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='kbju-reminder.ics';a.click();
