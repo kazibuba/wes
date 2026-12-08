@@ -4277,7 +4277,7 @@ rec.ings.forEach(function(ig){var p=byId(ig.id);if(p)addProd(p.n[lg]||p.n.ru,p.c
 return;
 }
 }
-var dbMatch=allDB().find(function(x){return it.nm&&it.nm.indexOf(prodTitle(x))!==-1});
+var dbMatch=(it.custId?byId(it.custId):null)||allDB().find(function(x){return it.nm&&prodTitle(x)&&it.nm.indexOf(prodTitle(x))!==-1});
 if(dbMatch&&Array.isArray(dbMatch.ings)&&dbMatch.ings.length){
 var cBase=dbMatch.ings.reduce(function(s,x){return s+x.gr},0);
 var cSc=cBase>0?(it.gr/cBase):1;
