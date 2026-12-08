@@ -783,7 +783,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 <div class="ob-langs" id="auth_langs" style="margin-bottom:10px"></div>
 <div class="seg" id="sauthmode" style="margin-bottom:10px">
 <button type="button" class="act" onclick="setAuthMode('in',this)" id="authm_in">Вход</button>
-<button type="button" class="setAuthMode('up',this)" id="authm_up">Регистрация</button>
+<button type="button" onclick="setAuthMode('up',this)" id="authm_up">Регистрация</button>
 </div>
 <div class="fld"><label id="auth_elbl">Email</label><input type="email" id="iauth_email" placeholder="name@example.com"></div>
 <div class="fld"><label id="auth_plbl">Пароль (мин. 6 символов)</label><input type="password" id="iauth_pass" placeholder="••••••"></div>
