@@ -1072,7 +1072,7 @@ var DB=[
 {id:'sc2',cat:'sc',k:899,p:0,f:99.9,c:0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Масло подсолнечное / рапсовое',uk:'Олія соняшникова / ріпакова',pl:'Olej słonecznikowy / rzepakowy',en:'Sunflower / Canola Oil',de:'Sonnenblumen- / Rapsöl'}},
 {id:'sc3',cat:'sc',k:884,p:0,f:100,c:0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Масло льняное / тыквенное',uk:'Олія лляна / гарбузова',pl:'Olej lniany / z pestek dyni',en:'Flaxseed / Pumpkin Seed Oil',de:'Leinöl / Kürbiskernöl'}},
 {id:'sc4',cat:'sc',k:748,p:0.5,f:82.5,c:0.8,r:1,vg:1,vn:0,gf:1,lf:0,lgi:1,lfat:0,lsod:1,n:{ru:'Масло сливочное 82.5%',uk:'Масло вершкове 82.5%',pl:'Masło 82%',en:'Butter 82%',de:'Butter 82%'}},
-{id:'sc5',cat:'sc',k:898,p:0.2,f:99.8,c:0,r:1,vg:1,vn:0,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Масло топлёное Гхи (Ghee)',uk:'Масло топлене Гхі (Ghee)',pl:'Masło klarowane Ghee',en:'Ghee Clarified Butter',de:'Ghee Butterschmalz'}},
+{id:'sc5',cat:'sc',k:884,p:0,f:100,c:0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Масло оливковое для жарки',uk:'Олія оливкова для смаження',pl:'Oliwa z oliwek do smażenia',en:'Olive Cooking Oil',de:'Olivenöl zum Braten'}},
 {id:'sc6',cat:'sc',k:680,p:1.0,f:75.0,c:2.5,r:1,vg:1,vn:0,gf:1,lf:1,lgi:1,lfat:0,lsod:0,n:{ru:'Майонез классический',uk:'Майонез класичний',pl:'Majonez klasyczny',en:'Mayonnaise',de:'Mayonnaise'}},
 {id:'sc7',cat:'sc',k:93,p:1.7,f:0.2,c:21.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:0,lfat:1,lsod:0,n:{ru:'Кетчуп томатный',uk:'Кетчуп томатний',pl:'Keczup pomidorowy',en:'Tomato Ketchup',de:'Tomatenketchup'}},
 {id:'sc8',cat:'sc',k:53,p:8.0,f:0,c:5.0,r:1,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:0,n:{ru:'Соус соевый',uk:'Соус соєвий',pl:'Sos sojowy',en:'Soy Sauce',de:'Sojasauce'}},
@@ -2282,15 +2282,15 @@ slots.push({meal:'di',it:vf2,gr:vf2.cat==='vg'?150:15,role:vf2.cat==='vg'?'veg':
 if(slots.length===0&&favObjs.length>0){
 favObjs.forEach(function(it,idx){slots.push({meal:['br','lu','as','di','sn'][idx%5],it:it,gr:120,role:'carb'})});
 }}else{
-slots.push({meal:'br',it:pickCompat(isKeto?['v13','sw6','d17']:['g6','g5','g11','b4','b2','g10'],c,false),gr:80,role:isKeto?'fat':'carb'});
-slots.push({meal:'br',it:pickCompat(['d1','d6','d4','d8','d17','p1'],c,false),gr:110,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(isKeto?['v5','v7','v8']:['g1','g2','g3','g4','g11','g12','v12'],c,false),gr:isKeto?180:85,role:isKeto?'veg':'carb'});
-slots.push({meal:'lu',it:pickCompat(['m1','m6','m2','m3','m4','m7','p2','p1'],c,false),gr:130,role:'prot'});
-slots.push({meal:'lu',it:pickCompat(['v3','v4','v5','v8','v1','v2'],c,false),gr:150,role:'veg'});
-slots.push({meal:'di',it:pickCompat(['m2','m4','m5','m8','m9','p1','d8','d6'],c,false),gr:130,role:'prot'});
-slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4','v6']:['g2','g4','g1','g3','v12','b4','b2'],c,false),gr:isKeto?160:70,role:isKeto?'veg':'carb'});
-slots.push({meal:'di',it:pickCompat(['sc1','sc3','sc5','v13'],c,false),gr:12,role:'fat'});
-if(totC>=2500&&!isKeto)slots.push({meal:'sn',it:pickCompat(['f1','b8','b4','sw13','g6'],c,true),gr:110,role:'carb'});
+slots.push({meal:'br',it:pickCompat(isKeto?['v13','sw6','d17']:['g5','g6','b2','b4','b8'],c,false),gr:80,role:isKeto?'fat':'carb'});
+slots.push({meal:'br',it:pickCompat(['d1','d6','d5','d4','d8','d17'],c,false),gr:110,role:'prot'});
+slots.push({meal:'lu',it:pickCompat(isKeto?['v5','v7','v8']:['g1','g2','g3','g4','g7','v1'],c,false),gr:isKeto?180:85,role:isKeto?'veg':'carb'});
+slots.push({meal:'lu',it:pickCompat(['m1','m5','m2','m4','m6','m7','s1','s4'],c,false),gr:130,role:'prot'});
+slots.push({meal:'lu',it:pickCompat(['v3','v4','v5','v8','v9','v12'],c,false),gr:150,role:'veg'});
+slots.push({meal:'di',it:pickCompat(['m1','m5','m2','m6','s2','s4','d6','d5'],c,false),gr:130,role:'prot'});
+slots.push({meal:'di',it:pickCompat(isKeto?['v3','v4','v6']:['g1','g2','g4','v1','b2','b4'],c,false),gr:isKeto?160:70,role:isKeto?'veg':'carb'});
+slots.push({meal:'di',it:pickCompat(['sc1','sc2','sc4','v13'],c,false),gr:12,role:'fat'});
+if(totC>=2500&&!isKeto)slots.push({meal:'sn',it:pickCompat(['f1','f2','d9','b8','b4'],c,true),gr:110,role:'carb'});
 }
 return scaleDayPlan(slots,totC,nP,nF,totCa,c,noCk);
 }
@@ -3860,8 +3860,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&clo
 
 (function(){
 var EXTRA_DB=[
-{id:'g21',cat:'gr',k:334,p:11.5,f:2.0,c:67.0,r:2.5,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Полба (спельта)',uk:'Полба (спельта)',pl:'Orkisz (kasza)',en:'Spelt',de:'Dinkel'}},
-{id:'g22',cat:'gr',k:354,p:10.0,f:1.0,c:75.0,r:2.4,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Сорго шлифованное',uk:'Сорго',pl:'Sorgo',en:'Sorghum',de:'Sorghum'}},
+{id:'g21',cat:'gr',k:350,p:9.0,f:1.5,c:75.0,r:2.5,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Манная крупа / Пшеничная крупа',uk:'Манна крупа / Пшенична крупа',pl:'Kasza manna / pszenna',en:'Semolina / Wheat Groats',de:'Weizengrieß'}},
+{id:'g22',cat:'gr',k:365,p:7.5,f:1.0,c:81.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:0,lfat:1,lsod:0,cook:0,n:{ru:'Кукурузные хлопья без сахара',uk:'Кукурудзяні пластівці без цукру',pl:'Płatki kukurydziane bez cukru',en:'Unsweetened Corn Flakes',de:'Ungesüßte Cornflakes'}},
 {id:'g23',cat:'gr',k:330,p:13.0,f:2.5,c:65.0,r:2.3,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Макароны цельнозерновые',uk:'Макарони цільнозернові',pl:'Makaron pełnoziarnisty',en:'Whole Wheat Pasta',de:'Vollkornnudeln'}},
 {id:'g24',cat:'gr',k:360,p:12.0,f:1.8,c:73.0,r:2.3,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Ньокки картофельные',uk:'Ньокі картопляні',pl:'Kopytka / Gnocchi',en:'Potato Gnocchi',de:'Kartoffel-Gnocchi'}},
 {id:'m21',cat:'mt',k:145,p:21.0,f:6.5,c:0,r:.75,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Утиная грудка без кожи',uk:'Качина грудка без шкіри',pl:'Pierś z kaczki bez skóry',en:'Skinless Duck Breast',de:'Entenbrust ohne Haut'}},
