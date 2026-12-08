@@ -3441,7 +3441,7 @@ function injectSmartSnackBtn(){
 var trec=document.getElementById('trec');
 if(!trec||!trec.parentNode)return;
 var old=document.getElementById('smart_snack_btn');if(old)old.remove();
-var c=C(),d=D(),B=calcBase(c),lg=G.lang||'ru';
+var c=C(),d=D(),B=getBase(c),lg=G.lang||'ru';
 var totTarget=(B.baseC||2000)+(d.akcal||0);
 var curK=(d.items||new Array()).reduce(function(s,x){return s+(x.k||0)},0);
 var gap=Math.round(totTarget-curK);
