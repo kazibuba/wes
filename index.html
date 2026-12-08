@@ -825,6 +825,28 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 </div>
 </div>
 </div>
+<div class="modal" id="modshop" onclick="if(event.target===this)closeShopModal()">
+<div class="sheet">
+<div class="mhead">
+<button type="button" class="btn br" style="flex:0 0 85px;padding:8px" onclick="closeShopModal()" id="shopcan">Закрыть</button>
+<b id="shoptit">🛒 Список покупок</b>
+<button type="button" class="btn bmut" style="flex:0 0 85px;padding:8px;font-size:12px" onclick="copyShopList()" id="shopcp">📋 Текст</button>
+</div>
+<div class="mbody">
+<div class="fld">
+<label id="shop_per_lbl">Выберите недели и дни недели для закупки:</label>
+<div class="seg" style="margin-bottom:8px" id="shop_wks">
+<button type="button" class="act" onclick="toggleShopWeek(0)">Нед 1</button>
+<button type="button" onclick="toggleShopWeek(1)">Нед 2</button>
+<button type="button" onclick="toggleShopWeek(2)">Нед 3</button>
+<button type="button" onclick="toggleShopWeek(3)">Нед 4</button>
+</div>
+<div class="cp-days" id="shop_days"></div>
+</div>
+<div id="shop_list_box"></div>
+</div>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 var SUPABASE_URL=(typeof window!=='undefined'&&window.VITE_SUPABASE_URL)||('https://'+'bjjojkljwpdmckrdsrsn'+'.supabase.co');
