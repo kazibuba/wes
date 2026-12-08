@@ -318,6 +318,15 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 </div>
 </div>
 <div id="tab_plan" class="hide">
+<div class="row" style="margin-bottom:8px;gap:6px">
+<div class="seg" id="wk_sel" style="flex:1">
+<button type="button" class="act" onclick="setWeekIdx(0)" id="wk_b0">Нед 1</button>
+<button type="button" onclick="setWeekIdx(1)" id="wk_b1">Нед 2</button>
+<button type="button" onclick="setWeekIdx(2)" id="wk_b2">Нед 3</button>
+<button type="button" onclick="setWeekIdx(3)" id="wk_b3">Нед 4</button>
+</div>
+<button type="button" class="btn bw" style="flex:0 0 auto;padding:8px 12px;font-size:12px" onclick="openShopModal()" id="bshop">🛒 Корзина</button>
+</div>
 <div class="days" id="wstrip"></div>
 <div data-tour-step="2">
 <div class="act-day-card" id="act_today_card">
