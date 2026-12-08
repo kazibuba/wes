@@ -3653,7 +3653,7 @@ pushRec(cur.id);
 var newItem={nm:nm,gr:cur.gr,k:cur.k,p:cur.p,f:cur.f,c:cur.c,eaten:eatSt,mealType:curMeal||'br'};
 C().week[di].items.push(newItem);
 C().week[di].isActivityConfirmed=true;
-sessionAddedItems.push({di:di,item:newItem});
+sessionAddedItems.push({di:di,meal:curMeal,item:newItem});
 sv();rnd();updMRem();rndRecChips();rndSession();
 document.getElementById('isearch').value='';document.getElementById('sres').classList.add('hide');
 if(c==='new'){
