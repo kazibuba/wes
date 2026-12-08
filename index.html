@@ -2886,7 +2886,7 @@ nav(G.curTab);
 for(var i=0;i<4;i++){var nt=document.getElementById(new Array('nt_today','nt_plan','nt_prog','nt_prof')[i]);if(nt)nt.innerText=L.nav[i]}
 var sc=document.getElementById('scl');sc.innerHTML='';
 G.clients.forEach(function(cl){var o=document.createElement('option');o.value=cl.id;o.innerText=cl.name;if(cl.id===G.curId)o.selected=true;sc.appendChild(o)});
-rndCloudCard();
+rndCloudCard();rndNotif();
 var sb=document.getElementById('prof_setup_banner');if(sb)sb.innerText=L.setupBanner;
 var B=getBase(c),baseC=B.baseC,ak=dayObj.akcal||0,totC=baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.round((ak*0.22)/9);
 var baseCa=B.nC,totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
@@ -3374,8 +3374,8 @@ leftK-=Math.round(it.k*m);
 sv();rnd();
 }
 function injectSmartSnackBtn(){
-var trec=document.getElementById('trec');
-if(!trec||!trec.parentNode)return;
+var host=document.getElementById('act_today_card');
+if(!host)return;
 var old=document.getElementById('smart_snack_btn');if(old)old.remove();
 var c=C(),d=D(),B=getBase(c),lg=G.lang||'ru';
 var totTarget=(B.baseC||2000)+(d.akcal||0);
@@ -3383,10 +3383,10 @@ var curK=(d.items||new Array()).reduce(function(s,x){return s+(x.k||0)},0);
 var gap=Math.round(totTarget-curK);
 if(gap<100||!(d.items&&d.items.length))return;
 var btn=document.createElement('button');btn.id='smart_snack_btn';btn.type='button';
-btn.style.cssText='margin-top:8px;margin-left:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(52,199,89,0.5);background:rgba(52,199,89,0.18);color:#34c759;font-size:12px;font-weight:700;cursor:pointer';
+btn.style.cssText='margin-top:8px;width:100%;padding:7px 12px;border-radius:10px;border:1px solid rgba(52,199,89,0.5);background:rgba(52,199,89,0.18);color:#34c759;font-size:12px;font-weight:700;cursor:pointer';
 btn.innerText=(lg==='en'?'⚡ Add snack (+'+gap+' kcal)':lg==='pl'?'⚡ Dodaj przekąskę (+'+gap+' kcal)':lg==='uk'?'⚡ Додати перекус (+'+gap+' ккал)':'⚡ Добавить перекус (+'+gap+' ккал)');
 btn.onclick=function(){addExtraSnackForGap(gap)};
-trec.parentNode.appendChild(btn);
+host.appendChild(btn);
 }
 function addA(){
 var d=D();
