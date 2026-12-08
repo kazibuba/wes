@@ -505,8 +505,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 <label id="lbfmode">Расчёт состава тела (% жира)</label>
 <div class="seg" style="margin-bottom:6px">
 <button type="button" class="act" onclick="setBFM('std')" id="bfm1">Стандарт</button>
-<button type="button" class="setBFM('fig')" id="bfm2">По фигуре</button>
-<button type="button" class="setBFM('pro')" id="bfm3">Точный</button>
+<button type="button" onclick="setBFM('fig')" id="bfm2">По фигуре</button>
+<button type="button" onclick="setBFM('pro')" id="bfm3">Точный</button>
 </div>
 <div id="bf_fig_box" class="hide">
 <div class="bfwrap">
@@ -518,7 +518,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 <div id="bf_pro_box" class="hide">
 <div class="seg" style="margin:6px 0 8px">
 <button type="button" class="act" onclick="setProM('man')" id="prm1">Ввести % вручную</button>
-<button type="button" class="setProM('tape')" id="prm2">По замерам (ВМС США)</button>
+<button type="button" onclick="setProM('tape')" id="prm2">По замерам (ВМС США)</button>
 </div>
 <div id="pro_man_box">
 <div class="row"><label id="lmanbf" style="margin:0">% жира в организме</label><b id="vmanbf">15%</b></div>
