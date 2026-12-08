@@ -2434,11 +2434,11 @@ if(entry.items.length>0){
   if(dk!==0){
     var topK=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
     topK.k=Math.max(0,(Number(topK.k)||0)+dk);
-  }
-}
+    }
   }
 });
-auPlans.push(weekPlan);
+}
+ansPlans.push(weekPlan);
 var sample=weekPlan[0].items;
 var sk=0,sP=0,sF=0,sC=0;
 sample.forEach(function(x){
