@@ -2303,12 +2303,12 @@ var ak=dy.akcal||0,totC=B.baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.
 var totCa=(c.diet==='lc'||c.diet==='keto')?50:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
 var dt=c.diet||'st',isKeto=(dt==='keto'||dt==='lc'),noCk=(vIdx%3)===1;
 var slots=new Array();
-var favList=Array.isArray(c.favs)?c.favs:[];
-if(c.onlyFav&&favList.length>0){
+var favList=Array.isArray(c.favFoods)?c.favFoods:(Array.isArray(c.favs)?c.favs:[]);
+if((c.onlyFavFoods||c.onlyFav)&&favList.length>0){
 var favObjs=favList.map(function(id){return byId(id)}).filter(Boolean);
 var isDairySweet=function(it){return it.cat==='da'||it.cat==='fr'||it.cat==='sw'||it.id==='g5'||it.id==='g6'||it.id==='g10'||it.id==='g11'};
 var isMainProt=function(it){return it.cat==='mt'||it.cat==='sf'||it.cat==='pb'||it.id==='d1'||it.id==='d4'};
-var isMainSide=function(it){return it.cat==='gr'||it.id==='v12'||it.cat==='br'};
+var isMainSide=function(it){return it.cat==='gr'||it.id==='v12'||it.cat==='bk'};
 var brItems=favObjs.filter(isDairySweet);
 var protItems=favObjs.filter(isMainProt);
 var sideItems=favObjs.filter(isMainSide);
@@ -2753,9 +2753,9 @@ sv();rnd();closeCpModal();showToast(L.cpDone);
 function cpPlan(mode){
 var L=T[G.lang]||T.ru,c=C(),B=getBase(c),txt='';
 if(mode==='day'){
-var dy=D(),ak=dy.akcal||0,totC=B.baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.round((ak*0.22)/9),totCa=(c.diet==='lc'||c.diet==='keto')?50:B.nC?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4),pC=0,pP=0,pF=0,pC=0;
+var dy=D(),ak=dy.akcal||0,totC=B.baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.round((ak*0.22)/9),totCa=(c.diet==='lc'||c.diet==='keto')?50:B.nC?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4),pCal=0,pP=0,pF=0,pC=0;
 txt+='📋 '+c.name+' — '+L.exd+' ('+L.daysf[c.day]+')\n';
-txt+=L.exne+' '+totC+' '+L.kc+' ('+L.bju[0]+':'+nP+L.g+' / '+L.bju[1]+':'+nF+L.g+' / '+L.bju[2]+':'+totCa+L.g+')\n';
+txt+=L.exn+' '+totC+' '+L.kc+' ('+L.bju[0]+':'+nP+L.g+' / '+L.bju[1]+':'+nF+L.g+' / '+L.bju[2]+':'+totCa+L.g+')\n';
 txt+='💧 '+L.exwtr+' '+(dayWaterGoal(B,dy)/1000).toFixed(1)+' '+L.l+' | 😴 '+L.exslp+' '+B.sMin.toFixed(1)+'–'+B.sMax.toFixed(1)+' '+L.slph+'\n\n';
 if(dy.items.length===0){txt+=L.exemp+'\n'}
 else{dy.items.forEach(function(it,ix){pCal+=it.k;pP+=it.p;pF+=it.f;pC+=it.c;txt+=(ix+1)+'. ['+mealTitleById(L,it.mealType)+'] '+it.nm+' — '+it.gr+L.g+' ('+it.k+' '+L.kc+', '+L.bju[0]+':'+it.p+' '+L.bju[1]+':'+it.f+' '+L.bju[2]+':'+it.c+')\n'});
@@ -2792,16 +2792,16 @@ if(mode==='carb')return pool.filter(function(x){return x.c>=18}).sort(function(a
 return new Array();
 }
 function rndTodayWeighBanner(){
-var anchor=document.getElementById('supps_today_card');
+var anchor=document.getElementById('supp_today_card');
 if(!anchor||!anchor.parentNode)return;
-var c=C(),lg=G.lang||'ru',wlog=Array.isArray(c.wlog)?c.wlog:[];
+var c=C(),lg=G.lang||'ru',wlog=Array.isArray(c.wLog)?c.wLog:[];
 var now=new Date(),todayMid=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
 var daysDiff=999;
 if(wlog.length>0){
 var last=wlog[wlog.length-1];
-var parts=String(last.dt||'').split('.');
+var parts=String(last.date||'').split('-');
 if(parts.length===3){
-var dObj=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
+var dObj=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
 if(!isNaN(dObj.getTime()))daysDiff=Math.floor((todayMid-dObj.getTime())/86400000);
 }
 }
@@ -2810,22 +2810,35 @@ if(daysDiff<2){if(box)box.remove();return;}
 if(!box){
 box=document.createElement('div');
 box.id='today_weigh_banner';
-box.style.cssText='background:linear-gradient(135deg,rgba(191,90,242,.16),rgba(10,132,255,.12));border:1px solid rgba(191,90,242,.4);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px';
+box.style.cssText='background:linear-gradient(135deg,rgba(191,90,242,.16),rgba(10,132,255,.12));border:1px solid rgba(191,90,242,.4);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px';
 anchor.parentNode.insertBefore(box,anchor);
 }
 var tit=lg==='en'?'⚖️ Time to weigh in':lg==='pl'?'⚖️ Czas na ważenie':lg==='uk'?'⚖️ Час зважитися':'⚖️ Пора взвеситься';
 var sub=wlog.length===0?(lg==='en'?'Log morning weight to keep macros accurate':lg==='pl'?'Zapisz wagę rano, aby przeliczyć makro':lg==='uk'?'Запишіть вагу натще для точного КБЖВ':'Запишите вес натощак для точного КБЖВ'):(lg==='en'?'Last weigh-in: '+daysDiff+'d ago · updates macros':lg==='pl'?'Ostatni pomiar: '+daysDiff+' dni temu · przelicza makro':lg==='uk'?'Останній замір: '+daysDiff+' дн. тому · оновить КБЖВ':'Последний замер: '+daysDiff+' дн. назад · обновит КБЖВ');
 var btnTxt=lg==='en'?'Save':lg==='pl'?'Zapisz':lg==='uk'?'Записати':'Записать';
-box.innerHTML='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#fff">'+tit+'</div><div style="font-size:11px;color:#a1a1aa;margin-top:2px;line-height:1.3">'+sub+'</div></div><div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><input id="td_w_inp" type="number" step="0.1" inputmode="decimal" placeholder="'+c.wt+'" style="width:66px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:700;text-align:center"><button id="td_w_btn" type="button" style="background:#bf5af2;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">'+btnTxt+'</button></div>';
-document.getElementById('td_w_btn').onclick=function(){
-var val=parseFloat(String(document.getElementById('td_w_inp').value||'').replace(',','.'));
+box.innerHTML='';
+var left=document.createElement('div');left.style.cssText='flex:1;min-width:0';
+var tDiv=document.createElement('div');tDiv.style.cssText='font-size:12px;font-weight:700';tDiv.innerText=tit;
+var sDiv=document.createElement('div');sDiv.style.cssText='font-size:10px;color:var(--sec);margin-top:1px;line-height:1.25';sDiv.innerText=sub;
+left.appendChild(tDiv);left.appendChild(sDiv);
+var right=document.createElement('div');right.style.cssText='display:flex;align-items:center;gap:5px;flex:0 0 auto';
+var inp=document.createElement('input');inp.id='td_w_inp';inp.type='number';inp.step='0.1';inp.inputMode='decimal';inp.placeholder=c.weight;
+inp.style.cssText='width:60px;padding:6px;border-radius:8px;font-size:13px;font-weight:700;text-align:center';
+var btn=document.createElement('button');btn.id='td_w_btn';btn.type='button';btn.className='btn bp';
+btn.style.cssText='flex:0 0 auto;padding:6px 10px;font-size:11.5px';btn.innerText=btnTxt;
+right.appendChild(inp);right.appendChild(btn);
+box.appendChild(left);box.appendChild(right);
+btn.onclick=function(){
+var val=parseFloat(String(inp.value||'').replace(',','.'));
 if(!val||val<30||val>350)return;
-var pw=document.getElementById('w_inp');
-if(pw){pw.value=val;if(typeof addW==='function')addW();}
-else{c.wt=val;sv();rnd();}
+document.getElementById('iwcur').value=val;
+logW();
 var nb=getBase(C()),nd=D();
 var newK=nb.baseC+(nd.akcal||0);
 var okMsg=lg==='en'?'Weight saved: '+val+' kg · New goal: '+newK+' kcal':lg==='pl'?'Waga zapisana: '+val+' kg · Nowy cel: '+newK+' kcal':lg==='uk'?'Вагу записано: '+val+' кг · Нова норма: '+newK+' ккал':'Вес записан: '+val+' кг · Новая норма: '+newK+' ккал';
+showToast(okMsg);
+};
+}
 showToast(okMsg);
 };
 }
