@@ -4081,6 +4081,14 @@ window.setWeekIdx=function(wIdx){
 var c=C();ensureMonthData(c);c.weekIdx=wIdx;c.week=c.month[wIdx];sv();rnd();
 };
 
+var _origNav=nav;
+window.nav=function(t){
+if(t==='today'){
+var c=C();ensureMonthData(c);c.weekIdx=0;c.week=c.month[0];
+}
+_origNav(t);
+};
+
 var _origRnd=rnd;
 window.rnd=function(){
 _origRnd();
@@ -4092,6 +4100,8 @@ if(b){b.classList.toggle('act',i===c.weekIdx);b.innerText=wLbl+(i+1)}
 }
 var bs=document.getElementById('bshop');
 if(bs)bs.innerText=lg==='en'?'🛒 Cart':lg==='pl'?'🛒 Koszyk':lg==='uk'?'🛒 Кошик':'🛒 Корзина';
+var a3=document.getElementById('aup3');
+if(a3)a3.innerText=lg==='en'?'Month (28d)':lg==='pl'?'Miesiąc (28 dni)':lg==='uk'?'На місяць (28 дн.)':'На месяц (28 дн.)';
 };
 
 var _origBuildOneDayMenu=buildOneDayMenu;
