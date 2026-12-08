@@ -3727,7 +3727,8 @@ var nid='u'+Date.now(),savedIngs=(newMode==='rec'&&recIngs.length)?recIngs.map(f
 if(!cur||!cur.id||!nm||cur.gr<=0)return;
 pushRec(cur.id);
 }
-var newItem={nm:nm,gr:cur.gr,k:cur.k,p:cur.p,f:cur.f,c:cur.c,eaten:eatSt,mealType:curMeal||'br'};
+var lastCust=(c==='new'&&G.cust[0])?G.cust[0].id:(c!=='new'&&cur&&cur.id?cur.id:null);
+var newItem={nm:nm,gr:cur.gr,k:cur.k,p:cur.p,f:cur.f,c:cur.c,eaten:eatSt,mealType:curMeal||'br',custId:lastCust};
 C().week[di].items.push(newItem);
 C().week[di].isActivityConfirmed=true;
 sessionAddedItems.push({di:di,meal:curMeal,item:newItem});
