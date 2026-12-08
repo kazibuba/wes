@@ -3560,8 +3560,8 @@ getMealDefs(L).forEach(function(m){
 var b=document.createElement('button');b.type='button';b.className='chip'+(curMeal===m.id?' act':'');b.innerText=m.name;
 b.onclick=function(){curMeal=m.id;rndMealChips();rndSession()};box.appendChild(b);
 });
-}
-addB.onclick=function(){var nm=prompt(L.mprompt,'');if(!nm||!nm.trim())return;var id='cm'+Date.now();G.customMeals.push({id:id,name:nm.trim()});curMeal=id;sv();rndMealChips()};
+var addB=document.createElement('button');addB.type='button';addB.className='chip';addB.innerText='+';
+addB.onclick=function(){var nm=prompt(L.mprompt,'');if(!nm||!nm.trim())return;var id='cm_'+Date.now();G.customMeals.push({id:id,name:nm.trim()});curMeal=id;sv();rndMealChips();rndSession()};
 box.appendChild(addB);
 }
 function openM(mealId,filterMode){
