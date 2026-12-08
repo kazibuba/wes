@@ -630,7 +630,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 </div>
 <div class="srow">
 <input type="text" id="isearch" oninput="onSearch()" placeholder="Поиск продукта...">
-<button type="button" class="btn-cust-top" onclick="openCustomTab()" id="bcusttop">+ Свой продукт</button>
+<button type="button" class="btn-cust-top" onclick="openCustomTab()" id="bcusttop" style="background:#16a34a;color:#fff;border-color:#22c55e;font-weight:700">+ Свой продукт</button>
 </div>
 <div id="recchips" class="chips hide"></div>
 <div id="sres" class="sres hide"></div>
@@ -3531,7 +3531,7 @@ function rndSession(){
 var L=T[G.lang]||T.ru,box=document.getElementById('sessbox'),list=document.getElementById('sesslist'),can=document.getElementById('mcan');
 if(sessionAddedItems.length===0){box.classList.add('hide');can.innerText=L.cn;can.classList.remove('btn-done-top');return}
 can.innerText=L.done;can.classList.add('btn-done-top');
-var curList=[];sessionAddedItems.forEach(function(entry,ix){if(entry.mealType===curMeal)curList.push({entry:entry,ix:ix})});
+var curList=[];sessionAddedItems.forEach(function(entry,ix){var mId=entry.meal||entry.mealType||(entry.item&&entry.item.meal);if(mId===curMeal)curList.push({entry:entry,ix:ix})});
 if(curList.length===0){box.classList.add('hide');return}
 box.classList.remove('hide');
 var totK=0;curList.forEach(function(x){totK+=x.entry.item.k});
