@@ -2839,22 +2839,6 @@ var okMsg=lg==='en'?'Weight saved: '+val+' kg · New goal: '+newK+' kcal':lg==='
 showToast(okMsg);
 };
 }
-right.appendChild(inp);right.appendChild(btn);
-box.appendChild(left);box.appendChild(right);
-btn.onclick=function(){
-var val=parseFloat(String(inp.value||'').replace(',','.'));
-if(!val||val<30||val>350)return;
-document.getElementById('iwcur').value=val;
-logW();
-var nb=getBase(C()),nd=D();
-var newK=nb.baseC+(nd.akcal||0);
-var okMsg=lg==='en'?'Weight saved: '+val+' kg · New goal: '+newK+' kcal':lg==='pl'?'Waga zapisana: '+val+' kg · Nowy cel: '+newK+' kcal':lg==='uk'?'Вагу записано: '+val+' кг · Нова норма: '+newK+' ккал':'Вес записан: '+val+' кг · Новая норма: '+newK+' ккал';
-showToast(okMsg);
-};
-}
-showToast(okMsg);
-};
-}
 function rndTodaySupps(L,c,dayObj){
 rndTodayWeighBanner();
 var card=document.getElementById('supp_today_card'),box=document.getElementById('supp_today_groups');
