@@ -3856,9 +3856,276 @@ scheduleMidnightReset();
 initSupabaseAuth();
 autoRoll();rnd();checkReminders();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&cloudUser)pushToCloudNow()});
+
+(function(){
+var EXTRA_DB=[
+{id:'g21',cat:'gr',k:334,p:11.5,f:2.0,c:67.0,r:2.5,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Полба (спельта)',uk:'Полба (спельта)',pl:'Orkisz (kasza)',en:'Spelt',de:'Dinkel'}},
+{id:'g22',cat:'gr',k:354,p:10.0,f:1.0,c:75.0,r:2.4,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Сорго шлифованное',uk:'Сорго',pl:'Sorgo',en:'Sorghum',de:'Sorghum'}},
+{id:'g23',cat:'gr',k:330,p:13.0,f:2.5,c:65.0,r:2.3,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Макароны цельнозерновые',uk:'Макарони цільнозернові',pl:'Makaron pełnoziarnisty',en:'Whole Wheat Pasta',de:'Vollkornnudeln'}},
+{id:'g24',cat:'gr',k:360,p:12.0,f:1.8,c:73.0,r:2.3,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Ньокки картофельные',uk:'Ньокі картопляні',pl:'Kopytka / Gnocchi',en:'Potato Gnocchi',de:'Kartoffel-Gnocchi'}},
+{id:'m21',cat:'mt',k:145,p:21.0,f:6.5,c:0,r:.75,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Утиная грудка без кожи',uk:'Качина грудка без шкіри',pl:'Pierś z kaczki bez skóry',en:'Skinless Duck Breast',de:'Entenbrust ohne Haut'}},
+{id:'m22',cat:'mt',k:165,p:20.0,f:9.0,c:0,r:.75,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:0,lsod:1,cook:1,n:{ru:'Баранина (вырезка)',uk:'Баранина (вирізка)',pl:'Polędwica jagnięca',en:'Lamb Loin',de:'Lammfilet'}},
+{id:'m23',cat:'mt',k:135,p:19.0,f:6.0,c:0,r:.75,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Язык говяжий отварной',uk:'Язик яловичий відварний',pl:'Ozór wołowy gotowany',en:'Boiled Beef Tongue',de:'Rinderzunge gekocht'}},
+{id:'s15',cat:'sf',k:98,p:20.5,f:1.5,c:0,r:.8,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Судак / Щука (филе)',uk:'Судак / Щука (філе)',pl:'Sandacz / Szczupak',en:'Pike-Perch / Zander',de:'Zanderfilet'}},
+{id:'s16',cat:'sf',k:90,p:18.0,f:1.2,c:1.5,r:.75,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Осьминог / Гребешок морской',uk:'Восьминіг / Гребінець',pl:'Ośmiornica / Przegrzebki',en:'Octopus / Scallops',de:'Oktopus / Jakobsmuscheln'}},
+{id:'s17',cat:'sf',k:168,p:19.0,f:10.0,c:0,r:.82,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Карп / Лещ',uk:'Короп / Лящ',pl:'Karp / Leszcz',en:'Carp / Bream',de:'Karpfen'}},
+{id:'d24',cat:'da',k:98,p:11.0,f:4.3,c:3.4,r:1,vg:1,vn:0,gf:1,lf:0,lgi:1,lfat:1,lsod:0,n:{ru:'Зернёный творог (Cottage Cheese)',uk:'Зернистий сир',pl:'Serek wiejski',en:'Cottage Cheese',de:'Körniger Frischkäse'}},
+{id:'d25',cat:'da',k:174,p:11.2,f:13.0,c:3.0,r:1,vg:1,vn:0,gf:1,lf:0,lgi:1,lfat:0,lsod:1,n:{ru:'Рикотта',uk:'Рікота',pl:'Ricotta',en:'Ricotta Cheese',de:'Ricotta'}},
+{id:'d26',cat:'da',k:61,p:3.4,f:3.2,c:4.7,r:1,vg:1,vn:0,gf:1,lf:0,lgi:1,lfat:1,lsod:1,n:{ru:'Ряженка / Варенец 3.2%',uk:'Ряжанка 3.2%',pl:'Maślanka / Zsiadłe mleko',en:'Baked Fermented Milk',de:'Buttermilch / Dickmilch'}},
+{id:'v16',cat:'vg',k:43,p:1.1,f:0.1,c:9.6,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Свёкла',uk:'Буряк',pl:'Burak ćwikłowy',en:'Beetroot',de:'Rote Bete'}},
+{id:'v17',cat:'vg',k:26,p:1.0,f:0.1,c:4.4,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Тыква',uk:'Гарбуз',pl:'Dynia',en:'Pumpkin',de:'Kürbis'}},
+{id:'v18',cat:'vg',k:25,p:1.2,f:0.2,c:4.5,r:.85,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Баклажан',uk:'Баклажан',pl:'Bakłażan',en:'Eggplant / Aubergine',de:'Aubergine'}},
+{id:'v19',cat:'vg',k:20,p:2.2,f:0.2,c:2.2,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Спаржа зелёная',uk:'Спаржа зелена',pl:'Szparagi zielone',en:'Green Asparagus',de:'Grüner Spargel'}},
+{id:'v20',cat:'vg',k:31,p:1.8,f:0.1,c:5.5,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Фасоль стручковая',uk:'Квасоля стручкова',pl:'Fasolka szparagowa',en:'Green Beans',de:'Grüne Bohnen'}},
+{id:'f13',cat:'fr',k:50,p:0.4,f:0.2,c:12.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Вишня / Черешня',uk:'Вишня / Черешня',pl:'Wiśnie / Czereśnie',en:'Cherries',de:'Kirschen'}},
+{id:'f14',cat:'fr',k:46,p:0.9,f:0.1,c:11.3,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Персик / Нектарин',uk:'Персик / Нектарин',pl:'Brzoskwinia / Nektarynka',en:'Peach / Nectarine',de:'Pfirsich / Nektarine'}},
+{id:'f15',cat:'fr',k:42,p:0.7,f:0.1,c:10.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Грейпфрут / Помело',uk:'Грейпфрут / Помело',pl:'Grejpfrut / Pomelo',en:'Grapefruit / Pomelo',de:'Grapefruit / Pomelo'}},
+{id:'b9',cat:'bk',k:250,p:9.0,f:2.0,c:48.0,r:1,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:0,n:{ru:'Хлеб на закваске (Sourdough)',uk:'Хліб на заквасці',pl:'Chleb na zakwasie',en:'Sourdough Bread',de:'Sauerteigbrot'}},
+{id:'sw14',cat:'sw',k:576,p:21.0,f:49.0,c:21.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Фисташки',uk:'Фісташки',pl:'Pistacje',en:'Pistachios',de:'Pistazien'}},
+{id:'sc9',cat:'sc',k:140,p:2.0,f:10.0,c:10.0,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:0,lsod:0,n:{ru:'Соус Песто / Горчица дижонская',uk:'Соус Песто / Гірчиця',pl:'Sos Pesto / Musztarda',en:'Pesto / Dijon Mustard',de:'Pesto / Senf'}}
+];
+DB=DB.concat(EXTRA_DB);
+
+window.RECIPES=[
+{id:'r_syrniki',meal:'br',reg:['ru','uk','pl'],n:{ru:'🍳 Сырники с греческим йогуртом и ягодами',uk:'🍳 Сирники з грецьким йогуртом та ягодами',pl:'🍳 Serniczki z patelni z jogurtem i owocami',en:'🍳 Cottage Cheese Pancakes (Syrniki)',de:'🍳 Quarkpfannkuchen (Syrniki)'},ings:[{id:'d6',gr:180},{id:'d1',gr:55},{id:'g5',gr:25},{id:'d9',gr:50},{id:'f8',gr:40}]},
+{id:'r_buckwheat_mush',meal:'lu',reg:['ru','uk','pl'],n:{ru:'🍲 Гречка по-купечески с курицей и грибами',uk:'🍲 Гречка по-купецьки з куркою та грибами',pl:'🍲 Kasza gryczana z kurczakiem i pieczarkami',en:'🍲 Buckwheat with Chicken & Mushrooms',de:'🍲 Buchweizen mit Hähnchen & Champignons'},ings:[{id:'g1',gr:80},{id:'m1',gr:140},{id:'v11',gr:80},{id:'sc1',gr:7}]},
+{id:'r_borscht_chicken',meal:'lu',reg:['uk','ru','pl'],n:{ru:'🥣 Борщ с куриным филе и сметаной',uk:'🥣 Борщ з курячим філе та сметаною',pl:'🥣 Barszcz ukraiński z kurczakiem i śmietaną',en:'🥣 Chicken Borscht with Sour Cream',de:'🥣 Borschtsch mit Hähnchen & Schmand'},ings:[{id:'v14',gr:300},{id:'m1',gr:120},{id:'d22',gr:25},{id:'b3',gr:40}]},
+{id:'r_zurek',meal:'lu',reg:['pl','de'],n:{ru:'🥣 Польский журек с яйцом и постной ветчиной',uk:'🥣 Польський журек з яйцем та шинкою',pl:'🥣 Żurek staropolski z jajkiem i chudą szynką',en:'🥣 Polish Sour Rye Soup (Żurek)',de:'🥣 Polnische Sauermehlsuppe (Żurek)'},ings:[{id:'b3',gr:60},{id:'d1',gr:110},{id:'m14',gr:100},{id:'v1',gr:100}]},
+{id:'r_placki',meal:'di',reg:['pl','uk','ru'],n:{ru:'🥞 Запечённые драники с лососем и творогом',uk:'🥞 Деруни запечені з лососем та сиром',pl:'🥞 Placki ziemniaczane z piekarnika z łososiem i twarożkiem',en:'🥞 Baked Potato Pancakes with Salmon',de:'🥞 Gebackene Kartoffelpuffer mit Lachs'},ings:[{id:'v1',gr:180},{id:'s12',gr:70},{id:'d5',gr:80},{id:'d1',gr:55}]},
+{id:'r_proats',meal:'br',reg:['en','de','pl'],n:{ru:'🥣 Протеиновая овсянка с бананом и арахисовой пастой',uk:'🥣 Протеїнова вівсянка з бананом та арахісовою пастою',pl:'🥣 Owsianka białkowa z bananem i masłem orzechowym',en:'🥣 Protein Oatmeal (Proats) with Banana & PB',de:'🥣 Protein-Porridge mit Banane & Erdnussbutter'},ings:[{id:'g5',gr:70},{id:'sp1',gr:30},{id:'f1',gr:100},{id:'sw5',gr:15}]},
+{id:'r_salmon_bowl',meal:'di',reg:['en','de','pl','ru','uk'],n:{ru:'🥗 Боул с запечённым лососем, киноа и авокадо',uk:'🥗 Боул із запеченим лососем, кіноа та авокадо',pl:'🥗 Bowl z pieczonym łososiem, komosą i awokado',en:'🥗 Baked Salmon, Quinoa & Avocado Bowl',de:'🥗 Lachs-Quinoa-Avocado-Bowl'},ings:[{id:'s1',gr:130},{id:'g11',gr:65},{id:'v13',gr:50},{id:'v3',gr:100}]},
+{id:'r_shakshuka',meal:'br',reg:['en','de','ru','uk','pl'],n:{ru:'🍳 Шакшука (яйца в томатах) с цельнозерновым хлебом',uk:'🍳 Шакшука (яйця в томатах) з цільнозерновим хлібом',pl:'🍳 Szakszuka z pomidorami i chlebem pełnoziarnistym',en:'🍳 Shakshuka Eggs with Whole Grain Toast',de:'🍳 Shakshuka mit Vollkornbrot'},ings:[{id:'d1',gr:165},{id:'v4',gr:180},{id:'v8',gr:80},{id:'b2',gr:55}]},
+{id:'r_turkey_pasta',meal:'lu',reg:['en','de','pl','ru','uk'],n:{ru:'🍝 Паста твёрдых сортов с индейкой и шпинатом',uk:'🍝 Паста твердих сортів з індичкою та шпинатом',pl:'🍝 Makaron durum z indykiem i szpinakiem',en:'🍝 Durum Pasta with Turkey & Spinach',de:'🍝 Hartweizenpasta mit Pute & Spinat'},ings:[{id:'g7',gr:80},{id:'m5',gr:140},{id:'v10',gr:70},{id:'d19',gr:15}]}
+];
+
+function calcRecipeMacros(rec){
+var k=0,p=0,f=0,c=0,gr=0;
+rec.ings.forEach(function(item){
+var prod=byId(item.id);if(!prod)return;
+var m=item.gr/100;gr+=item.gr;k+=prod.k*m;p+=prod.p*m;f+=prod.f*m;c+=prod.c*m;
+});
+return{gr:Math.round(gr),k:Math.round(k),p:Math.round(p),f:Math.round(f),c:Math.round(c)};
+}
+
+function getSortedRecipes(mealFilter){
+var lg=G.lang||'ru',cl=C();
+return RECIPES.filter(function(r){
+if(mealFilter&&r.meal!==mealFilter)return false;
+return r.ings.every(function(ig){var p=byId(ig.id);return p&&isItemCompat(p,cl,false)});
+}).sort(function(a,b){
+var aPri=a.reg.indexOf(lg)===0?2:(a.reg.indexOf(lg)!==-1?1:0);
+var bPri=b.reg.indexOf(lg)===0?2:(b.reg.indexOf(lg)!==-1?1:0);
+return bPri-aPri;
+});
+}
+
+function ensureMonthData(c){
+if(!Array.isArray(c.month)||c.month.length!==4){
+c.month=[c.week||mkWeek(),mkWeek(),mkWeek(),mkWeek()];
+}
+if(typeof c.weekIdx!=='number'||c.weekIdx<0||c.weekIdx>3)c.weekIdx=0;
+c.week=c.month[c.weekIdx];
+}
+
+var _origC=C;
+window.C=function(){
+var c=_origC();
+ensureMonthData(c);
+return c;
+};
+
+window.D=function(){
+var c=C();
+if(!Array.isArray(c.week)||c.week.length!==7)c.week=mkWeek();
+if(c.day<0||c.day>6)c.day=todayIdx();
+if(c.weekIdx===0)resetExpiredWeekDays(c);
+var dy=c.week[c.day];
+if(typeof dy.wtime!=='number')dy.wtime=0;
+if(typeof dy.sauna!=='number')dy.sauna=0;
+if(!Array.isArray(dy.takenSupps))dy.takenSupps=[];
+if(typeof dy.isActivityConfirmed!=='boolean')dy.isActivityConfirmed=(dy.steps>0||dy.wmin>0||dy.akcal>0||dy.items.length>0);
+return dy;
+};
+
+window.setWeekIdx=function(wIdx){
+var c=C();ensureMonthData(c);c.weekIdx=wIdx;c.week=c.month[wIdx];sv();rnd();
+};
+var _origRnd=rnd;
+window.rnd=function(){
+_origRnd();
+var c=C(),lg=G.lang||'ru';
+var wLbl=lg==='en'?'Wk ':lg==='pl'?'Tydz ':lg==='uk'?'Тиж ':'Нед ';
+for(var i=0;i<4;i++){
+var b=document.getElementById('wk_b'+i);
+if(b){b.classList.toggle('act',i===c.weekIdx);b.innerText=wLbl+(i+1)}
+}
+var bs=document.getElementById('bshop');
+if(bs)bs.innerText=lg==='en'?'🛒 Cart':lg==='pl'?'🛒 Koszyk':lg==='uk'?'🛒 Кошик':'🛒 Корзина';
+};
+
+var _origOpenM=openM;
+window.openM=function(mealId,filterMode){
+_origOpenM(mealId,filterMode);
+renderRecipeSuggestions();
+};
+
+function renderRecipeSuggestions(){
+var mbody=document.querySelector('#mod .mbody');if(!mbody)return;
+var box=document.getElementById('rec_sug_box');
+if(!box){
+box=document.createElement('div');box.id='rec_sug_box';
+box.style.cssText='margin-bottom:12px;background:rgba(10,132,255,.08);border:1px solid rgba(10,132,255,.25);border-radius:12px;padding:9px 10px';
+var anchor=document.getElementById('prevcard');
+if(anchor)mbody.insertBefore(box,anchor);
+}
+var list=getSortedRecipes(curMeal==='sn'||curMeal==='as'?null:curMeal);
+if(!list.length){box.classList.add('hide');return}
+box.classList.remove('hide');
+var lg=G.lang||'ru';
+var hdr=lg==='en'?'👨‍🍳 Recommended Dishes (Recipes):':lg==='pl'?'👨‍🍳 Polecane dania (Przepisy):':lg==='uk'?'👨‍🍳 Готові страви на цей прийом:':'👨‍🍳 Готовые блюда на этот приём:';
+box.innerHTML='<div style="font-size:11px;font-weight:800;color:var(--blue);margin-bottom:6px">'+hdr+'</div>';
+list.slice(0,4).forEach(function(r){
+var mac=calcRecipeMacros(r);
+var row=document.createElement('div');
+row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:var(--card);border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:12px';
+row.innerHTML='<span style="font-weight:700">'+(r.n[lg]||r.n.ru)+'</span><b style="color:var(--grn);white-space:nowrap">+'+mac.k+' ккал</b>';
+row.onclick=function(){addRecipeToDiary(r)};
+box.appendChild(row);
+});
+}
+
+function addRecipeToDiary(rec){
+var lg=G.lang||'ru',c=C(),di=parseInt(document.getElementById('smday').value,10)||0;
+var mac=calcRecipeMacros(rec);
+var item={nm:(rec.n[lg]||rec.n.ru),gr:mac.gr,k:mac.k,p:mac.p,f:mac.f,c:mac.c,eaten:eatSt,mealType:curMeal||'br',recipeId:rec.id};
+c.week[di].items.push(item);c.week[di].isActivityConfirmed=true;
+sessionAddedItems.push({di:di,meal:curMeal,item:item});
+sv();rnd();updMRem();rndSession();showToast('✓ '+item.nm);
+}
+
+var _origOpenAuto=openAutoModal;
+window.openAutoModal=function(){
+_origOpenAuto();
+var a3=document.getElementById('aup3');if(a3)a3.classList.remove('act');
+};
+
+var _origApplyAuto=applyAutoVar;
+window.applyAutoVar=function(idx){
+var c=C();
+if(auPer==='month'){
+for(var w=0;w<4;w++){
+for(var d=0;d<7;d++){
+var menu=buildOneDayMenu(idx+w*7+d+(window.auSalt||0),c,getBase(c),c.month[w][d]);
+c.month[w][d].items=menu;c.month[w][d].isActivityConfirmed=true;
+}
+}
+c.week=c.month[c.weekIdx];sv();rnd();closeAutoModal();nav('plan');
+showToast('✨ План на месяц (28 дней) сформирован!');return;
+}
+_origApplyAuto(idx);
+};
+
+var shopSelWeeks=Array.of(0);
+var shopSelDays=Array.of(0,1,2,3,4,5,6);
+var shopChecked={};
+
+window.openShopModal=function(){
+shopSelWeeks=Array.of(C().weekIdx||0);
+shopSelDays=Array.of(0,1,2,3,4,5,6);
+rndShopUI();document.getElementById('modshop').classList.add('show');syncModLock();
+};
+window.closeShopModal=function(){document.getElementById('modshop').classList.remove('show');syncModLock()};
+
+window.toggleShopWeek=function(wIdx){
+var pos=shopSelWeeks.indexOf(wIdx);
+if(pos===-1)shopSelWeeks.push(wIdx);
+else if(shopSelWeeks.length>1)shopSelWeeks.splice(pos,1);
+rndShopUI();
+};
+
+function toggleShopDay(dIdx){
+var pos=shopSelDays.indexOf(dIdx);
+if(pos===-1)shopSelDays.push(dIdx);
+else if(shopSelDays.length>1)shopSelDays.splice(pos,1);
+rndShopUI();
+}
+
+function rndShopUI(){
+var L=T[G.lang]||T.ru,c=C();ensureMonthData(c);
+document.querySelectorAll('#shop_wks button').forEach(function(b,i){b.classList.toggle('act',shopSelWeeks.indexOf(i)!==-1)});
+var dBox=document.getElementById('shop_days');dBox.innerHTML='';
+for(var i=0;i<7;i++){
+var b=document.createElement('button');b.type='button';
+b.className='cp-day'+(shopSelDays.indexOf(i)!==-1?' act':'');b.innerText=L.days[i];
+b.onclick=(function(ix){return function(){toggleShopDay(ix)}})(i);
+dBox.appendChild(b);
+}
+buildShoppingList(L,c);
+}
+
+function buildShoppingList(L,c){
+var agg={},lg=G.lang||'ru';
+function addProd(name,cat,gr){
+var cleanName=String(name||'').split('(').shift().split('[').shift().trim();
+var key=cleanName.toLowerCase();
+if(!agg[key])agg[key]={name:cleanName,cat:cat||'oth',gr:0};
+agg[key].gr+=Math.round(gr);
+}
+shopSelWeeks.forEach(function(wIdx){
+var wk=c.month[wIdx];if(!wk)return;
+shopSelDays.forEach(function(dIdx){
+var dy=wk[dIdx];if(!dy||!dy.items)return;
+dy.items.forEach(function(it){
+if(it.recipeId){
+var rec=RECIPES.find(function(r){return r.id===it.recipeId});
+if(rec){rec.ings.forEach(function(ig){var p=byId(ig.id);if(p)addProd(p.n[lg]||p.n.ru,p.cat,ig.gr)});return}
+}
+var dbMatch=allDB().find(function(x){return it.nm&&it.nm.indexOf(prodTitle(x))!==-1});
+addProd(it.nm,dbMatch?dbMatch.cat:'oth',it.gr);
+});
+});
+});
+var box=document.getElementById('shop_list_box');box.innerHTML='';
+var keys=Object.keys(agg);
+if(!keys.length){
+box.innerHTML='<div class="sub" style="text-align:center;padding:16px">В выбранные дни рацион пуст. Сформируйте меню или автоплан.</div>';
+return;
+}
+var byCat={};
+keys.forEach(function(k){var item=agg[k];if(!byCat[item.cat])byCat[item.cat]=Array.of();byCat[item.cat].push(item)});
+for(var cat in byCat){
+var grp=document.createElement('div');grp.className='mgrp';
+var catTitle=(L.cats&&L.cats[cat])?L.cats[cat]:'📦 Прочее';
+grp.innerHTML='<div class="mgrp-tit" style="margin-bottom:6px">'+catTitle+'</div>';
+byCat[cat].forEach(function(prod){
+var isDone=!!shopChecked[prod.name];
+var row=document.createElement('label');row.className='chk-it';
+row.style.cssText='justify-content:space-between;margin-bottom:4px;'+(isDone?'opacity:0.5;text-decoration:line-through':'');
+var wStr=prod.gr>=1000?((prod.gr/1000).toFixed(2)+' кг'):(prod.gr+' г');
+row.innerHTML='<span style="display:flex;align-items:center;gap:8px"><input type="checkbox" '+(isDone?'checked':'')+'><span>'+prod.name+'</span></span><b>'+wStr+'</b>';
+row.querySelector('input').onchange=function(){shopChecked[prod.name]=this.checked;rndShopUI()};
+grp.appendChild(row);
+});
+box.appendChild(grp);
+}
+}
+
+window.copyShopList=function(){
+var lines=Array.of('🛒 Список покупок (FitMacro):');
+document.querySelectorAll('#shop_list_box .chk-it').forEach(function(row){
+var spans=row.querySelectorAll('span span'),b=row.querySelector('b');
+if(spans.length&&b)lines.push('• '+spans.item(0).innerText+' — '+b.innerText);
+});
+var txt=lines.join('\n');
+if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){showToast('📋 Список скопирован!')});
+};
+
+rnd();
+})();
 </script>
 </body>
 </html>
+
 
 
 
