@@ -2157,7 +2157,7 @@ if(bCand&&bCand.c>0){
 var blim=getPortionLimits(bCand);
 var bEx=items.find(function(x){return x.it.id===bCand.id&&x.meal===bMeal});
 if(bEx&&bEx.gr+blim.step<=blim.max){bEx.gr+=blim.step}
-else if(!bEx&&!((c.diet==='keto'||c.diet==='lc')&&bCand.c>15)&&!(isSide(bCand)&&(bMeal==='sn'||bMeal==='as'))&&!hasDupInMeal(bMeal,bCand)){items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((targetC-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
+else if(!bEx&&!((c.diet==='keto'||c.diet==='lc')&&bCand.c>15)&&!(isSide(bCand)&&(bMeal==='sn'||bMeal==='as'))&&!hasDupInMeal(bMeal,bCand)){var realCarbGoal=Math.max(0,(targetC-targetP*4-targetF*9)/4);items.push({it:bCand,meal:bMeal,gr:clampPortion(Math.round(((realCarbGoal-preSt.c)/Math.max(1,bCand.c))*100),blim),role:'carb',lim:blim})}
 }
 }
 for(var fine=0;fine<160;fine++){
@@ -2435,9 +2435,8 @@ if(entry.items.length>0){
     var topK=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
     topK.k=Math.max(0,(Number(topK.k)||0)+dk);
     }
-  }
-});
 }
+});
 ansPlans.push(weekPlan);
 var sample=weekPlan[0].items;
 var sk=0,sP=0,sF=0,sC=0;
