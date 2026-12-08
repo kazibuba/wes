@@ -623,11 +623,11 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:2px 0}
 <div style="flex:0 0 85px"></div>
 </div>
 <div class="mbody">
-<div id="sessbox" class="sessbox hide">
-<div class="sess-hd"><span id="lsess">Добавлено за этот раз</span><span id="vsess">0</span></div>
+<div class="fld"><label id="mmeal">Приём пищи</label><div class="chips" id="mealchips"></div></div>
+<div id="sessbox" class="sessbox hide" style="margin:-4px 0 12px;padding:8px 10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px">
+<div class="sess-hd" style="margin-bottom:4px;font-size:12px;opacity:.75"><span id="lsess">В этот приём пищи</span><span id="vses">0</span></div>
 <div class="sess-list" id="sesslist"></div>
 </div>
-<div class="fld"><label id="mmeall">Приём пищи</label><div class="chips" id="mealchips"></div></div>
 <div class="srow">
 <input type="text" id="isearch" oninput="onSearch()" placeholder="Поиск продукта...">
 <button type="button" class="btn-cust-top" onclick="openCustomTab()" id="bcusttop">+ Свой продукт</button>
@@ -3530,14 +3530,19 @@ function setEat(v,e){eatSt=v;document.querySelectorAll('#seat button').forEach(f
 function rndSession(){
 var L=T[G.lang]||T.ru,box=document.getElementById('sessbox'),list=document.getElementById('sesslist'),can=document.getElementById('mcan');
 if(sessionAddedItems.length===0){box.classList.add('hide');can.innerText=L.cn;can.classList.remove('btn-done-top');return}
-box.classList.remove('hide');can.innerText=L.done;can.classList.add('btn-done-top');
-var totK=0;sessionAddedItems.forEach(function(x){totK+=x.item.k});
-document.getElementById('lsess').innerText=L.sess;document.getElementById('vsess').innerText=sessionAddedItems.length+' · '+totK+' '+L.kc;
+can.innerText=L.done;can.classList.add('btn-done-top');
+var curList=[];sessionAddedItems.forEach(function(entry,ix){if(entry.mealType===curMeal)curList.push({entry:entry,ix:ix})});
+if(curList.length===0){box.classList.add('hide');return}
+box.classList.remove('hide');
+var totK=0;curList.forEach(function(x){totK+=x.entry.item.k});
+document.getElementById('lsess').innerText=mealTitleById(L,curMeal)+':';
+document.getElementById('vses').innerText=curList.length+' · '+totK+' '+L.kc;
 list.innerHTML='';
-sessionAddedItems.forEach(function(entry,ix){
-var row=document.createElement('div');row.className='sess-it';
+curList.forEach(function(obj){
+var entry=obj.entry,ix=obj.ix;
+var row=document.createElement('div');row.className='sess-it';row.style.cssText='padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px';
 var sp=document.createElement('span');sp.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-sp.innerText='['+mealTitleById(L,entry.item.mealType)+'] '+entry.item.nm+' · '+entry.item.gr+L.g+' ('+entry.item.k+' '+L.kc+')';
+sp.innerText=entry.item.nm+' · '+entry.item.gr+L.g+' ('+entry.item.k+' '+L.kc+')';
 var dl=document.createElement('button');dl.type='button';dl.className='fdel';dl.style.padding='0 4px';dl.innerText='✕';
 dl.onclick=(function(idx){return function(){undoSessionItem(idx)}})(ix);
 row.appendChild(sp);row.appendChild(dl);list.appendChild(row);
@@ -3553,9 +3558,9 @@ function rndMealChips(){
 var L=T[G.lang]||T.ru,box=document.getElementById('mealchips');box.innerHTML='';
 getMealDefs(L).forEach(function(m){
 var b=document.createElement('button');b.type='button';b.className='chip'+(curMeal===m.id?' act':'');b.innerText=m.name;
-b.onclick=function(){curMeal=m.id;rndMealChips()};box.appendChild(b);
+b.onclick=function(){curMeal=m.id;rndMealChips();rndSession()};box.appendChild(b);
 });
-var addB=document.createElement('button');addB.type='button';addB.className='chip addm';addB.innerText=L.maddm;
+}
 addB.onclick=function(){var nm=prompt(L.mprompt,'');if(!nm||!nm.trim())return;var id='cm'+Date.now();G.customMeals.push({id:id,name:nm.trim()});curMeal=id;sv();rndMealChips()};
 box.appendChild(addB);
 }
