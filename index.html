@@ -3770,7 +3770,7 @@ if(c==='new'){
 if(newMode==='rec'&&recIngs.length===0)return;
 nm=String(document.getElementById('mnm').value).trim()||(L.defnm+' #'+(G.cust.length+1));
 if(cur.gr<=0)return;
-var nid='u'+Date.now();G.cust.unshift({id:nid,cat:'my',name:nm,k:cur.k100,p:cur.p100,f:cur.f100,c:cur.c100,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1});pushRec(nid);
+var nid='u'+Date.now(),savedIngs=(newMode==='rec'&&recIngs.length)?recIngs.map(function(x){return{id:x.id,gr:x.gr}}):null;G.cust.unshift({id:nid,cat:'my',name:nm,k:cur.k100,p:cur.p100,f:cur.f100,c:cur.c100,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,ings:savedIngs});pushRec(nid);
 }else{
 if(!cur||!cur.id||!nm||cur.gr<=0)return;
 pushRec(cur.id);
