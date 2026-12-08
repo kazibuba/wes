@@ -4030,6 +4030,13 @@ var shopSelDays=Array.of(0,1,2,3,4,5,6);
 var shopChecked={};
 
 window.openShopModal=function(){
+var lg=G.lang||'ru';
+document.getElementById('shopcan').innerText=lg==='en'?'Close':lg==='pl'?'Zamknij':lg==='uk'?'Закрити':'Закрыть';
+document.getElementById('shoptit').innerText=lg==='en'?'🛒 Shopping List':lg==='pl'?'🛒 Lista zakupów':lg==='uk'?'🛒 Список покупок':'🛒 Список покупок';
+document.getElementById('shopcp').innerText=lg==='en'?'📋 Copy':lg==='pl'?'📋 Kopiuj':lg==='uk'?'📋 Текст':'📋 Текст';
+document.getElementById('shop_per_lbl').innerText=lg==='en'?'Select weeks and days to buy for:':lg==='pl'?'Wybierz tygodnie i dni na zakupy:':lg==='uk'?'Оберіть тижні та дні тижня для закупки:':'Выберите недели и дни недели для закупки:';
+var wPrefix=lg==='en'?'Wk ':lg==='pl'?'Tydz ':lg==='uk'?'Тиж ':'Нед ';
+document.querySelectorAll('#shop_wks button').forEach(function(b,i){b.innerText=wPrefix+(i+1)});
 shopSelWeeks=Array.of(C().weekIdx||0);
 shopSelDays=Array.of(0,1,2,3,4,5,6);
 rndShopUI();document.getElementById('modshop').classList.add('show');syncModLock();
