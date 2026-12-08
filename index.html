@@ -2404,7 +2404,8 @@ headEl.appendChild(rb);
 var lgR=G.lang||'ru';
 rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
 }
-document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:(auPer==='month'?'Генерация меню на весь месяц (4 недели / 28 дней) с учётом вашей диеты и нормы.':L.auDescWeek);
+var mDesc=lgR==='en'?'Generates a full 28-day monthly meal plan tailored to your diet and calorie target.':lgR==='pl'?'Generuje jadłospis na cały miesiąc (4 tygodnie / 28 dni) dopasowany do diety i celu.':lgR==='uk'?'Генерація меню на весь місяць (4 тижні / 28 днів) з урахуванням вашої дієти та норми.':'Генерация меню на весь месяц (4 недели / 28 дней) с учётом вашей диеты и нормы.';
+document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:(auPer==='month'?mDesc:L.auDescWeek);
 box.innerHTML='';auPlans=new Array();
 var vNames=L.auVars||T.ru.auVars,mealOrder=new Array('br','lu','as','di','sn');
 for(var v=0;v<3;v++){
