@@ -2345,7 +2345,7 @@ headEl.appendChild(rb);
 var lgR=G.lang||'ru';
 rb.innerText=lgR==='en'?'🔄 Refresh':lgR==='pl'?'🔄 Odśwież':lgR==='uk'?'🔄 Оновити':'🔄 Обновить';
 }
-document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:L.auDescWeek;
+document.getElementById('audesc').innerText=auPer==='day'?L.auDescDay:(auPer==='month'?'Генерация меню на весь месяц (4 недели / 28 дней) с учётом вашей диеты и нормы.':L.auDescWeek);
 box.innerHTML='';auPlans=new Array();
 var vNames=L.auVars||T.ru.auVars,mealOrder=new Array('br','lu','as','di','sn');
 for(var v=0;v<3;v++){
