@@ -4046,13 +4046,15 @@ var g=item.gr*sc,m=g/100;gr+=g;k+=prod.k*m;p+=prod.p*m;f+=prod.f*m;c+=prod.c*m;
 });
 return{gr:Math.round(gr),k:Math.round(k),p:Math.round(p),f:Math.round(f),c:Math.round(c)};
 }
-
 function getSortedRecipes(mealFilter){
-var lg=G.lang||'ru',cl=C();
+var lg=G.lang||'ru',cl=C(),favs=Array.isArray(cl.favFoods)?cl.favFoods:Array.of();
 return RECIPES.filter(function(r){
 if(mealFilter&&r.meal!==mealFilter)return false;
 return r.ings.every(function(ig){var p=byId(ig.id);return p&&isItemCompat(p,cl,false)});
 }).sort(function(a,b){
+var aFav=favs.length?a.ings.filter(function(ig){return favs.indexOf(ig.id)!==-1}).length:0;
+var bFav=favs.length?b.ings.filter(function(ig){return favs.indexOf(ig.id)!==-1}).length:0;
+if(bFav!==aFav)return bFav-aFav;
 var aPri=a.reg.indexOf(lg)===0?2:(a.reg.indexOf(lg)!==-1?1:0);
 var bPri=b.reg.indexOf(lg)===0?2:(b.reg.indexOf(lg)!==-1?1:0);
 return bPri-aPri;
@@ -4072,6 +4074,16 @@ window.C=function(){
 var c=_origC();
 ensureMonthData(c);
 return c;
+};
+
+var _origAutoRoll=autoRoll;
+window.autoRoll=function(){
+(G.clients||Array.of()).forEach(function(cl){
+ensureMonthData(cl);
+cl.weekIdx=0;
+cl.week=cl.month[0];
+});
+_origAutoRoll();
 };
 
 window.D=function(){
@@ -4185,7 +4197,7 @@ var list=getSortedRecipes(curMeal==='sn'||curMeal==='as'?null:curMeal);
 if(!list.length){box.classList.add('hide');return}
 box.classList.remove('hide');
 box.innerHTML='';
-var lg=G.lang||'ru';
+var lg=G.lang||'ru',L=T[lg]||T.ru;
 var hdrEl=document.createElement('div');
 hdrEl.style.cssText='font-size:11px;font-weight:800;color:var(--blue);margin-bottom:6px';
 hdrEl.innerText=lg==='en'?'👨‍🍳 Quick Home Dishes (Recipes):':lg==='pl'?'👨‍🍳 Proste dania domowe (Przepisy):':lg==='uk'?'👨‍🍳 Прості домашні страви:':'👨‍🍳 Простые домашние блюда на этот приём:';
@@ -4195,7 +4207,7 @@ var mac=calcRecipeMacros(r,1);
 var row=document.createElement('div');
 row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:var(--card);border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:12px';
 var spN=document.createElement('span');spN.style.fontWeight='700';spN.innerText=r.n[lg]||r.n.ru;
-var bK=document.createElement('b');bK.style.cssText='color:var(--grn);white-space:nowrap';bK.innerText='+'+mac.k+' ккал';
+var bK=document.createElement('b');bK.style.cssText='color:var(--grn);white-space:nowrap';bK.innerText='+'+mac.k+' '+L.kc;
 row.appendChild(spN);row.appendChild(bK);
 row.onclick=function(){addRecipeToDiary(r)};
 box.appendChild(row);
@@ -4219,7 +4231,7 @@ var a3=document.getElementById('aup3');if(a3)a3.classList.remove('act');
 
 var _origApplyAuto=applyAutoVar;
 window.applyAutoVar=function(idx){
-var c=C();
+var c=C(),lg=G.lang||'ru';
 if(auPer==='month'){
 for(var w=0;w<4;w++){
 for(var d=0;d<7;d++){
@@ -4228,7 +4240,8 @@ c.month[w][d].items=menu;c.month[w][d].isActivityConfirmed=true;
 }
 }
 c.week=c.month[c.weekIdx];sv();rnd();closeAutoModal();nav('plan');
-showToast('✨ План на месяц (28 дней) сформирован!');return;
+var mMsg=lg==='en'?'✨ 28-day monthly plan generated!':lg==='pl'?'✨ Plan na miesiąc (28 dni) gotowy!':lg==='uk'?'✨ План на місяць (28 днів) сформовано!':'✨ План на месяц (28 дней) сформирован!';
+showToast(mMsg);return;
 }
 var plan=auPlans[idx];
 if(plan){
@@ -4238,7 +4251,7 @@ return{nm:x.nm||x.name,gr:x.gr,k:x.k,p:x.p,f:x.f,c:x.c,eaten:false,mealType:x.me
 });
 c.week[entry.di].isActivityConfirmed=true;
 });
-sv();rnd();closeAutoModal();nav('today');showToast((T[G.lang]||T.ru).auDone);
+sv();rnd();closeAutoModal();nav('today');showToast((T[lg]||T.ru).auDone);
 return;
 }
 _origApplyAuto(idx);
@@ -4320,7 +4333,7 @@ var box=document.getElementById('shop_list_box');box.innerHTML='';
 var keys=Object.keys(agg);
 if(!keys.length){
 var empDiv=document.createElement('div');empDiv.className='sub';empDiv.style.cssText='text-align:center;padding:16px';
-empDiv.innerText='В выбранные дни рацион пуст. Сформируйте меню или автоплан.';
+empDiv.innerText=lg==='en'?'No meals planned for selected days.':lg==='pl'?'Brak posiłków w wybrane dni.':lg==='uk'?'У вибрані дні раціон порожній.':'В выбранные дни рацион пуст. Сформируйте меню или автоплан.';
 box.appendChild(empDiv);
 return;
 }
@@ -4328,7 +4341,7 @@ var byCat={};
 keys.forEach(function(k){var item=agg[k];if(!byCat[item.cat])byCat[item.cat]=Array.of();byCat[item.cat].push(item)});
 for(var cat in byCat){
 var grp=document.createElement('div');grp.className='mgrp';
-var catTitle=(L.cats&&L.cats[cat])?L.cats[cat]:'📦 Прочее';
+var catTitle=(L.cats&&L.cats[cat])?L.cats[cat]:'📦';
 var cTit=document.createElement('div');cTit.className='mgrp-tit';cTit.style.marginBottom='6px';cTit.innerText=catTitle;
 grp.appendChild(cTit);
 byCat[cat].forEach(function(prod){
@@ -4341,7 +4354,7 @@ cb.onchange=function(){shopChecked[prod.name]=this.checked;rndShopUI()};
 var nmSp=document.createElement('span');nmSp.innerText=prod.name;
 leftSp.appendChild(cb);leftSp.appendChild(nmSp);
 var wB=document.createElement('b');
-wB.innerText=prod.gr>=1000?((prod.gr/1000).toFixed(2)+' кг'):(prod.gr+' г');
+wB.innerText=prod.gr>=1000?((prod.gr/1000).toFixed(2)+' '+L.kg):(prod.gr+' '+L.g);
 row.appendChild(leftSp);row.appendChild(wB);
 grp.appendChild(row);
 });
@@ -4350,13 +4363,15 @@ box.appendChild(grp);
 }
 
 window.copyShopList=function(){
-var lines=Array.of('🛒 Список покупок (FitMacro):');
+var lg=G.lang||'ru',L=T[lg]||T.ru;
+var hdr=lg==='en'?'🛒 Shopping List (FitMacro):':lg==='pl'?'🛒 Lista zakupów (FitMacro):':lg==='uk'?'🛒 Список покупок (FitMacro):':'🛒 Список покупок (FitMacro):';
+var lines=Array.of(hdr);
 document.querySelectorAll('#shop_list_box .chk-it').forEach(function(row){
 var spans=row.querySelectorAll('span span'),b=row.querySelector('b');
 if(spans.length&&b)lines.push('• '+spans.item(0).innerText+' — '+b.innerText);
 });
 var txt=lines.join('\n');
-if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){showToast('📋 Список скопирован!')});
+if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){showToast(L.copied)});
 };
 
 rnd();
@@ -4364,6 +4379,8 @@ rnd();
 </script>
 </body>
 </html>
+
+
 
 
 
