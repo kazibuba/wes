@@ -4051,16 +4051,18 @@ continue;
 }
 }
 
-var pool=Array.of('f1','f2','d9','b8','d11','f6','d24','b11');
-var needGr=0,mode='k';
-if(defP>=12&&defP*4>=defC*1.5){
-pool=userSupps.length?userSupps.concat(Array.of('d11','d9','d4','d8','d24','m14','d1')):Array.of('d11','d9','d4','d8','d24','m14','d1');
+var pool=Array.of('f1','f2','b9','b8','f3','b11');
+var needGr=0,mode='c';
+var pGapK=Math.max(0,defP*4),fGapK=Math.max(0,defF*9),cGapK=Math.max(0,defC*4);
+
+if(pGapK>=fGapK&&pGapK>=cGapK&&defP>=8){
+pool=userSupps.length?userSupps.concat(Array.of('d11','d4','d8','d2','m14','d9')):Array.of('d11','d4','d8','d2','m14','d9');
 mode='p';
-}else if(defF>=8&&defF*9>=defK*0.25){
-pool=Array.of('sw6','sw7','sw8','sw5','sw1','d17','v13');
+}else if(fGapK>=pGapK&&fGapK>=cGapK&&defF>=6){
+pool=Array.of('sw6','sw7','sw8','sw5','sw1','v13');
 mode='f';
-}else if(defC>=15){
-pool=Array.of('f1','b9','b11','sw13','b8','f2','b12','f3','g5','sw18');
+}else{
+pool=Array.of('f1','b9','b11','sw13','b8','f2','b12','f3','sw18','sw3');
 mode='c';
 }
 
@@ -4073,7 +4075,7 @@ else if(mode==='f'&&snIt.f>2)needGr=(defF/snIt.f)*100;
 else if(mode==='c'&&snIt.c>2)needGr=(defC/snIt.c)*100;
 else needGr=(defK/snIt.k)*100;
 
-var maxByKcal=Math.floor(((defK+25)/snIt.k)*100);
+var maxByKcal=Math.floor(((defK+20)/snIt.k)*100);
 var sGr=clampPortion(Math.min(needGr,maxByKcal),lim);
 if(sGr<15)break;
 var m=sGr/100;
@@ -4081,6 +4083,10 @@ res.push({
 nm:prodTitle(snIt),gr:sGr,
 k:Math.round(snIt.k*m),p:Math.round(snIt.p*m),f:Math.round(snIt.f*m),c:Math.round(snIt.c*m),
 eaten:false,mealType:extraMeals[step]
+});
+}
+return res;
+};
 });
 }
 return res;
