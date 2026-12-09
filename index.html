@@ -3495,7 +3495,7 @@ updMRem();
 }
 function updMRem(){
 var L=T[G.lang]||T.ru,c=C(),di=parseInt(document.getElementById('smday').value,10)||0,dy=c.week[di],B=getBase(c);
-var totC=B.baseC+dy.akcal,nP=B.nP,nF=B.nF,totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
+var ak=dy.akcal||0,totC=B.baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.round((ak*0.22)/9),totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
 var curK=0,curP=0,curF=0,curC=0;
 dy.items.forEach(function(it){curK+=it.k;curP+=it.p;curF+=it.f;curC+=it.c});
 var addK=(cur&&cur.gr>0)?(cur.k||0):0,addP=(cur&&cur.gr>0)?(cur.p||0):0,addF=(cur&&cur.gr>0)?(cur.f||0):0,addC=(cur&&cur.gr>0)?(cur.c||0):0;
