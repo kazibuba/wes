@@ -2746,7 +2746,7 @@ function applyCopy(){
 var L=T[G.lang]||T.ru,c=C(),srcItems=D().items;
 if(cpDays.length===0){closeCpModal();return}
 cpDays.forEach(function(di){
-var clones=srcItems.map(function(it){return{nm:it.nm,gr:it.gr,k:it.k,p:it.p,f:it.f,c:it.c,eaten:false,mealType:it.mealType||'br',recipeId:it.recipeId||null,recipeScale:it.recipeScale||1}});
+var clones=srcItems.map(function(it){return{nm:it.nm,gr:it.gr,k:it.k,p:it.p,f:it.f,c:it.c,eaten:false,mealType:it.mealType||'br',recipeId:it.recipeId||null,recipeScale:it.recipeScale||1,custId:it.custId||null}});
 if(cpMode==='rep')c.week[di].items=clones;else c.week[di].items=c.week[di].items.concat(clones);
 c.week[di].isActivityConfirmed=true;
 });
