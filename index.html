@@ -4030,7 +4030,9 @@ res.forEach(function(x){curK+=x.k;curP+=x.p;curF+=x.f;curC+=x.c});
 var defK=totC-curK,defP=targetP-curP,defF=targetF-curF,defC=targetCa-curC;
 if(defK<=35)break;
 
-if(defK>=420&&step<6){
+if(defK>=420&&defP>=25&&step<6){
+
+
 var extraRecPool=step%2===0?luList:diList;
 if(extraRecPool.length>1){
 var addR=extraRecPool[(vIdx+step+2)%extraRecPool.length];
