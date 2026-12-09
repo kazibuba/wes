@@ -4023,14 +4023,14 @@ resetPickCtx(vIdx,c);
 var suppMap={whey:'sp1',cas:'sp2',iso_p:'sp3',vgn_p:'sp4',gain:'sp5',pbar:'sp6'};
 var userSupps=(c.useSupp&&Array.isArray(c.suppsMac))?c.suppsMac.map(function(k){return suppMap[k]}).filter(Boolean):Array.of();
 
-var extraMeals=Array.of('as','sn','as','sn','br','lu','di','sn','as','sn');
+var extraMeals=Array.of('as','sn1','sn2','sn3','sn4','sn5','sn1','sn2','sn3','sn4');
 for(var step=0;step<extraMeals.length;step++){
 var curK=0,curP=0,curF=0,curC=0;
 res.forEach(function(x){curK+=x.k;curP+=x.p;curF+=x.f;curC+=x.c});
 var defK=totC-curK,defP=targetP-curP,defF=targetF-curF,defC=targetCa-curC;
 if(defK<=35)break;
 
-if(defK>=420&&step<4){
+if(defK>=420&&step<6){
 var extraRecPool=step%2===0?luList:diList;
 if(extraRecPool.length>1){
 var addR=extraRecPool[(vIdx+step+2)%extraRecPool.length];
