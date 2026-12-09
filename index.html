@@ -4337,16 +4337,30 @@ rnd();
   if(el&&el.href)el.href=el.href.replace("http://w.org","http://w3.org");
 });
 
-// 2. Синхронизация словаря добавок (21 шт.) во всех языках
-['uk','pl','en','de'].forEach(function(lg){
-  if(!T[lg])return;
-  for(var k in T.ru.suppsFunc){
-    if(!T[lg].suppsFunc[k])T[lg].suppsFunc[k]=T.ru.suppsFunc[k];
+var SUPP_I18N={
+  uk:{
+    func:{beta:'Бета-аланін (витривалість і пампінг)',carn:'L-карнітин (перед кардіо)',taur:'Таурин (енергія і робота серця)',vitc:'Вітамін C (імунітет і антиоксидант)',vitb:'Вітаміни групи B (енергія і ЦНС)',multi:'Мультивітамінний комплекс',q10:'Коензим Q10 (вранці з жирами)',iron:'Залізо (вранці, не запивати кавою/чаєм)',glut:'L-глютамін (відновлення ШКТ і м\'язів)',prob:'Пробіотики / Пребіотики (для травлення)',mel:'Мелатонін (за 30 хв до сну)',thea:'L-теанін / Гліцин (розслаблення перед сном)',ashw:'Ашваганда (зниження кортизолу і стресу)'},
+    sh:{beta:'Бета-аланін',carn:'L-карнітин',taur:'Таурин',vitc:'Вітамін C',vitb:'B-комплекс',multi:'Мультивітаміни',q10:'Коензим Q10',iron:'Залізо',glut:'Глютамін',prob:'Пробіотики',mel:'Мелатонін',thea:'L-теанін / Гліцин',ashw:'Ашваганда'}
+  },
+  pl:{
+    func:{beta:'Beta-alanina (wytrzymałość i pompa)',carn:'L-karnityna (przed cardio)',taur:'Tauryna (energia i praca serca)',vitc:'Witamina C (odporność i antyoksydant)',vitb:'Witaminy z grupy B (energia i układ nerwowy)',multi:'Kompleks multiwitaminowy',q10:'Koenzym Q10 (rano z tłuszczami)',iron:'Żelazo (rano, nie popijać kawą/herbatą)',glut:'L-glutamina (regeneracja jelit i mięśni)',prob:'Probiotyki / Prebiotyki (trawienie)',mel:'Melatonina (30 min przed snem)',thea:'L-teanina / Glicyna (wyciszenie przed snem)',ashw:'Ashwagandha (obniżenie kortyzolu i stresu)'},
+    sh:{beta:'Beta-alanina',carn:'L-karnityna',taur:'Tauryna',vitc:'Witamina C',vitb:'B-kompleks',multi:'Multiwitaminy',q10:'Koenzym Q10',iron:'Żelazo',glut:'Glutamina',prob:'Probiotyki',mel:'Melatonina',thea:'L-teanina / Glicyna',ashw:'Ashwagandha'}
+  },
+  en:{
+    func:{beta:'Beta-Alanine (endurance & pump)',carn:'L-Carnitine (before cardio)',taur:'Taurine (energy & heart support)',vitc:'Vitamin C (immunity & antioxidant)',vitb:'B-Complex Vitamins (energy & CNS)',multi:'Multivitamin Complex',q10:'Coenzyme Q10 (morning with fats)',iron:'Iron (morning, avoid coffee/tea)',glut:'L-Glutamine (gut & muscle recovery)',prob:'Probiotics / Prebiotics (digestion)',mel:'Melatonin (30 min before sleep)',thea:'L-Theanine / Glycine (bedtime relaxation)',ashw:'Ashwagandha (cortisol & stress reduction)'},
+    sh:{beta:'Beta-Alanine',carn:'L-Carnitine',taur:'Taurine',vitc:'Vitamin C',vitb:'B-Complex',multi:'Multivitamins',q10:'Coenzyme Q10',iron:'Iron',glut:'Glutamine',prob:'Probiotics',mel:'Melatonin',thea:'L-Theanine / Glycine',ashw:'Ashwagandha'}
+  },
+  de:{
+    func:{beta:'Beta-Alanin (Ausdauer & Pump)',carn:'L-Carnitin (vor dem Cardio)',taur:'Taurin (Energie & Herzfunktion)',vitc:'Vitamin C (Immunsystem & Antioxidans)',vitb:'B-Vitamine Komplex (Energie & Nerven)',multi:'Multivitamin-Komplex',q10:'Coenzym Q10 (morgens mit Fett)',iron:'Eisen (morgens, nicht mit Kaffee/Tee)',glut:'L-Glutamin (Darm- & Muskelregeneration)',prob:'Probiotika / Präbiotika (Verdauung)',mel:'Melatonin (30 Min vor dem Schlafen)',thea:'L-Theanin / Glycin (Entspannung am Abend)',ashw:'Ashwagandha (Cortisol- & Stressabbau)'},
+    sh:{beta:'Beta-Alanin',carn:'L-Carnitin',taur:'Taurin',vitc:'Vitamin C',vitb:'B-Kompleks',multi:'Multivitamine',q10:'Coenzym Q10',iron:'Eisen',glut:'Glutamin',prob:'Probiotika',mel:'Melatonin',thea:'L-Theanin / Glycin',ashw:'Ashwagandha'}
   }
-  for(var s in T.ru.suppsShort){
-    if(!T[lg].suppsShort[s])T[lg].suppsShort[s]=T.ru.suppsShort[s];
-  }
-});
+};
+for(var lg in SUPP_I18N){
+  if(!T[lg])continue;
+  for(var k in SUPP_I18N[lg].func)T[lg].suppsFunc[k]=SUPP_I18N[lg].func[k];
+  for(var s in SUPP_I18N[lg].sh)T[lg].suppsShort[s]=SUPP_I18N[lg].sh[s];
+}
+
 
 // 3. Корректная инициализация нового профиля с 4 неделями
 var _oldMkClient=mkClient;
