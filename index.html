@@ -4075,7 +4075,18 @@ if(infoBox.firstChild)infoBox.firstChild.appendChild(hint);
 var det=document.createElement('div');
 det.className='hide';
 det.style.cssText='margin-top:5px;padding:6px 8px;background:rgba(10,132,255,.08);border-radius:8px;font-size:11px;line-height:1.4;color:var(--text)';
-det.innerText='📋 '+ingsList.join(' • ');
+var htmlDet='<div>📋 '+ingsList.join(' • ')+'</div>';
+var prepText='';
+if(it.recipeId){
+var recObj=RECIPES.find(function(r){return r.id===it.recipeId});
+if(recObj&&recObj.prep)prepText=recObj.prep[lg]||recObj.prep.ru||'';
+}
+if(!prepText)prepText=getAutoPrepStep(it.nm,lg);
+if(prepText){
+var pLbl=lg==='en'?'👨‍🍳 Recipe: ':lg==='pl'?'👨‍🍳 Przepis: ':lg==='uk'?'👨‍🍳 Рецепт: ':'👨‍🍳 Рецепт: ';
+htmlDet+='<div style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.1);color:var(--grn)"><b>'+pLbl+'</b>'+prepText+'</div>';
+}
+det.innerHTML=htmlDet;
 infoBox.appendChild(det);
 infoBox.onclick=function(){det.classList.toggle('hide')};
 });
