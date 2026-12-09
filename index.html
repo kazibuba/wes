@@ -3980,6 +3980,11 @@ var c=C();ensureMonthData(c);c.weekIdx=wIdx;c.week=c.month[wIdx];sv();rnd();
 
 var _origNav=nav;
 window.nav=function(t){
+if(G.curTab==='prof'&&t!=='prof'&&hasUnsavedChanges){
+var ask=G.lang==='en'?'Save changes in Profile?':G.lang==='pl'?'Zapisać zmiany w profilu?':G.lang==='uk'?'Зберегти зміни у профілі?':'Сохранить изменения в профиле?';
+if(confirm(ask)){saveProfileChanges();return;}
+else{hasUnsavedChanges=false;updSaveProfBtn();}
+}
 if(t==='today'){
 var c=C();ensureMonthData(c);c.weekIdx=0;c.week=c.month[0];
 }
