@@ -4176,7 +4176,7 @@ var sK=0,sP=0,sF=0,sC=0;
 res.forEach(function(x){sK+=x.k;sP+=x.p;sF+=x.f;sC+=x.c});
 var dK=totC-sK;
 if(dK!==0&&sK>0){
-var kMult=Math.max(0.85,Math.min(1.15,totC/sK));
+var kMult=Math.max(0.75,Math.min(1.35,totC/sK));
 res.forEach(function(x){
 var nGr=Math.min(250,Math.max(10,Math.round((x.gr*kMult)/5)*5));
 var rMult=nGr/Math.max(1,x.gr);
