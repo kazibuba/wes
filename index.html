@@ -4317,6 +4317,138 @@ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){showTo
 
 rnd();
 })();
+(function(){
+// 1. Исправление SVG xmlns для PWA иконок
+['pwa-icon','apple-icon'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&el.href)el.href=el.href.replace("http://w.org","http://w3.org");
+});
+
+// 2. Синхронизация словаря добавок (21 шт.) во всех языках
+['uk','pl','en','de'].forEach(function(lg){
+  if(!T[lg])return;
+  for(var k in T.ru.suppsFunc){
+    if(!T[lg].suppsFunc[k])T[lg].suppsFunc[k]=T.ru.suppsFunc[k];
+  }
+  for(var s in T.ru.suppsShort){
+    if(!T[lg].suppsShort[s])T[lg].suppsShort[s]=T.ru.suppsShort[s];
+  }
+});
+
+// 3. Корректная инициализация нового профиля с 4 неделями
+var _oldMkClient=mkClient;
+window.mkClient=function(id,nm){
+  var c=_oldMkClient(id,nm);
+  c.weekIdx=0;
+  c.month=[c.week,mkWeek(),mkWeek(),mkWeek()];
+  return c;
+};
+
+// 4. Исправление endDay() для работы с 4-недельным календарем
+window.endDay=function(){
+  var L=T[G.lang]||T.ru,c=C(),d=D();
+  ensureMonthData(c);
+  d.items=d.items.filter(function(it){return !it.eaten});
+  d.workouts=[];d.water=0;d.steps=0;d.wmin=0;d.akcal=0;d.sauna=0;d.wtime=0;
+  d.isActivityConfirmed=false;d.takenSupps=[];
+  if(c.day===6&&c.weekIdx<3){
+    c.weekIdx++;c.week=c.month[c.weekIdx];c.day=0;
+  }else{
+    c.day=(c.day+1)%7;
+  }
+  c.lastDate=todayKey();sv();rnd();showToast(L.daysaved);
+};
+
+// 5. Исправление копирования рациона (сохранение мультиязычных имён)
+window.applyCopy=function(){
+  var L=T[G.lang]||T.ru,c=C(),srcItems=D().items;
+  if(cpDays.length===0){closeCpModal();return}
+  cpDays.forEach(function(di){
+    var clones=srcItems.map(function(it){
+      return{
+        n:it.n?JSON.parse(JSON.stringify(it.n)):null,
+        nm:it.nm,gr:it.gr,k:it.k,p:it.p,f:it.f,c:it.c,
+        eaten:false,mealType:it.mealType||'br',
+        recipeId:it.recipeId||null,recipeScale:it.recipeScale||1,custId:it.custId||null
+      };
+    });
+    if(cpMode==='rep')c.week[di].items=clones;
+    else c.week[di].items=c.week[di].items.concat(clones);
+    c.week[di].isActivityConfirmed=true;
+  });
+  sv();rnd();closeCpModal();showToast(L.cpDone);
+};
+
+// 6. Исправление подсветки кнопок в окне Автоплана (День / Неделя / Месяц)
+window.openAutoModal=function(){
+  var L=T[G.lang]||T.ru;
+  auPer='day';
+  document.getElementById('aucan').innerText=L.auCan;
+  document.getElementById('autit').innerText=L.auTit;
+  document.getElementById('auperl').innerText=L.auPerL;
+  document.getElementById('aup1').innerText=L.auP1;
+  document.getElementById('aup2').innerText=L.auP2;
+  document.querySelectorAll('#sauper button').forEach(function(b,i){
+    b.classList.toggle('act',i===0);
+  });
+  rndAutoVars();
+  document.getElementById('modauto').classList.add('show');syncModLock();
+};
+
+// 7. Защита от пустого подтверждения тренировки в addA()
+var _oldAddA=addA;
+window.addA=function(){
+  var d=D();
+  if((!acur.m||acur.m<=0)&&(!acur.st||acur.st<=0)&&(!d.workouts||d.workouts.length===0)){
+    closeA();return;
+  }
+  _oldAddA();
+};
+
+// 8. Точный пересчёт БЖУ с учётом активности на Keto/Low-Carb + динамическая линия плана на графике
+var _baseRnd=rnd;
+window.rnd=function(){
+  _baseRnd();
+  var L=T[G.lang]||T.ru,c=C(),dayObj=D(),B=getBase(c);
+  var ak=dayObj.akcal||0,totC=B.baseC+ak;
+  var nP=B.nP+Math.round((ak*0.18)/4);
+  var totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-(B.nF+Math.round((ak*0.22)/9))*9)/4);
+  var nF=(c.diet==='lc'||c.diet==='keto')
+    ?Math.max(35,Math.round((totC-nP*4-totCa*4)/9))
+    :(B.nF+Math.round((ak*0.22)/9));
+
+  var eP=0,eF=0,eC=0;
+  dayObj.items.forEach(function(it){if(it.eaten){eP+=it.p;eF+=it.f;eC+=it.c}});
+  var vf=document.getElementById('vf'),vca=document.getElementById('vca');
+  if(vf)vf.innerText=eF+' / '+nF+' '+L.g;
+  if(vca)vca.innerText=eC+' / '+totCa+' '+L.g;
+
+  // Динамическое позиционирование пунктирной линии «План» на недельном графике
+  var pline=document.getElementById('pline'),plinetxt=document.getElementById('plinetxt');
+  if(pline&&plinetxt){
+    var maxBar=B.baseC;
+    c.week.forEach(function(dw){
+      var s=0;dw.items.forEach(function(x){if(x.eaten)s+=x.k});
+      if(s>maxBar)maxBar=s;
+      if((B.baseC+(dw.akcal||0))>maxBar)maxBar=B.baseC+(dw.akcal||0);
+    });
+    var topPx=Math.max(18,Math.min(104,Math.round(130-(B.baseC/Math.max(1,maxBar))*100)));
+    pline.style.top=topPx+'px';
+    plinetxt.innerText=L.plinetxt+' ('+B.baseC+')';
+  }
+};
+
+// 9. Исправление облачного восстановления (инициализация 4 недель)
+var _oldApplyImp=applyImportedState;
+window.applyImportedState=function(incoming){
+  _oldApplyImp(incoming);
+  (G.clients||[]).forEach(function(cl){ensureMonthData(cl)});
+  autoRoll();
+};
+
+rnd();
+})();
+
 </script>
 </body>
 </html>
