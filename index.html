@@ -2555,7 +2555,7 @@ var b2=document.createElement('div');b2.className='var-macros';b2.innerText=sk+'
 hd.appendChild(b1);hd.appendChild(b2);card.appendChild(hd);
 function buildPrepHint(mItems,lg){
 var cleanItems=mItems.map(function(x){
-return(x.nm||x.name||'').replace(/хлебц\S*|хлібц\S*|wafle\S*|crispbread\S*|ветчин\S*|шинк\S*|szynk\S*|ham\S*|консерв\S*|canned\S*/gi,'');
+return(x.nm||x.name||'').replace(/хлеб\S*|лаваш\S*|хліб\S*|chleb\S*|wafle\S*|bread\S*|crispbread\S*|тортиль\S*|пита\S*|ветчин\S*|шинк\S*|szynk\S*|ham\S*|консерв\S*|canned\S*/gi,'');
 }).join(' ').toLowerCase();
 var hasGrain=/сух\. вес|сух\. вага|sucha waga|dry weight|\b(овсян\S*|рис|гречк\S*|киноа|макарон\S*|булгур\S*|кускус\S*|перлов\S*|пшен\S*)\b/i.test(cleanItems);
 var hasMeat=/сырой вес|сира вага|surowa waga|raw weight|\b(куриц\S*|курин\S*|филе\S*|индейк\S*|говядин\S*|телятин\S*|рыб\S*|лосос\S*|треск\S*|тунец\S*|кревет\S*)\b/i.test(cleanItems);
