@@ -4187,22 +4187,6 @@ x.c=Math.max(0,Math.round(x.c*rMult));
 x.k=Math.round(x.p*4+x.f*9+x.c*4);
 });
 }
-sK=0;sP=0;sF=0;sC=0;
-res.forEach(function(x){sK+=x.k;sP+=x.p;sF+=x.f;sC+=x.c});
-var dP=targetP-sP,dF=targetF-sF,dC=targetCa-sC;
-var topP=res.reduce(function(a,b){return b.p>a.p?b:a});
-var topF=res.reduce(function(a,b){return b.f>a.f?b:a});
-var topC=res.reduce(function(a,b){return b.c>a.c?b:a});
-topP.p=Math.max(0,topP.p+dP);
-topF.f=Math.max(0,topF.f+dF);
-topC.c=Math.max(0,topC.c+dC);
-res.forEach(function(x){x.k=Math.round(x.p*4+x.f*9+x.c*4)});
-sK=res.reduce(function(sum,x){return sum+x.k},0);
-dK=totC-sK;
-if(dK!==0){
-var topK=res.reduce(function(a,b){return b.k>a.k?b:a});
-topK.k=Math.max(1,topK.k+dK);
-}
 }
 return res;
 };
