@@ -3440,74 +3440,23 @@ window.openA=openA;window.closeA=closeA;window.calcA=calcA;window.addA=addA;wind
 function applyStepsUi(){
 var lg=G.lang||'ru';
 var sLbl=lg==='en'?'👟 Steps':lg==='pl'?'👟 Kroki':lg==='uk'?'👟 Кроки':'👟 Шаги';
-var wLbl=lg==='en'?'Workout':lg==='pl'?'Trening':lg==='uk'?'Тренування':'Тренировка';
-document.querySelectorAll('button').forEach(function(btn){
-var raw=(btn.textContent||'').trim();
-if(/тренировк|тренуван|trening|workout/i.test(raw)&&raw.length<=40){
-if(raw!==wLbl)btn.textContent=wLbl;
-raw=wLbl;
-}else if(/^\+\s*/.test(raw)){
-var noPlus=raw.replace(/^\+\s*/,'');
-if(btn.children.length===0)btn.textContent=noPlus;
-else{
-var w=document.createTreeWalker(btn,NodeFilter.SHOW_TEXT,null,false),n;
-while((n=w.nextNode())){if(n.nodeValue&&n.nodeValue.trim()){n.nodeValue=n.nodeValue.replace(/^\s*\+\s*/,'');break}}
-}
-raw=(btn.textContent||'').trim();
-}
-var bg=window.getComputedStyle(btn).backgroundColor||'';
-var m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-if(m){
-var r=+m[1],g=+m[2],b=+m[3];
-var isGreen=(g>150&&r<110&&b<130);
-var isBlue=(b>190&&r<60);
-if(isGreen||isBlue){
-btn.style.setProperty('color','#000','important');
-btn.querySelectorAll('*').forEach(function(ch){ch.style.setProperty('color','#000','important')});
-}
-}
-if(raw!==wLbl)return;
-if(!btn.parentNode||btn.parentNode.querySelector('.steps-sep-btn'))return;
-var sb=document.createElement('button');sb.type='button';sb.className=btn.className+' steps-sep-btn';
-sb.style.cssText='margin-left:6px;background:#34c759;color:#000 !important;border:none;font-weight:700;cursor:pointer';
-sb.textContent=sLbl;sb.onclick=openStepsPrompt;
-btn.parentNode.insertBefore(sb,btn.nextSibling);
-});
+var wLbl=lg==='en'?'🏋️ Workout':lg==='pl'?'🏋️ Trening':lg==='uk'?'🏋️ Тренування':'🏋️ Тренировка';
+var bAct=document.getElementById('bada');if(bAct)bAct.textContent=wLbl;
+var bSt=document.getElementById('bsteps');if(bSt)bSt.textContent=sLbl;
 injectSmartSnackBtn();
 var d=D();
-document.querySelectorAll('button[onclick*="rstDA"]').forEach(function(rb){
-if(!rb.dataset.wkResetBound){
-rb.dataset.wkResetBound='1';
-rb.addEventListener('click',function(){
-var curD=D();curD.workouts=[];curD.steps=0;curD.wmin=0;curD.wtime=0;curD.sauna=0;curD.akcal=0;curD.isActivityConfirmed=false;
-sv();setTimeout(function(){rnd();applyStepsUi()},20);
-},true);
-}
-});
-document.querySelectorAll('button').forEach(function(btn){
-if(!btn.classList.contains('steps-sep-btn'))return;
-var card=btn.closest('.card')||btn.parentNode.parentNode;
+var card=document.getElementById('act_today_card');
 if(!card)return;
 var box=card.querySelector('.wk-card-summary');
 var wks=(d&&Array.isArray(d.workouts))?d.workouts:new Array();
 if(!wks.length){if(box)box.remove();return}
-if(!box){box=document.createElement('div');box.className='wk-card-summary';box.style.cssText='margin-top:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px';btn.parentNode.parentNode.insertBefore(box,btn.parentNode)}
-var sig=wks.map(function(w){return w.name+':'+(w.isDist?w.dist:w.min)+':'+w.kcal}).join('|')+'_'+lg;
-if(box.dataset.sig===sig)return;
-box.dataset.sig=sig;
+if(!box){box=document.createElement('div');box.className='wk-card-summary';box.style.cssText='margin-top:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px';card.appendChild(box)}
 box.innerHTML=wks.map(function(wk,i){
 var tLbl=lg==='en'?'Workout '+(i+1):lg==='pl'?'Trening '+(i+1):lg==='uk'?'Тренування '+(i+1):'Тренировка '+(i+1);
 var vTxt=wk.isDist?(wk.dist+' км'):(wk.min+' мин');
 return '<div style="font-size:12px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center"><span><b>'+tLbl+':</b> '+wk.name+' ('+vTxt+')</span><b style="color:#34c759">+'+wk.kcal+' ккал</b></div>';
 }).join('');
-});
 }
-(function(){
-var obs=new MutationObserver(function(){applyStepsUi()});
-if(document.body)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
-else document.addEventListener('DOMContentLoaded',function(){obs.observe(document.body,{childList:true,subtree:true,characterData:true});applyStepsUi()});
-setTimeout(applyStepsUi,50);
-})();
 function showAdvPicks(mode){
 var L=T[G.lang]||T.ru,box=document.getElementById('sres'),list=getAdvPicks(mode);
 box.innerHTML='';if(list.length===0){box.classList.add('hide');return}
