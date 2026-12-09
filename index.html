@@ -2166,7 +2166,7 @@ topUpPool.push({ids:['f1','b4','b2','b8'],gr:110,meal:'br',role:'carb'});
 topUpPool.push({ids:['sw6','sw7','sw8','sw5'],gr:20,meal:'sn',role:'carb'});
 topUpPool.push({ids:['sw13','sw3'],gr:25,meal:'as',role:'fat'});
 topUpPool.push({ids:['sc1','sc5'],gr:10,meal:'di',role:'fat'});
-if(targetC>320){var grCap=targetC>450?155:130;items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,grCap);else if(x.it&&x.it.cat==='bk')x.lim.max=Math.min(110,Math.round(x.lim.max*1.25));else if(x.role==='carb')x.lim.max=Math.round(x.lim.max*1.6)})}
+if(targetC>320){var grCap=targetC>450?155:130;items.forEach(function(x){if(x.it&&x.it.cat==='gr')x.lim.max=Math.max(x.lim.max,grCap);else if(x.it&&x.it.cat==='bk')x.lim.max=Math.min(110,Math.round(x.lim.max*1.25));else if(x.role==='carb')x.lim.max=Math.min(250,Math.round(x.lim.max*1.6))})}
 }
 var isSide=function(it){return it&&(it.cat==='gr'||it.id==='v12')};
 var isBakery=function(it){return it&&it.cat==='bk'};
