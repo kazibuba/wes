@@ -1714,9 +1714,11 @@ function updSaveProfBtn(){
 var L=T[G.lang]||T.ru,btn=document.getElementById('bsaveprof');if(!btn)return;
 if(hasUnsavedChanges||!G.isProfileConfigured){
 btn.className='btn-save-prof dirty';btn.innerText=L.saveProfDirty;
-btn.style.cssText='position:fixed;bottom:62px;left:12px;right:12px;max-width:456px;margin:0 auto;z-index:490';
+btn.style.cssText='position:fixed;bottom:62px;left:12px;right:12px;max-width:456px;margin:0 auto;z-index:490;box-shadow:0 6px 24px rgba(0,0,0,0.45)';
+var tp=document.getElementById('tab_prof');if(tp)tp.style.paddingBottom='64px';
 }else{
 btn.style.cssText='';
+var tp=document.getElementById('tab_prof');if(tp)tp.style.paddingBottom='';
 if(!btn.classList.contains('saved')){btn.className='btn-save-prof';btn.innerText=L.saveProfClean}
 }
 }
