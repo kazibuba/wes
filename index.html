@@ -1971,7 +1971,7 @@ function applyOptWeeks(){var c=C();c.weeks=optWeeks(c);markProfDirty();sv();rnd(
 function addW(m){D().water+=m;sv();rnd()}
 function rstW(){D().water=0;sv();rnd()}
 function rstF(){D().items=new Array();sv();rnd()}
-function rstDA(){var d=D();d.steps=0;d.wmin=0;d.akcal=0;d.sauna=0;d.wtime=0;d.isActivityConfirmed=false;sv();rnd()}
+function rstDA(){var d=D();d.workouts=new Array();d.steps=0;d.wmin=0;d.akcal=0;d.sauna=0;d.wtime=0;d.isActivityConfirmed=false;sv();rnd()}
 function confirmRestDay(fromModal){var L=T[G.lang]||T.ru,d=D();d.workouts=new Array();d.steps=0;d.wmin=0;d.akcal=0;d.sauna=0;d.wtime=0;d.isActivityConfirmed=true;sv();rnd();if(fromModal)closeA();showToast(L.actRestToast)}
 function togEat(idx){var it=D().items[idx];if(it){it.eaten=!it.eaten;sv();rnd()}}
 function delIt(idx){D().items.splice(idx,1);sv();rnd()}
