@@ -3845,15 +3845,26 @@ ensureMonthData(c);
 return c;
 };
 
-var _origAutoRoll=autoRoll;
 window.autoRoll=function(){
+var tk=todayKey(),changed=false;
 (G.clients||Array.of()).forEach(function(cl){
 ensureMonthData(cl);
-cl.weekIdx=0;
-cl.week=cl.month[0];
+if(cl.lastDate&&cl.lastDate!==tk){
+cl.month.forEach(function(wk){
+wk.forEach(function(dy){
+dy.items=dy.items.filter(function(it){return !it.eaten});
+dy.water=0;dy.steps=0;dy.wmin=0;dy.akcal=0;dy.sauna=0;dy.wtime=0;
+dy.isActivityConfirmed=false;dy.takenSupps=Array.of();
 });
-_origAutoRoll();
+});
+cl.weekIdx=0;cl.week=cl.month[0];cl.day=todayIdx();cl.lastDate=tk;changed=true;
+}else if(!cl.lastDate){
+cl.lastDate=tk;changed=true;
+}
+});
+if(changed)sv();
 };
+
 
 window.D=function(){
 var c=C();
