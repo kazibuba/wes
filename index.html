@@ -3222,6 +3222,7 @@ lbl3.appendChild(cb3);lbl3.appendChild(sp3);spFnBox.appendChild(lbl3);
 document.getElementById('sact').value=c.act;
 new Array('spr','sum','aut','win').forEach(function(x,ix){document.getElementById('se'+(ix+1)).classList.toggle('act',c.season===x)});
 updSaveProfBtn();
+}
 function isDistWorkout(w){
 if(!w)return false;
 var nm=((w.n&&w.n.ru)||'')+' '+((w.n&&w.n.en)||'')+' '+(w.id||'');
@@ -3269,7 +3270,6 @@ sv();rnd();renderTodayWorkouts(d);
 };
 row.appendChild(del);host.appendChild(row);
 });
-}
 }
 function openA(){
 var L=T[G.lang]||T.ru,d=D(),lg=G.lang||'ru',ids={acan:L.acan,atit:L.atit,aok:L.aok,astl:L.astl,awkl:L.awkl,aminl:L.aminl,astk:L.astk,awkk:L.awkk,atot:L.atot,arest_btn:L.actModalRestBtn};
