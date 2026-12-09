@@ -4016,7 +4016,19 @@ var c=C();ensureMonthData(c);c.weekIdx=0;c.week=c.month[0];
 }
 _origNav(t);
 };
-
+function getAutoPrepStep(nm,lg){
+var s=String(nm||'').toLowerCase();
+if(/сырник|syrniki|twarogow|quark pancake/i.test(s))return lg==='en'?'Mix quark, egg and oats, form patties and sear on a dry non-stick pan 3–4 min per side under a lid. Serve with yogurt and berries.':'Смешайте творог, яйцо и хлопья, сформируйте сырники и обжарьте на сухой антипригарной сковороде по 3–4 мин с каждой стороны под крышкой. Подавайте с йогуртом и ягодами.';
+if(/овсяноблин|oat crepe|owsiany/i.test(s))return lg==='en'?'Whisk eggs with oats, pour onto a preheated non-stick skillet, cook 2 min per side. Spread cream cheese and top with salmon.':'Взбейте яйца с овсянкой, вылейте на разогретую антипригарную сковороду и жарьте по 2 мин с каждой стороны. Смажьте творожным сыром и выложите рыбу.';
+if(/шакшук|shakshuka|в томатах/i.test(s))return lg==='en'?'Simmer diced tomatoes and bell pepper in a pan for 5 min, crack eggs on top, cover and cook until whites set. Serve with toast.':'Протушите нарезанные помидоры и перец на сковороде 5 мин, вбейте сверху яйца, накройте крышкой и готовьте до схватывания белка. Подавайте с тостом.';
+if(/омлет|скрэмбл|omelet|scramble|jajecznica/i.test(s))return lg==='en'?'Whisk eggs with a splash of water/milk, cook gently on a non-stick pan over low heat, adding greens/cheese at the end.':'Взбейте яйца, вылейте на разогретую антипригарную сковороду на слабом огне и доведите до готовности под крышкой, добавив зелень и сыр.';
+if(/овсянк|oatmeal|porridge|owsianka/i.test(s))return lg==='en'?'Boil oats in water for 5–7 min (or pour boiling water and cover for 5 min), then stir in protein powder, sliced banana and peanut butter.':'Залейте овсянку кипятком 1:2 на 5–7 мин (или проварите), затем вмешайте протеин, добавьте банан и арахисовую пасту.';
+if(/гречк|рис|булгур|киноа|паста|макарон|чечевиц|buckwheat|rice|quinoa|pasta|lentil/i.test(s))return lg==='en'?'Boil grains/pasta in salted water until tender (12–15 min). Separately grill or pan-sear meat/fish without oil, combine with veggies.':'Отварите крупу или пасту в подсоленной воде до готовности (12–15 мин). Мясо или рыбу запеките/обжарьте без масла на антипригарной сковороде и подавайте с овощами.';
+if(/салат|цезарь|боул|поке|salad|bowl|poke/i.test(s))return lg==='en'?'Grill or bake protein without oil and slice. Chop fresh vegetables, combine in a bowl and dress right before serving.':'Обжарьте или запеките филе/рыбу без масла и нарежьте ломтиками. Крупно нарежьте овощи, соедините всё в миске и заправьте перед подачей.';
+if(/ролл|тортиль|пита|лаваш|wrap|pita|lavash/i.test(s))return lg==='en'?'Warm flatbread on a dry pan for 30 sec, layer sliced protein, fresh veggies and sauce, then roll tightly.':'Прогрейте лепёшку на сухой сковороде 30 сек, выложите начинку, овощи и соус, плотно сверните рулетом или конвертом.';
+if(/треск|хек|минтай|лосос|форель|cod|hake|salmon/i.test(s))return lg==='en'?'Season fish with herbs and lemon juice, bake in foil/parchment at 180°C for 15–20 min alongside vegetables.':'Сбрызните рыбу лимонным соком, посыпьте специями и запекайте в духовке при 180°C 15–20 минут вместе с овощами.';
+return lg==='en'?'Prepare ingredients without added oil (boil, steam, bake or dry-pan sear) and combine on a plate.':'Приготовьте основные ингредиенты без лишнего масла (варка, на пару, запекание или сухая сковорода) и объедините перед подачей.';
+}
 function attachRecipeDetails(){
 var c=C(),dy=D(),lg=G.lang||'ru',L=T[lg]||T.ru;
 if(!dy||!Array.isArray(dy.items))return;
