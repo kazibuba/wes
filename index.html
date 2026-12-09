@@ -3256,6 +3256,7 @@ host.appendChild(btn);
 }
 function addA(){
 var d=D();
+if((!acur.m||acur.m<=0)&&(!acur.st||acur.st<=0)&&(!d.workouts||d.workouts.length===0)){closeA();return}
 if(!Array.isArray(d.workouts))d.workouts=new Array();
 if(acur.m>0){
 d.workouts.push({name:acur.wname||'Тренировка',min:acur.m,dist:acur.dist,isDist:acur.isDist,kcal:acur.kw,wtime:acur.wtime,sauna:acur.sauna});
