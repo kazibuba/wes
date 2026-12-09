@@ -2965,8 +2965,8 @@ gItems.forEach(function(entry){
 var it=entry.it,idx=entry.idx,row=document.createElement('div');row.className='fitem'+(it.eaten?' ok':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';
 var cb=document.createElement('button');cb.type='button';cb.className='fchk'+(it.eaten?' yes':' no');cb.style.cssText='flex-shrink:0;width:22px;height:22px;padding:0;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:800;cursor:pointer;'+(it.eaten?'background:#30d158;color:#000;border:1px solid #30d158':'background:rgba(255,255,255,.06);color:transparent;border:1.5px solid rgba(255,255,255,.3)');cb.innerText=it.eaten?'✓':'';cb.title=it.eaten?'Съел':'Отметить как съеденное';cb.onclick=(function(i){return function(){togEat(i)}})(idx);
 var inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';
-var t1=document.createElement('div');t1.style.cssText='font-size:13px;font-weight:700;white-space:normal;word-break:break-word;line-height:1.3';t1.innerText=it.nm+' ('+it.gr+'г)';
-var t2=document.createElement('div');t2.style.cssText='font-size:11px;color:var(--sec);margin-top:2px';t2.innerText=it.k+' ккал · '+L.bju[0]+':'+it.p+' '+L.bju[1]+':'+it.f+' '+L.bju[2]+':'+it.c;
+var t1=document.createElement('div');t1.style.cssText='font-size:13px;font-weight:700;white-space:normal;word-break:break-word;line-height:1.3';t1.innerText=it.nm+' ('+it.gr+' '+L.g+')';
+var t2=document.createElement('div');t2.style.cssText='font-size:11px;color:var(--sec);margin-top:2px';t2.innerText=it.k+' '+L.kc+' · '+L.bju[0]+':'+it.p+' '+L.bju[1]+':'+it.f+' '+L.bju[2]+':'+it.c;
 inf.appendChild(t1);inf.appendChild(t2);
 var prepTxt='';if(!it.recipeId){if(/\[сух\. вес\]|\[dry weight\]|киноа|гречк|рис|овсян|булгур|кускус|перлов|пшен|макарон|паста/i.test(it.nm))prepTxt='Готовка: отварить в воде 1:2 до готовности (или запарить)';else if(/яйц|омлет/i.test(it.nm))prepTxt='Готовка: отварить вкрутую/всмятку, пашот или омлет на антипригарной сковороде';else if(/\[сырой вес\]|\[raw weight\]|курин|индейк|говяд|свин|фарш|рыб|лосос|треск|тунец|кревет/i.test(it.nm))prepTxt='Готовка: на гриле, в духовке, на пару или потушить без лишнего масла';else if(/картоф|батат/i.test(it.nm))prepTxt='Готовка: запечь в духовке дольками или отварить';else if(/протеин|изолят|казеин|гейнер/i.test(it.nm))prepTxt='Приготовление: размешать в 250–300 мл воды или молока в шейкере';}
 if(prepTxt){var t3=document.createElement('div');t3.style.cssText='font-size:10px;color:#8e8e93;margin-top:2px;line-height:1.25';t3.innerText=prepTxt;inf.appendChild(t3);}
@@ -4265,7 +4265,7 @@ return{nm:x.nm||x.name,gr:x.gr,k:x.k,p:x.p,f:x.f,c:x.c,eaten:false,mealType:x.me
 });
 c.week[entry.di].isActivityConfirmed=true;
 });
-sv();rnd();closeAutoModal();nav('today');showToast((T[lg]||T.ru).auDone);
+sv();rnd();closeAutoModal();if(auPer==='day'&&c.weekIdx===0)nav('today');else nav('plan');showToast((T[lg]||T.ru).auDone);
 return;
 }
 _origApplyAuto(idx);
