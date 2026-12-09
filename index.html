@@ -2506,12 +2506,14 @@ return'';
 }
 function getMealDefs(L){
 var arr=new Array({id:'br',name:L.meals.br},{id:'lu',name:L.meals.lu},{id:'as',name:L.meals.as},{id:'di',name:L.meals.di},{id:'sn',name:L.meals.sn});
+for(var s=1;s<=6;s++)arr.push({id:'sn'+s,name:L.meals.sn+' '+s});
 (G.customMeals||new Array()).forEach(function(cm){arr.push({id:cm.id,name:'🍴 '+cm.name})});
 return arr;
 }
 function mealTitleById(L,id){
 if(!id)return L.meals.oth;
 if(L.meals[id])return L.meals[id];
+if(/^sn(\d+)$/.test(id))return L.meals.sn+' '+id.slice(2);
 var f=(G.customMeals||new Array()).find(function(x){return x.id===id});
 return f?('🍴 '+f.name):L.meals.oth;
 }
