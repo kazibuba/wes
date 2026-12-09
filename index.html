@@ -2529,18 +2529,6 @@ if(f100>0.1)scaleItem(fIt,(Number(fIt.gr)||100)+shareF/f100);
 });
 recalcFin();
 }
-var topP=entry.items.reduce(function(a,b){return(Number(b.p)||0)>(Number(a.p)||0)?b:a});
-var topF=entry.items.reduce(function(a,b){return(Number(b.f)||0)>(Number(a.f)||0)?b:a});
-var topC=entry.items.reduce(function(a,b){return(Number(b.c)||0)>(Number(a.c)||0)?b:a});
-if(dP!==0)topP.p=Math.max(0,(Number(topP.p)||0)+dP);
-if(dF!==0)topF.f=Math.max(0,(Number(topF.f)||0)+dF);
-if(dC!==0)topC.c=Math.max(0,(Number(topC.c)||0)+dC);
-entry.items.forEach(function(x){x.k=Math.round((Number(x.p)||0)*4+(Number(x.f)||0)*9+(Number(x.c)||0)*4)});
-recalcFin();
-if(dk!==0){
-var topK=entry.items.reduce(function(a,b){return(Number(b.k)||0)>(Number(a.k)||0)?b:a});
-topK.k=Math.max(0,(Number(topK.k)||0)+dk);
-}
 }
 });
 auPlans.push(weekPlan);
