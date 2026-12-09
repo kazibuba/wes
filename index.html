@@ -2784,8 +2784,9 @@ var sc=document.getElementById('scl');sc.innerHTML='';
 G.clients.forEach(function(cl){var o=document.createElement('option');o.value=cl.id;o.innerText=cl.name;if(cl.id===G.curId)o.selected=true;sc.appendChild(o)});
 rndCloudCard();rndNotif();
 var sb=document.getElementById('prof_setup_banner');if(sb)sb.innerText=L.setupBanner;
-var B=getBase(c),baseC=B.baseC,ak=dayObj.akcal||0,totC=baseC+ak,nP=B.nP+Math.round((ak*0.18)/4),nF=B.nF+Math.round((ak*0.22)/9);
-var baseCa=B.nC,totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-nF*9)/4);
+var B=getBase(c),baseC=B.baseC,ak=dayObj.akcal||0,totC=baseC+ak,nP=B.nP+Math.round((ak*0.18)/4);
+var baseCa=B.nC,totCa=(c.diet==='lc'||c.diet==='keto')?B.nC:Math.round(Math.max(0,totC-nP*4-(B.nF+Math.round((ak*0.22)/9))*9)/4);
+var nF=(c.diet==='lc'||c.diet==='keto')?Math.max(35,Math.round((totC-nP*4-totCa*4)/9)):(B.nF+Math.round((ak*0.22)/9));
 var nW=dayWaterGoal(B,dayObj);
 var sMin=B.sMin,sMax=B.sMax,hiLoad=c.act>=1.5||(dayObj.wtime||0)>=30||dayObj.steps>=10000;
 if(hiLoad&&c.act<1.5){sMin+=0.5;sMax+=0.5}
