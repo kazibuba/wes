@@ -4066,10 +4066,10 @@ _origNav(t);
 };
 
 function attachRecipeDetails(){
-var c=C(),dy=D(),lg=G.lang||'ru';
+var c=C(),dy=D(),lg=G.lang||'ru',L=T[lg]||T.ru;
 if(!dy||!Array.isArray(dy.items))return;
 var grpMap={};
-var mDefs=getMealDefs(T[lg]||T.ru),knownIds=mDefs.map(function(x){return x.id});
+var mDefs=getMealDefs(L),knownIds=mDefs.map(function(x){return x.id});
 dy.items.forEach(function(it){
 var mKey=(!it.mealType||knownIds.indexOf(it.mealType)===-1)?'oth':it.mealType;
 if(!grpMap[mKey])grpMap[mKey]=Array.of();
@@ -4090,14 +4090,14 @@ var rec=RECIPES.find(function(r){return r.id===it.recipeId});
 if(rec){
 var bGr=rec.ings.reduce(function(s,x){return s+x.gr},0);
 var sc=it.recipeScale||(bGr>0?(it.gr/bGr):1);
-ingsList=rec.ings.map(function(ig){var p=byId(ig.id);return p?((p.n[lg]||p.n.ru)+' — '+Math.round(ig.gr*sc)+' г'):''}).filter(Boolean);
+ingsList=rec.ings.map(function(ig){var p=byId(ig.id);return p?((p.n[lg]||p.n.ru)+' — '+Math.round(ig.gr*sc)+' '+L.g):''}).filter(Boolean);
 }
 }else if(it.custId){
 var cProd=byId(it.custId);
 if(cProd&&Array.isArray(cProd.ings)&&cProd.ings.length){
 var cB=cProd.ings.reduce(function(s,x){return s+x.gr},0);
 var cS=cB>0?(it.gr/cB):1;
-ingsList=cProd.ings.map(function(ig){var p=byId(ig.id);return p?((p.n[lg]||p.n.ru)+' — '+Math.round(ig.gr*cS)+' г'):''}).filter(Boolean);
+ingsList=cProd.ings.map(function(ig){var p=byId(ig.id);return p?((p.n[lg]||p.n.ru)+' — '+Math.round(ig.gr*cS)+' '+L.g):''}).filter(Boolean);
 }
 }
 if(!ingsList||!ingsList.length)return;
@@ -4116,6 +4116,7 @@ infoBox.appendChild(det);
 infoBox.onclick=function(){det.classList.toggle('hide')};
 });
 });
+}
 }
 
 var _origRnd=rnd;
