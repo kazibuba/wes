@@ -4098,34 +4098,53 @@ eaten:false,mealType:mSlot,_it:snIt
 });
 }
 
-for(var pass=0;pass<150;pass++){
+for(var pass=0;pass<250;pass++){
 var tK=0,tP=0,tF=0,tC=0;
 res.forEach(function(x){tK+=x.k;tP+=x.p;tF+=x.f;tC+=x.c});
 var rK=totC-tK,rP=targetP-tP,rF=targetF-tF,rC=targetCa-tC;
-if(rK===0&&rP===0&&rF===0&&rC===0)break;
-var bestItem=null,bestDelta=0,bestScore=Math.abs(rK)*2+Math.abs(rP)*4+Math.abs(rF)*9+Math.abs(rC)*4;
+if(Math.abs(rK)<=3&&Math.abs(rP)<=1&&Math.abs(rF)<=1&&Math.abs(rC)<=1)break;
+var bestItem=null,bestDelta=0;
+var bestScore=Math.abs(rK)*2.5+Math.abs(rP)*5+Math.abs(rF)*9+Math.abs(rC)*4;
 res.forEach(function(x){
-if(!x._it||x._it.k<=0)return;
-[-1,1].forEach(function(dg){
+[-2,-1,1,2].forEach(function(dg){
 var ng=x.gr+dg;
-if(ng<10||ng>260)return;
-var nm2=ng/100;
-var nk=Math.round(x._it.k*nm2),np=Math.round(x._it.p*nm2),nf=Math.round(x._it.f*nm2),nc=Math.round(x._it.c*nm2);
-var sc=Math.abs(totC-(tK-x.k+nk))*2+Math.abs(targetP-(tP-x.p+np))*4+Math.abs(targetF-(tF-x.f+nf))*9+Math.abs(targetCa-(tC-x.c+nc))*4;
-if(sc<bestScore){bestScore=sc;bestItem=x;bestDelta=dg;}
+if(ng<15||ng>450)return;
+var ratio=ng/Math.max(1,x.gr);
+var nk=Math.round(x.k*ratio),np=Math.round(x.p*ratio),nf=Math.round(x.f*ratio),nc=Math.round(x.c*ratio);
+var sc=Math.abs(totC-(tK-x.k+nk))*2.5+Math.abs(targetP-(tP-x.p+np))*5+Math.abs(targetF-(tF-x.f+nf))*9+Math.abs(targetCa-(tC-x.c+nc))*4;
+if(sc<bestScore-0.01){bestScore=sc;bestItem=x;bestDelta=dg;}
 });
 });
 if(!bestItem)break;
+var oldGr=bestItem.gr;
 bestItem.gr+=bestDelta;
+var rFin=bestItem.gr/Math.max(1,oldGr);
+if(bestItem.recipeId&&bestItem.recipeScale){
+bestItem.recipeScale*=rFin;
+var recObj=RECIPES.find(function(r){return r.id===bestItem.recipeId});
+if(recObj){
+var mRec=calcRecipeMacros(recObj,bestItem.recipeScale);
+bestItem.gr=mRec.gr;bestItem.k=mRec.k;bestItem.p=mRec.p;bestItem.f=mRec.f;bestItem.c=mRec.c;
+continue;
+}
+}
+if(bestItem._it){
 var mFin=bestItem.gr/100;
 bestItem.k=Math.round(bestItem._it.k*mFin);
 bestItem.p=Math.round(bestItem._it.p*mFin);
 bestItem.f=Math.round(bestItem._it.f*mFin);
 bestItem.c=Math.round(bestItem._it.c*mFin);
+}else{
+bestItem.k=Math.round(bestItem.k*rFin);
+bestItem.p=Math.round(bestItem.p*rFin);
+bestItem.f=Math.round(bestItem.f*rFin);
+bestItem.c=Math.round(bestItem.c*rFin);
+}
 }
 res.forEach(function(x){delete x._it});
 return res;
 };
+
 var _origOpenM=openM;
 window.openM=function(mealId,filterMode){
 _origOpenM(mealId,filterMode);
