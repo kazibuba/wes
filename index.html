@@ -5548,15 +5548,17 @@ rnd();
     var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|шампиньон|суп/i;
     var tvorogRegex = /творог|сир 2%|сир 5%|twaróg|cottage|quark/i;
 
-    function detectProfileProtFlags(c) {
+        function detectProfileProtFlags(c) {
       var hasIso = false;
       var hasWhey = false;
+      var hasVegan = false;
 
       function scanValue(node) {
         if (!node) return;
         if (typeof node === 'string') {
           if (/изолят|ізолят|izolat|isolate|^iso$|^wpi$/i.test(node)) hasIso = true;
           if (/whey|сыворот|сироватк|serwatk|^wpc$|^prot$/i.test(node)) hasWhey = true;
+          if (/веган|веганськ|горохов|groch|vegan|pea/i.test(node)) hasVegan = true;
           return;
         }
         if (Array.isArray(node)) {
@@ -5587,8 +5589,8 @@ rnd();
         var topKeys = Object.keys(c);
         for (var tk = 0; tk < topKeys.length; tk++) {
           var tKey = topKeys.at(tk);
-          if (/autoIso|autoWhey|useWhey/i.test(tKey)) continue;
-          if (/supp|добав|sport|prot|iso|whey/i.test(tKey)) scanValue(c[tKey]);
+          if (/autoIso|autoWhey|autoVegan|useWhey/i.test(tKey)) continue;
+          if (/supp|добав|sport|prot|iso|whey|vegan/i.test(tKey)) scanValue(c[tKey]);
         }
       }
 
@@ -5601,10 +5603,11 @@ rnd();
         var txt = String((wrap && wrap.textContent) || '').trim();
         if (!txt || txt.length > 90) continue;
         if (/изолят протеин|ізолят протеїн|izolat białk|protein isolate/i.test(txt)) hasIso = true;
-        if (/сывороточн\S*\s+протеин|сироватков\S*\s+протеїн|białko serwatkow|whey protein|\(whey\)/i.test(txt)) hasWhey = true;
+        if (/сывороточн|сироватков|serwatk|whey/i.test(txt)) hasWhey = true;
+        if (/веганск|веганськ|горохов|groch|vegan|pea\s+protein/i.test(txt)) hasVegan = true;
       }
 
-      return { hasIso: hasIso, hasWhey: hasWhey };
+      return { hasIso: hasIso, hasWhey: hasWhey, hasVegan: hasVegan };
     }
 
     function getProtCounts(c) {
@@ -5612,14 +5615,19 @@ rnd();
       var iso = fl.hasIso
         ? ((c && typeof c.autoIsoCount === 'number') ? c.autoIsoCount : 1)
         : 0;
-      var whey = fl.hasWhey
-        ? ((c && typeof c.autoWheyCount === 'number') ? c.autoWheyCount : 1)
+      var whey = (c && typeof c.autoWheyCount === 'number')
+        ? c.autoWheyCount
+        : (fl.hasWhey ? 1 : 0);
+      var vegan = fl.hasVegan
+        ? ((c && typeof c.autoVeganCount === 'number') ? c.autoVeganCount : 1)
         : 0;
       return {
         iso: Math.max(0, Math.min(3, iso)),
         whey: Math.max(0, Math.min(3, whey)),
+        vegan: Math.max(0, Math.min(3, vegan)),
         hasIso: fl.hasIso,
-        hasWhey: fl.hasWhey
+        hasWhey: fl.hasWhey,
+        hasVegan: fl.hasVegan
       };
     }
 
@@ -5635,12 +5643,12 @@ rnd();
         var pc = getProtCounts(c);
 
         var t = lg === 'uk'
-          ? { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', iso: 'Ізолят (30 г)', wh: 'Протеїн (30 г)' }
+          ? { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', iso: 'Ізолят (30 г)', wh: 'Сироватковий (30 г)', vg: 'Веганський в перекус (30 г)' }
           : lg === 'pl'
-          ? { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', iso: 'Izolat (30 g)', wh: 'Białko Whey (30 g)' }
+          ? { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', iso: 'Izolat (30 g)', wh: 'Białko Whey (30 g)', vg: 'Wegańskie jako przekąska (30 g)' }
           : lg === 'en'
-          ? { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', iso: 'Isolate (30 g)', wh: 'Whey (30 g)' }
-          : { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', iso: 'Изолят (30 г)', wh: 'Протеин (30 г)' };
+          ? { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', iso: 'Isolate (30 g)', wh: 'Whey protein (30 g)', vg: 'Vegan snack (30 g)' }
+          : { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', iso: 'Изолят (30 г)', wh: 'Сывороточный (30 г)', vg: 'Веганский в перекус (30 г)' };
 
         var box = document.getElementById('au_meal_cfg');
         if (!box) {
@@ -5671,6 +5679,9 @@ rnd();
         autoBtn.onclick = function() {
           C().autoMains = 0;
           C().autoSnacks = -1;
+          delete C().autoIsoCount;
+          delete C().autoWheyCount;
+          delete C().autoVeganCount;
           refresh();
         };
         box.appendChild(autoBtn);
@@ -5721,6 +5732,17 @@ rnd();
           }
         );
 
+        addCell(
+          t.wh,
+          Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
+          pc.whey,
+          function(v){
+            C().autoWheyCount = v;
+            C().useWheyProtein = v > 0;
+            refresh();
+          }
+        );
+
         if (pc.hasIso) {
           addCell(
             t.iso,
@@ -5730,16 +5752,12 @@ rnd();
           );
         }
 
-        if (pc.hasWhey) {
+        if (pc.hasVegan) {
           addCell(
-            t.wh,
+            t.vg,
             Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
-            pc.whey,
-            function(v){
-              C().autoWheyCount = v;
-              C().useWheyProtein = v > 0;
-              refresh();
-            }
+            pc.vegan,
+            function(v){ C().autoVeganCount = v; refresh(); }
           );
         }
       } catch (err) {}
@@ -5838,6 +5856,7 @@ rnd();
         var protItems = Array.of();
         var isoName = lg === 'uk' ? 'Ізолят протеїну' : lg === 'pl' ? 'Izolat białka' : lg === 'en' ? 'Protein isolate' : 'Изолят протеина';
         var wheyName = lg === 'uk' ? 'Сироватковий протеїн' : lg === 'pl' ? 'Białko serwatkowe (Whey)' : lg === 'en' ? 'Whey protein' : 'Сывороточный протеин';
+        var veganName = lg === 'uk' ? 'Веганський / гороховий протеїн' : lg === 'pl' ? 'Białko wegańskie / grochowe' : lg === 'en' ? 'Vegan / pea protein' : 'Веганский / гороховый протеин';
 
         for (var a = 0; a < pc.iso; a++) {
           protItems.push({
@@ -5850,6 +5869,28 @@ rnd();
             nm: wheyName, gr: 30, k: 120, p: 24, f: 2, c: 2,
             eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
           });
+        }
+
+        var veganCount = (typeof c.autoSnacks === 'number' && c.autoSnacks >= 0)
+          ? Math.min(pc.vegan, c.autoSnacks)
+          : pc.vegan;
+        if (veganCount > 0) {
+          var existingSnackIdxs = Array.of();
+          for (var si = 0; si < items.length; si++) {
+            if (String(items.at(si).mealType || '').indexOf('sn') === 0) existingSnackIdxs.push(si);
+          }
+          for (var vg = 0; vg < veganCount; vg++) {
+            var targetSlot = vg < existingSnackIdxs.length
+              ? items.at(existingSnackIdxs.at(vg)).mealType
+              : ('sn' + (vg + 1));
+            protItems.push({
+              nm: veganName, gr: 30, k: 114, p: 23, f: 2, c: 2,
+              eaten: false, mealType: targetSlot, _protAuto: true
+            });
+          }
+          for (var rm = veganCount - 1; rm >= 0; rm--) {
+            if (rm < existingSnackIdxs.length) items.splice(existingSnackIdxs.at(rm), 1);
+          }
         }
 
         var protK = 0;
