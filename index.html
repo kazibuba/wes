@@ -5649,21 +5649,46 @@ rnd();
     );
     var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|шампиньон|суп/i;
 
-     function detectProfileProtFlags(c) {
-      var ser = '';
-      try {
-        ser = JSON.stringify((c && (c.supps || c.supplements || c.takenSupps)) || '');
-      } catch (e) {}
-      var hasIso = /изолят|ізолят|izolat|isolate/i.test(ser);
-      var hasWhey = /whey|сыворот|сироватк|serwatk/i.test(ser);
-      var inputs = document.querySelectorAll('input[type="checkbox"]:checked');
-      for (var i = 0; i < inputs.length; i++) {
-        var el = inputs.item(i);
-        if (el.closest && el.closest('#au_meal_cfg')) continue;
-        var txt = String((el.parentNode && el.parentNode.textContent) || el.value || el.id || '');
-        if (/изолят|ізолят|izolat|isolate/i.test(txt)) hasIso = true;
-        if (/whey|сыворот|сироватк|serwatk/i.test(txt)) hasWhey = true;
+         function detectProfileProtFlags(c) {
+      var hasIso = false;
+      var hasWhey = false;
+
+      function scanActive(node) {
+        if (!node) return;
+        if (typeof node === 'string') {
+          if (/изолят|ізолят|izolat|isolate|^iso$/i.test(node)) hasIso = true;
+          if (/whey|сыворот|сироватк|serwatk/i.test(node)) hasWhey = true;
+          return;
+        }
+        if (Array.isArray(node)) {
+          for (var i = 0; i < node.length; i++) scanActive(node.at(i));
+          return;
+        }
+        if (typeof node === 'object') {
+          var keys = Object.keys(node);
+          for (var k = 0; k < keys.length; k++) {
+            var key = keys.at(k);
+            var val = node[key];
+            if (val === true || val === 1) {
+              scanActive(key);
+            } else if (val && typeof val === 'object') {
+              if (val.enabled === true || val.checked === true || val.active === true || val.on === true) {
+                scanActive(key);
+                scanActive(val.id || '');
+                scanActive(val.name || '');
+              }
+            }
+          }
+        }
       }
+
+      if (c) {
+        scanActive(c.supps);
+        scanActive(c.supplements);
+        scanActive(c.takenSupps);
+        if (c.useWheyProtein === true) hasWhey = true;
+      }
+
       return { hasIso: hasIso, hasWhey: hasWhey };
     }
 
@@ -5796,119 +5821,6 @@ rnd();
             }
           );
         }
-      } catch (err) {}
-    }
-
-
-    function compactMealAndProtUI() {
-      try {
-        var host = document.getElementById('au_variants');
-        if (!host || !host.parentNode || !window.C) return;
-        var c = C();
-        var lg = (window.G && G.lang) || 'ru';
-        var mains = (typeof c.autoMains === 'number') ? c.autoMains : 0;
-        var snacks = (typeof c.autoSnacks === 'number') ? c.autoSnacks : -1;
-        var pc = getProtCounts(c);
-
-        var t = lg === 'uk'
-          ? { auto: 'Авто', m: 'Основні', s: 'Перекуси', iso: 'Ізолят (30 г)', wh: 'Протеїн (30 г)' }
-          : lg === 'pl'
-          ? { auto: 'Auto', m: 'Główne', s: 'Przekąski', iso: 'Izolat (30 g)', wh: 'Białko Whey (30 g)' }
-          : lg === 'en'
-          ? { auto: 'Auto', m: 'Main meals', s: 'Snacks', iso: 'Isolate (30 g)', wh: 'Whey (30 g)' }
-          : { auto: 'Авто', m: 'Основные', s: 'Перекусы', iso: 'Изолят (30 г)', wh: 'Протеин (30 г)' };
-
-        var box = document.getElementById('au_meal_cfg');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'au_meal_cfg';
-          host.parentNode.insertBefore(box, host);
-        }
-        box.style.cssText = 'background:var(--inp);border-radius:10px;padding:6px 8px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:5px 8px';
-        box.innerHTML = '';
-
-        function addCell(labelText, opts, curVal, onPick) {
-          var cell = document.createElement('div');
-          var lbl = document.createElement('div');
-          lbl.style.cssText = 'font-size:10px;color:var(--sec);font-weight:700;margin-bottom:2px;line-height:1.1';
-          lbl.innerText = labelText;
-          var seg = document.createElement('div');
-          seg.className = 'seg';
-          seg.style.cssText = 'padding:1px;gap:1px';
-          for (var i = 0; i < opts.length; i++) {
-            (function(opt){
-              var b = document.createElement('button');
-              b.type = 'button';
-              b.innerText = opt.text;
-              b.style.cssText = 'padding:3px 2px;font-size:10.5px;min-height:0;line-height:1.15';
-              if (curVal === opt.val) b.className = 'act';
-              b.onclick = function(){ onPick(opt.val); };
-              seg.appendChild(b);
-            })(opts.at(i));
-          }
-          cell.appendChild(lbl);
-          cell.appendChild(seg);
-          box.appendChild(cell);
-        }
-
-        function refresh() {
-          window.auSeenSigs = {};
-          if (typeof window.sv === 'function') sv();
-          if (typeof window.rndAutoVars === 'function') rndAutoVars();
-        }
-
-        addCell(
-          t.m,
-          Array.of(
-            { val: 0, text: t.auto },
-            { val: 2, text: '2' },
-            { val: 3, text: '3' },
-            { val: 4, text: '4' }
-          ),
-          mains,
-          function(v){ C().autoMains = v; refresh(); }
-        );
-
-        addCell(
-          t.s,
-          Array.of(
-            { val: -1, text: t.auto },
-            { val: 0, text: '0' },
-            { val: 1, text: '1' },
-            { val: 2, text: '2' },
-            { val: 3, text: '3' }
-          ),
-          snacks,
-          function(v){ C().autoSnacks = v; refresh(); }
-        );
-
-        addCell(
-          t.iso,
-          Array.of(
-            { val: 0, text: '0' },
-            { val: 1, text: '1' },
-            { val: 2, text: '2' },
-            { val: 3, text: '3' }
-          ),
-          pc.iso,
-          function(v){ C().autoIsoCount = v; refresh(); }
-        );
-
-        addCell(
-          t.wh,
-          Array.of(
-            { val: 0, text: '0' },
-            { val: 1, text: '1' },
-            { val: 2, text: '2' },
-            { val: 3, text: '3' }
-          ),
-          pc.whey,
-          function(v){
-            C().autoWheyCount = v;
-            C().useWheyProtein = v > 0;
-            refresh();
-          }
-        );
       } catch (err) {}
     }
 
@@ -6081,10 +5993,3 @@ rnd();
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
