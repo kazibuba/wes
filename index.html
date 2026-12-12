@@ -5149,6 +5149,99 @@ rnd();
     return result;
   };
 })();
+(function noCookSnacksPatch(){
+  var _prev = window.buildOneDayMenu;
+  if (typeof _prev !== 'function') return;
+
+  var readySnackPool = Array.of(
+    { k: 52, p: 0.3, f: 0.2, c: 13.8, n: { ru: 'Яблоко', uk: 'Яблуко', pl: 'Jabłko', en: 'Apple', de: 'Apfel' } },
+    { k: 89, p: 1.1, f: 0.3, c: 22.8, n: { ru: 'Банан', uk: 'Банан', pl: 'Banan', en: 'Banana', de: 'Banane' } },
+    { k: 57, p: 0.4, f: 0.1, c: 15.2, n: { ru: 'Груша', uk: 'Груша', pl: 'Gruszka', en: 'Pear', de: 'Birne' } },
+    { k: 121, p: 17.2, f: 5.0, c: 1.8, n: { ru: 'Творог 5%', uk: 'Сир 5%', pl: 'Twaróg 5%', en: '5% Cottage Cheese', de: 'Quark 5%' } },
+    { k: 101, p: 18.0, f: 2.0, c: 2.8, n: { ru: 'Творог 2%', uk: 'Сир 2%', pl: 'Twaróg 2%', en: '2% Cottage Cheese', de: 'Quark 2%' } },
+    { k: 50, p: 3.0, f: 2.5, c: 4.0, n: { ru: 'Кефир 2,5%', uk: 'Кефір 2,5%', pl: 'Kefir 2,5%', en: 'Kefir 2.5%', de: 'Kefir 2,5%' } },
+    { k: 44, p: 1.0, f: 0.4, c: 7.3, n: { ru: 'Смородина чёрная / красная', uk: 'Смородина чорна / червона', pl: 'Porzeczka czarna / czerwona', en: 'Black / Red Currants', de: 'Johannisbeeren' } },
+    { k: 32, p: 0.7, f: 0.3, c: 7.7, n: { ru: 'Клубника свежая', uk: 'Полуниця свіжа', pl: 'Truskawki świeże', en: 'Fresh Strawberries', de: 'Frische Erdbeeren' } },
+    { k: 607, p: 20.0, f: 54.0, c: 16.0, n: { ru: 'Грецкий орех / Миндаль', uk: 'Волоський горіх / Мигдаль', pl: 'Orzechy włoskie / Migdały', en: 'Walnuts / Almonds', de: 'Walnüsse / Mandeln' } }
+  );
+
+  window.buildOneDayMenu = function(vIdx, c, B, dy) {
+    var items = _prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var lg = (window.G && G.lang) || 'ru';
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var changed = false;
+    var usedNames = {};
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items.at(i);
+      var isSnack = String(it.mealType || '').indexOf('sn') === 0;
+      if (!isSnack) continue;
+
+      var needsCook = Boolean(it.recipeId) || /сковород|запеч|вар[ёе]н|туш[ёе]н|гриль|креветк|курин|индейк|говядин|рыб|паста|суп/i.test(String(it.nm || ''));
+      if (!needsCook) {
+        usedNames[it.nm] = true;
+        continue;
+      }
+
+      var pick = null;
+      for (var step = 0; step < readySnackPool.length; step++) {
+        var cand = readySnackPool.at((vIdx + i + step) % readySnackPool.length);
+        var title = cand.n[lg] || cand.n.ru;
+        if (!usedNames[title]) {
+          pick = cand;
+          usedNames[title] = true;
+          break;
+        }
+      }
+      if (!pick) pick = readySnackPool.at((vIdx + i) % readySnackPool.length);
+
+      var targetK = Math.max(80, Number(it.k) || 180);
+      var gr = Math.max(20, Math.min(350, Math.round((targetK / pick.k) * 100)));
+      var mult = gr / 100;
+
+      it.nm = pick.n[lg] || pick.n.ru;
+      it.gr = gr;
+      it.k = Math.round(pick.k * mult);
+      it.p = Math.round(pick.p * mult);
+      it.f = Math.round(pick.f * mult);
+      it.c = Math.round(pick.c * mult);
+      delete it.recipeId;
+      delete it.recipeScale;
+      changed = true;
+    }
+
+    if (changed) {
+      var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+      for (var j = 0; j < items.length; j++) {
+        var cur = items.at(j);
+        sumP += Number(cur.p) || 0;
+        sumF += Number(cur.f) || 0;
+        sumC += Number(cur.c) || 0;
+        sumK += Number(cur.k) || 0;
+      }
+      var anchor = items.slice().sort(function(a, b){ return b.k - a.k; }).at(0);
+      if (anchor) {
+        anchor.p = Math.max(0, anchor.p + (tgP - sumP));
+        anchor.f = Math.max(0, anchor.f + (tgF - sumF));
+        anchor.c = Math.max(0, anchor.c + (tgC - sumC));
+        anchor.k = Math.max(0, anchor.k + (totC - sumK));
+      }
+    }
+
+    return items;
+  };
+})();
 </script>
 </body>
 </html>
