@@ -6528,43 +6528,125 @@ rnd();
     console.error('complexRecipesTogglePatch:', e);
   }
 })();
-(function sanitizeAllRecipesFinalPatch(){
+(function sanitizeAllRecipesAndVerifyMacrosPatch(){
   try {
-    var injectedLineRe = /^(Влейте в сковороду 80–120 мл|Доведите воду до лёгкого кипения, убавьте огонь|Тушите до мягкости, перемешивая каждые|Влийте в сковороду 80–120 мл теплої|Доведіть воду до легкого кипіння, зменште вогонь|Тушкуйте до м’якості, перемішуючи кожні|Wlej na patelnię 80–120 ml|Doprowadź wodę do lekkiego wrzenia|Duś do miękkości, mieszając co|Pour 80–120 ml of warm water|Bring to a gentle simmer, lower the heat|Stew until tender, stirring every|80–120 ml warmes Wasser in die Pfanne|Kurz aufkochen lassen, auf schwache Hitze|Weich schmoren und alle 5–7 Minuten|Подготовка продуктов для|Підготовка продуктів для|Przygotowanie składników do|Ingredients to prep for|Zutaten für)/i;
+    var injectedRe = /(Влейте в сковороду 80–120 мл|Доведите воду до лёгкого кипения, убавьте огонь|Тушите до мягкости, перемешивая каждые|Влийте в сковороду 80–120 мл теплої|Доведіть воду до легкого кипіння, зменште вогонь|Тушкуйте до м’якості, перемішуючи кожні|Wlej na patelnię 80–120 ml|Doprowadź wodę do lekkiego wrzenia|Duś do miękkości, mieszając co|Pour 80–120 ml of warm water|Bring to a gentle simmer, lower the heat|Stew until tender, stirring every|80–120 ml warmes Wasser in die Pfanne|Kurz aufkochen lassen, auf schwache Hitze|Weich schmoren und alle 5–7 Minuten|Подготовка продуктов для|Підготовка продуктів для|Przygotowanie składników do|Ingredients to prep for|Zutaten für)/i;
 
-    function cleanRecipeText(raw) {
+    var waterBeforeStew = {
+      ru: 'Влейте в сковороду 80–120 мл тёплой воды (слой 1–1,5 см на дне), доведите до лёгкого кипения, убавьте огонь до слабого и накройте крышкой.',
+      uk: 'Влийте в сковороду 80–120 мл теплої води (шар 1–1,5 см на дні), доведіть до легкого кипіння, зменште вогонь до слабкого та накрийте кришкою.',
+      pl: 'Wlej na patelnię 80–120 ml ciepłej wody (warstwa 1–1,5 cm na dnie), doprowadź do lekkiego wrzenia, zmniejsz ogień na mały i przykryj pokrywką.',
+      en: 'Pour 80–120 ml of warm water into the pan (1–1.5 cm deep), bring to a gentle simmer, lower the heat to low, and cover with a lid.',
+      de: '80–120 ml warmes Wasser in die Pfanne gießen (1–1,5 cm hoch), kurz aufkochen lassen, auf schwache Hitze stellen und mit einem Deckel abdecken.'
+    };
+
+    function fixRecipeOrder(raw, code) {
+      var lang = waterBeforeStew[code] ? code : 'ru';
       var s = String(raw || '').replace(/\r/g, '').trim();
       if (!s) return '';
 
-      var lines = s
+      var parts = s
         .replace(/\n+/g, ' ')
         .split(/\s*(?=\d+\.\s)/)
-        .map(function(part){
-          return part
-            .replace(/^\d+\.\s*/, '')
-            .replace(/\s+/g, ' ')
-            .trim();
-        })
+        .map(function(p){ return p.replace(/^\d+\.\s*/, '').replace(/\s+/g, ' ').trim(); })
         .filter(Boolean);
 
-      var cleaned = Array.of();
+      var out = Array.of();
       var seen = {};
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines.at(i);
-        if (injectedLineRe.test(line)) continue;
+      var waterAdded = /\d+\s*(мл|ml)/i.test(s);
+
+      for (var i = 0; i < parts.length; i++) {
+        var line = parts.at(i);
+        if (injectedRe.test(line)) continue;
         var norm = line.toLowerCase().replace(/[.,;:!?«»„“"']/g, '').trim();
         if (!norm || seen[norm]) continue;
         seen[norm] = true;
-        cleaned.push(line);
+
+        var needsWaterNow = !waterAdded
+          && /туш|тушк|dusz|stew|brais|schmor/i.test(line)
+          && !/подавайте|подавайте з|podawaj|serve|servieren|запек|духов|bake|oven|piecz|backen/i.test(line);
+
+        if (needsWaterNow) {
+          var wLine = waterBeforeStew[lang];
+          var wNorm = wLine.toLowerCase().replace(/[.,;:!?«»„“"']/g, '').trim();
+          if (!seen[wNorm]) {
+            seen[wNorm] = true;
+            out.push(wLine);
+          }
+          waterAdded = true;
+        }
+        out.push(line);
       }
 
-      if (!cleaned.length) return s;
-      return cleaned.map(function(step, idx){
+      if (!out.length) return s;
+      return out.map(function(step, idx){
         return (idx + 1) + '. ' + step;
       }).join('\n');
     }
 
-    function sanitizePool() {
+    var referenceMacrosPer100g = Array.of(
+      { re: /гречк|гречан|grycz|buckwheat|buchweizen/i, p: 12.6, f: 3.3, c: 62.1 },
+      { re: /рис\s+(бел|жасмин|басмати)|ryż|rice|reis/i, p: 7.0, f: 0.7, c: 78.0 },
+      { re: /булгур|bulgur/i, p: 12.3, f: 1.3, c: 63.4 },
+      { re: /овсян|вівсян|owsian|oats|hafer/i, p: 12.3, f: 6.1, c: 59.5 },
+      { re: /перлов|pęczak|barley|graupen/i, p: 10.0, f: 1.3, c: 71.7 },
+      { re: /пшен|пшон|jaglan|millet|hirse/i, p: 8.3, f: 1.3, c: 74.9 },
+      { re: /чечевиц|сочевиц|soczewic|lentil|linsen/i, p: 24.6, f: 1.1, c: 60.1 },
+      { re: /курин\S*\s+(филе|груд)|куряч\S*\s+філе|pierś\s+z\s+kurczaka|chicken\s+breast|hähnchenbrust/i, p: 23.1, f: 1.9, c: 0 },
+      { re: /индейк|індичк|indyk|turkey|pute/i, p: 21.6, f: 1.5, c: 0 },
+      { re: /говядин\S*\s+пост|яловичин|wołowin|lean\s+beef|rindfleisch/i, p: 20.2, f: 5.0, c: 0 },
+      { re: /телятин|цілятин|cielęcin|veal|kalb/i, p: 20.0, f: 3.5, c: 0 },
+      { re: /треск|тріск|dorsz|cod|kabeljau/i, p: 17.8, f: 0.7, c: 0 },
+      { re: /минтай|хек|morszczuk|pollock|hake|seelachs/i, p: 16.5, f: 0.9, c: 0 },
+      { re: /лосос|łosoś|salmon|lachs/i, p: 20.4, f: 13.4, c: 0 },
+      { re: /креветк|krewetk|prawn|shrimp|garnelen/i, p: 20.3, f: 1.1, c: 0 },
+      { re: /творог\s*2%|сир\s*2%|twaróg\s*2%|2%\s*cottage|quark\s*2%/i, p: 18.0, f: 2.0, c: 3.3 },
+      { re: /творог\s*5%|сир\s*5%|twaróg\s*5%|5%\s*cottage|quark\s*5%/i, p: 16.0, f: 5.0, c: 3.0 },
+      { re: /кефир\s*2[.,]5%|kefir\s*2[.,]5%/i, p: 2.9, f: 2.5, c: 4.0 },
+      { re: /картоф|картопл|ziemniak|potato|kartoffel/i, p: 2.0, f: 0.4, c: 16.3 },
+      { re: /цветн\S*\s+капуст|цвітн\S*\s+капуст|kalafior|cauliflower|blumenkohl/i, p: 2.5, f: 0.3, c: 5.2 },
+      { re: /брокколи|броколі|brokuł|broccoli|brokkoli/i, p: 2.8, f: 0.4, c: 6.6 },
+      { re: /стручков\S*\s+фасол|стручков\S*\s+квасол|fasolka\s+szparagowa|green\s+beans|grüne\s+bohnen/i, p: 2.0, f: 0.2, c: 6.0 },
+      { re: /перец\s+болгар|перець\s+болгар|papryka|bell\s+pepper|paprika/i, p: 1.0, f: 0.3, c: 6.0 },
+      { re: /шампиньон|печериц|pieczark|mushroom|champignon/i, p: 3.1, f: 0.3, c: 3.3 },
+      { re: /шпинат|szpinak|spinach|spinat/i, p: 2.9, f: 0.4, c: 3.6 },
+      { re: /баклажан|bakłażan|eggplant|aubergine/i, p: 1.2, f: 0.2, c: 4.8 },
+      { re: /тыкв|гарбуз|dyni|pumpkin|kürbis/i, p: 1.0, f: 0.1, c: 6.5 },
+      { re: /м[ёе]д\s+натуральн|miód|honey|honig/i, p: 0.8, f: 0, c: 81.5 }
+    );
+
+    function verifyAllProductMacros() {
+      if (!Array.isArray(window.DB)) return;
+      for (var i = 0; i < window.DB.length; i++) {
+        var item = window.DB.at(i);
+        if (!item) continue;
+        var label = item.n && typeof item.n === 'object'
+          ? [item.n.ru, item.n.uk, item.n.pl, item.n.en, item.n.de].join(' ')
+          : String(item.n || item.nm || '');
+        var isDryGrain = /сух|such|dry|trocken/i.test(label);
+        for (var r = 0; r < referenceMacrosPer100g.length; r++) {
+          var ref = referenceMacrosPer100g.at(r);
+          if (!ref.re.test(label)) continue;
+          if (item.cat === 'gr' && !isDryGrain && Number(item.k) < 180) break;
+          item.p = ref.p;
+          item.f = ref.f;
+          item.c = ref.c;
+          item.k = Math.round(ref.p * 4 + ref.f * 9 + ref.c * 4);
+          break;
+        }
+        var pNum = Math.max(0, Number(item.p) || 0);
+        var fNum = Math.max(0, Number(item.f) || 0);
+        var cNum = Math.max(0, Number(item.c) || 0);
+        var calcK = Math.round(pNum * 4 + fNum * 9 + cNum * 4);
+        var curK = Number(item.k) || 0;
+        if (calcK > 0 && Math.abs(curK - calcK) > Math.max(8, calcK * 0.08)) {
+          item.k = calcK;
+        }
+      }
+    }
+
+    function applyAllFixes() {
+      verifyAllProductMacros();
       if (!Array.isArray(window.RECIPES)) return;
       var langs = Array.of('ru', 'uk', 'pl', 'en', 'de');
       for (var i = 0; i < window.RECIPES.length; i++) {
@@ -6573,13 +6655,14 @@ rnd();
         for (var li = 0; li < langs.length; li++) {
           var code = langs.at(li);
           if (r.prep[code]) {
-            r.prep[code] = cleanRecipeText(r.prep[code]);
+            r.prep[code] = fixRecipeOrder(r.prep[code], code);
           }
         }
       }
     }
 
-    function sanitizeDomNodes() {
+    function fixDomRecipeOrder() {
+      var code = (window.G && G.lang && waterBeforeStew[G.lang]) ? G.lang : 'ru';
       var nodes = document.querySelectorAll('div, p, span');
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes.item(i);
@@ -6591,7 +6674,7 @@ rnd();
         var prefixMatch = txt.match(/^([^0-9]{0,28}?\d*[:：]\s*)/);
         var prefix = prefixMatch ? prefixMatch.at(1).trim() : '';
         var body = prefix ? txt.slice(txt.indexOf(prefix) + prefix.length).trim() : txt;
-        var fixed = cleanRecipeText(body);
+        var fixed = fixRecipeOrder(body, code);
         if (fixed) {
           el.style.whiteSpace = 'pre-line';
           el.style.lineHeight = '1.45';
@@ -6600,15 +6683,15 @@ rnd();
       }
     }
 
-    sanitizePool();
-    setTimeout(sanitizeDomNodes, 180);
+    applyAllFixes();
+    setTimeout(fixDomRecipeOrder, 180);
 
     var _prevRnd = window.rnd;
     if (typeof _prevRnd === 'function') {
       window.rnd = function() {
-        sanitizePool();
+        applyAllFixes();
         var res = _prevRnd.apply(this, arguments);
-        setTimeout(sanitizeDomNodes, 30);
+        setTimeout(fixDomRecipeOrder, 30);
         return res;
       };
     }
@@ -6616,9 +6699,9 @@ rnd();
     var _prevAuto = window.rndAutoVars;
     if (typeof _prevAuto === 'function') {
       window.rndAutoVars = function() {
-        sanitizePool();
+        applyAllFixes();
         var res = _prevAuto.apply(this, arguments);
-        setTimeout(sanitizeDomNodes, 30);
+        setTimeout(fixDomRecipeOrder, 30);
         return res;
       };
     }
@@ -6626,12 +6709,12 @@ rnd();
     var _prevBuild = window.buildOneDayMenu;
     if (typeof _prevBuild === 'function') {
       window.buildOneDayMenu = function(vIdx, c, B, dy) {
-        sanitizePool();
+        applyAllFixes();
         return _prevBuild(vIdx, c, B, dy);
       };
     }
   } catch (e) {
-    console.error('sanitizeAllRecipesFinalPatch:', e);
+    console.error('sanitizeAllRecipesAndVerifyMacrosPatch:', e);
   }
 })();
 </script>
