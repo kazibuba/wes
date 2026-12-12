@@ -6220,6 +6220,34 @@ rnd();
     console.error('stepByStepRecipeFiveLangPatch:', e);
   }
 })();
+(function hideAllScrollbarsPatch(){
+  try {
+    var cssId = 'hide_all_scrollbars_css';
+    if (!document.getElementById(cssId)) {
+      var st = document.createElement('style');
+      st.id = cssId;
+      st.textContent = [
+        'html, body, *, select, option, textarea, div, ul, ol {',
+        '  scrollbar-width: none !important;',
+        '  -ms-overflow-style: none !important;',
+        '}',
+        'html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar, select::-webkit-scrollbar, textarea::-webkit-scrollbar, div::-webkit-scrollbar {',
+        '  width: 0px !important;',
+        '  height: 0px !important;',
+        '  display: none !important;',
+        '  background: transparent !important;',
+        '}',
+        'html::-webkit-scrollbar-thumb, *::-webkit-scrollbar-thumb, html::-webkit-scrollbar-track, *::-webkit-scrollbar-track {',
+        '  display: none !important;',
+        '  background: transparent !important;',
+        '}'
+      ].join('\n');
+      document.head.appendChild(st);
+    }
+  } catch (e) {
+    console.error('hideAllScrollbarsPatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
