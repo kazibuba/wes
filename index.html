@@ -4727,8 +4727,356 @@ rnd();
     console.error('simpleEverydayFoodsPatch:', e);
   }
 })();
+(function mealCountSelectorPatch(){
+  try {
+    function getCfg(c) {
+      var mains = (c && typeof c.autoMains === 'number') ? c.autoMains : 0;
+      var snacks = (c && typeof c.autoSnacks === 'number') ? c.autoSnacks : -1;
+      return { mains: mains, snacks: snacks };
+    }
+
+    function getLabels() {
+      var lg = (window.G && G.lang) || 'ru';
+      if (lg === 'en') {
+        return {
+          title: 'Meal structure & portion sizing',
+          mains: 'Main meals',
+          snacks: 'Snacks',
+          auto: 'Auto',
+          note: 'Auto keeps the default calculation. Picking exact counts scales portion weights to match your daily macros.'
+        };
+      }
+      if (lg === 'pl') {
+        return {
+          title: 'Liczba posiłków i wielkość porcji',
+          mains: 'Główne posiłki',
+          snacks: 'Przekąski',
+          auto: 'Auto',
+          note: 'Auto zachowuje obecne obliczenia. Wybór liczby posiłków dopasowuje wagę porcji do dziennego makro.'
+        };
+      }
+      if (lg === 'uk') {
+        return {
+          title: 'Кількість прийомів їжі та розмір порцій',
+          mains: 'Основні прийоми',
+          snacks: 'Перекуси',
+          auto: 'Авто',
+          note: 'Авто залишає поточний розрахунок. При виборі кількості вага порцій підлаштовується під норму КБЖВ.'
+        };
+      }
+      return {
+        title: 'Количество приёмов пищи и вес порций',
+        mains: 'Основные приёмы',
+        snacks: 'Перекусы',
+        auto: 'Авто',
+        note: '«Авто» оставляет нынешний расчёт. При выборе числа приёмов и перекусов вес порций пересчитывается под норму КБЖУ.'
+      };
+    }
+
+    function renderMealCountControls() {
+      var host = document.getElementById('au_variants');
+      if (!host || !host.parentNode) return;
+      var c = C();
+      var cfg = getCfg(c);
+      var lbl = getLabels();
+
+      var box = document.getElementById('au_meal_cfg');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'au_meal_cfg';
+        box.style.cssText = 'background:var(--inp);border-radius:12px;padding:9px 10px;margin-bottom:10px';
+        host.parentNode.insertBefore(box, host);
+      }
+      box.innerHTML = '';
+
+      var tit = document.createElement('div');
+      tit.style.cssText = 'font-size:11.5px;font-weight:800;margin-bottom:6px;color:var(--text)';
+      tit.innerText = lbl.title;
+      box.appendChild(tit);
+
+      function buildRow(labelText, values, currentVal, onPick) {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'margin-bottom:6px';
+        var l = document.createElement('div');
+        l.style.cssText = 'font-size:10.5px;color:var(--sec);margin-bottom:3px;font-weight:600';
+        l.innerText = labelText;
+        var seg = document.createElement('div');
+        seg.className = 'seg';
+        values.forEach(function(opt){
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.innerText = opt.text;
+          if (currentVal === opt.val) b.className = 'act';
+          b.onclick = function(){ onPick(opt.val); };
+          seg.appendChild(b);
+        });
+        wrap.appendChild(l);
+        wrap.appendChild(seg);
+        return wrap;
+      }
+
+      box.appendChild(buildRow(
+        lbl.mains,
+        [
+          { val: 0, text: lbl.auto },
+          { val: 2, text: '2' },
+          { val: 3, text: '3' },
+          { val: 4, text: '4' }
+        ],
+        cfg.mains,
+        function(v){
+          C().autoMains = v;
+          sv();
+          renderMealCountControls();
+          rndAutoVars();
+        }
+      ));
+
+      box.appendChild(buildRow(
+        lbl.snacks,
+        [
+          { val: -1, text: lbl.auto },
+          { val: 0, text: '0' },
+          { val: 1, text: '1' },
+          { val: 2, text: '2' },
+          { val: 3, text: '3' }
+        ],
+        cfg.snacks,
+        function(v){
+          C().autoSnacks = v;
+          sv();
+          renderMealCountControls();
+          rndAutoVars();
+        }
+      ));
+
+      var note = document.createElement('div');
+      note.style.cssText = 'font-size:10px;color:var(--sec);line-height:1.3';
+      note.innerText = lbl.note;
+      box.appendChild(note);
+    }
+
+    var _prevRndAuto = window.rndAutoVars;
+    if (typeof _prevRndAuto === 'function') {
+      window.rndAutoVars = function() {
+        renderMealCountControls();
+        return _prevRndAuto.apply(this, arguments);
+      };
+    }
+
+    var _prevBuild = window.buildOneDayMenu;
+    if (typeof _prevBuild === 'function') {
+      window.buildOneDayMenu = function(vIdx, c, B, dy) {
+        var cfg = getCfg(c);
+        if (cfg.mains === 0 && cfg.snacks === -1) {
+          return _prevBuild(vIdx, c, B, dy);
+        }
+
+        var lg = (window.G && G.lang) || 'ru';
+        var ak = Number(dy && dy.akcal) || 0;
+        var totC = Math.round(B.baseC + ak);
+        var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+        var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+        var tgC = Math.round(
+          (c.diet === 'lc' || c.diet === 'keto')
+            ? B.nC
+            : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+        );
+
+        var mainCount = cfg.mains > 0 ? cfg.mains : 3;
+        var snackCount = cfg.snacks >= 0 ? cfg.snacks : 1;
+
+        var brList = getSortedRecipes('br');
+        var luList = getSortedRecipes('lu');
+        var diList = getSortedRecipes('di');
+        var mainSlots = mainCount === 2
+          ? [
+              { slot: 'br', pool: brList.length ? brList : luList },
+              { slot: 'di', pool: diList.length ? diList : luList }
+            ]
+          : mainCount === 4
+          ? [
+              { slot: 'br', pool: brList.length ? brList : luList },
+              { slot: 'lu', pool: luList.length ? luList : diList },
+              { slot: 'as', pool: luList.length > 1 ? luList.slice(1).concat(luList[0]) : diList },
+              { slot: 'di', pool: diList.length ? diList : luList }
+            ]
+          : [
+              { slot: 'br', pool: brList.length ? brList : luList },
+              { slot: 'lu', pool: luList.length ? luList : diList },
+              { slot: 'di', pool: diList.length ? diList : luList }
+            ];
+
+        var mainShare = snackCount === 0 ? 1.0 : (snackCount === 1 ? 0.84 : (snackCount === 2 ? 0.72 : 0.64));
+        var snackShare = Math.max(0, 1 - mainShare);
+
+        var out = [];
+        var usedRecIds = {};
+        var perMainTargetK = (totC * mainShare) / mainSlots.length;
+
+        mainSlots.forEach(function(ms, idx){
+          var pool = (ms.pool && ms.pool.length) ? ms.pool : (window.RECIPES || []);
+          if (!pool.length) return;
+          var picked = null;
+          for (var step = 0; step < pool.length; step++) {
+            var cand = pool[(vIdx + idx + step) % pool.length];
+            if (cand && !usedRecIds[cand.id]) {
+              picked = cand;
+              break;
+            }
+          }
+          if (!picked) picked = pool[(vIdx + idx) % pool.length];
+          usedRecIds[picked.id] = true;
+
+          var baseMac = calcRecipeMacros(picked, 1);
+          var sc = baseMac.k > 0 ? (perMainTargetK / baseMac.k) : 1;
+          sc = Math.max(0.35, Math.min(2.8, sc));
+          var mac = calcRecipeMacros(picked, sc);
+          out.push({
+            nm: (picked.n[lg] || picked.n.ru),
+            gr: Math.max(80, mac.gr),
+            k: mac.k,
+            p: mac.p,
+            f: mac.f,
+            c: mac.c,
+            eaten: false,
+            mealType: ms.slot,
+            recipeId: picked.id,
+            recipeScale: sc
+          });
+        });
+
+        resetPickCtx(vIdx, c);
+        var snackSlotNames = ['sn1', 'sn2', 'sn3'];
+        var snackPools = [
+          ['f2', 'f1', 'f7', 'f8', 'f9', 'f21', 'b2', 'b3'],
+          ['d6', 'd5', 'd9', 'd1', 'f3', 'f22', 'f23'],
+          ['sw6', 'sw7', 'sw8', 'sw1', 'sw13', 'b8']
+        ];
+        var perSnackTargetK = snackCount > 0 ? (totC * snackShare) / snackCount : 0;
+
+        for (var s = 0; s < snackCount; s++) {
+          var snIt = pickCompat(snackPools[s % snackPools.length], c, true);
+          if (!snIt || snIt.k <= 0) continue;
+          var rawG = Math.round((perSnackTargetK / snIt.k) * 100);
+          var sGr = Math.max(15, Math.min(400, rawG));
+          var mult = sGr / 100;
+          out.push({
+            nm: prodTitle(snIt),
+            gr: sGr,
+            k: Math.round(snIt.k * mult),
+            p: Math.round(snIt.p * mult),
+            f: Math.round(snIt.f * mult),
+            c: Math.round(snIt.c * mult),
+            eaten: false,
+            mealType: snackSlotNames[s] || ('sn' + (s + 1))
+          });
+        }
+
+        if (!out.length) return _prevBuild(vIdx, c, B, dy);
+
+        var meta = out.map(function(it){
+          var g = Math.max(1, Number(it.gr) || 100);
+          return {
+            it: it,
+            d: {
+              k: (Number(it.k) || 0) / g * 100,
+              p: (Number(it.p) || 0) / g * 100,
+              f: (Number(it.f) || 0) / g * 100,
+              c: (Number(it.c) || 0) / g * 100
+            },
+            gr: g,
+            minGr: it.recipeId ? 80 : 10,
+            maxGr: it.recipeId ? 950 : 450
+          };
+        });
+
+        function totals() {
+          var p = 0, f = 0, ca = 0, k = 0;
+          for (var i = 0; i < meta.length; i++) {
+            var m = meta[i].gr / 100;
+            p += meta[i].d.p * m;
+            f += meta[i].d.f * m;
+            ca += meta[i].d.c * m;
+            k += meta[i].d.k * m;
+          }
+          return { p: p, f: f, c: ca, k: k };
+        }
+
+        function loss(t) {
+          var dp = t.p - tgP;
+          var df = t.f - tgF;
+          var dc = t.c - tgC;
+          var dk = (t.k - totC) / 4;
+          return dp * dp * 16 + df * df * 81 + dc * dc * 16 + dk * dk;
+        }
+
+        var steps = [25, 10, 5, 2, 1, 0.25];
+        for (var si = 0; si < steps.length; si++) {
+          var st = steps[si];
+          for (var iter = 0; iter < 60; iter++) {
+            var curT = totals();
+            var bestL = loss(curT);
+            var bestIdx = -1;
+            var bestDir = 0;
+            for (var i = 0; i < meta.length; i++) {
+              var mi = meta[i];
+              for (var dir = -1; dir <= 1; dir += 2) {
+                var nextG = mi.gr + dir * st;
+                if (nextG < mi.minGr || nextG > mi.maxGr) continue;
+                var dm = (dir * st) / 100;
+                var candL = loss({
+                  p: curT.p + mi.d.p * dm,
+                  f: curT.f + mi.d.f * dm,
+                  c: curT.c + mi.d.c * dm,
+                  k: curT.k + mi.d.k * dm
+                });
+                if (candL < bestL - 0.0001) {
+                  bestL = candL;
+                  bestIdx = i;
+                  bestDir = dir;
+                }
+              }
+            }
+            if (bestIdx === -1) break;
+            meta[bestIdx].gr += bestDir * st;
+          }
+        }
+
+        var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+        for (var j = 0; j < meta.length; j++) {
+          var mj = meta[j];
+          var it = mj.it;
+          var mult2 = mj.gr / 100;
+          var prevGr = Math.max(1, Number(it.gr) || 1);
+          it.gr = Math.round(mj.gr);
+          it.p = Math.round(mj.d.p * mult2);
+          it.f = Math.round(mj.d.f * mult2);
+          it.c = Math.round(mj.d.c * mult2);
+          it.k = Math.round(mj.d.k * mult2);
+          if (it.recipeId && typeof it.recipeScale === 'number') {
+            it.recipeScale = it.recipeScale * (it.gr / prevGr);
+          }
+          sumP += it.p; sumF += it.f; sumC += it.c; sumK += it.k;
+        }
+
+        var anchor = out.slice().sort(function(a, b){ return b.k - a.k; })[0];
+        if (anchor) {
+          anchor.p = Math.max(0, anchor.p + (tgP - sumP));
+          anchor.f = Math.max(0, anchor.f + (tgF - sumF));
+          anchor.c = Math.max(0, anchor.c + (tgC - sumC));
+          anchor.k = Math.max(0, anchor.k + (totC - sumK));
+        }
+        return out;
+      };
+    }
+  } catch (e) {
+    console.error('mealCountSelectorPatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
 
 
