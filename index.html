@@ -5637,9 +5637,253 @@ rnd();
     return items;
   };
 })();
+(function fixVar2AndProteinAutoAdd(){
+  try {
+    var lg = (window.G && G.lang) || 'ru';
+    var wheyTitle = lg === 'uk'
+      ? 'Сироватковий протеїн'
+      : lg === 'pl'
+      ? 'Białko serwatkowe (Whey)'
+      : lg === 'en'
+      ? 'Whey protein'
+      : 'Сывороточный протеин';
+
+    var suppArrays = Array.of('SUPPS', 'SUPP_LIST', 'SUPPLEMENTS', 'supps');
+    for (var sIdx = 0; sIdx < suppArrays.length; sIdx++) {
+      var arr = window[suppArrays.at(sIdx)];
+      if (!Array.isArray(arr)) continue;
+      var hasWhey = arr.some(function(x){
+        var txt = typeof x === 'string' ? x : JSON.stringify(x || {});
+        return /сыворот|сироватк|serwatk|whey/i.test(txt);
+      });
+      if (!hasWhey) {
+        var iso = arr.find(function(x){
+          var txt = typeof x === 'string' ? x : JSON.stringify(x || {});
+          return /изолят|ізолят|izolat|isolate/i.test(txt);
+        });
+        if (typeof iso === 'string') {
+          arr.push(wheyTitle);
+        } else if (iso && typeof iso === 'object') {
+          var copy = Object.assign({}, iso, { id: 'whey_protein' });
+          if (copy.n && typeof copy.n === 'object') {
+            copy.n = {
+              ru: 'Сывороточный протеин',
+              uk: 'Сироватковий протеїн',
+              pl: 'Białko serwatkowe (Whey)',
+              en: 'Whey protein',
+              de: 'Whey-Protein'
+            };
+          } else if ('name' in copy) {
+            copy.name = wheyTitle;
+          } else if ('title' in copy) {
+            copy.title = wheyTitle;
+          }
+          arr.push(copy);
+        }
+      }
+    }
+
+    function ensureWheyInDom() {
+      var labels = document.querySelectorAll('label, .supp-item, .chip, button');
+      for (var i = 0; i < labels.length; i++) {
+        var el = labels.at(i);
+        var txt = String(el.textContent || '');
+        if (!/изолят протеин|ізолят протеїн|izolat białk|protein isolate/i.test(txt)) continue;
+        if (!el.parentNode || el.parentNode.querySelector('[data-whey-clone="1"]')) continue;
+        var clone = el.cloneNode(true);
+        clone.setAttribute('data-whey-clone', '1');
+        var inp = clone.querySelector('input[type="checkbox"]');
+        if (inp) {
+          inp.id = 'supp_whey_protein';
+          inp.value = 'whey_protein';
+          inp.checked = Boolean(window.C && C().useWheyProtein);
+          inp.onchange = function() {
+            if (window.C) {
+              C().useWheyProtein = Boolean(this.checked);
+              if (typeof window.sv === 'function') sv();
+            }
+          };
+        }
+        var walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (/изолят|ізолят|izolat|isolate/i.test(node.nodeValue || '')) {
+            node.nodeValue = ' ' + wheyTitle;
+            break;
+          }
+        }
+        el.parentNode.insertBefore(clone, el.nextSibling);
+      }
+    }
+
+    setTimeout(ensureWheyInDom, 300);
+    setInterval(ensureWheyInDom, 1500);
+
+    function detectSelectedProtein(c) {
+      var wheyOn = Boolean(c && c.useWheyProtein);
+      var isoOn = false;
+      var allInputs = document.querySelectorAll('input[type="checkbox"]');
+      for (var i = 0; i < allInputs.length; i++) {
+        var inp = allInputs.at(i);
+        if (!inp.checked) continue;
+        var hostTxt = String((inp.parentNode && inp.parentNode.textContent) || inp.value || inp.id || '');
+        if (/whey|сыворот|сироватк|serwatk/i.test(hostTxt)) wheyOn = true;
+        if (/изолят|ізолят|izolat|isolate/i.test(hostTxt)) isoOn = true;
+      }
+      var serialized = '';
+      try { serialized = JSON.stringify((c && (c.supps || c.supplements)) || ''); } catch (e) {}
+      if (/whey|сыворот|сироватк|serwatk/i.test(serialized)) wheyOn = true;
+      if (/изолят|ізолят|izolat|isolate/i.test(serialized)) isoOn = true;
+
+      if (isoOn) {
+        return {
+          nm: lg === 'uk' ? 'Ізолят протеїну' : lg === 'pl' ? 'Izolat białka' : lg === 'en' ? 'Protein isolate' : 'Изолят протеина',
+          gr: 30, k: 111, p: 26, f: 0, c: 1
+        };
+      }
+      if (wheyOn) {
+        return {
+          nm: wheyTitle,
+          gr: 30, k: 120, p: 24, f: 2, c: 2
+        };
+      }
+      return null;
+    }
+
+    var noCookMains = Array.of(
+      { k: 98,  p: 11.2, f: 3.1, c: 6.4,  n: { ru: 'Творог 5% с клубникой и малиной', uk: 'Сир 5% з полуницею та малиною', pl: 'Twaróg 5% z truskawkami i malinami', en: '5% Cottage Cheese with Strawberries & Raspberries', de: 'Quark 5% mit Erdbeeren & Himbeeren' } },
+      { k: 92,  p: 11.8, f: 1.4, c: 7.9,  n: { ru: 'Творог 2% с грушей и чёрной смородиной', uk: 'Сир 2% з грушею і смородиною', pl: 'Twaróg 2% z gruszką i porzeczką', en: '2% Cottage Cheese with Pear & Currants', de: 'Quark 2% mit Birne & Johannisbeeren' } },
+      { k: 138, p: 8.6,  f: 3.2, c: 18.5, n: { ru: 'Бутерброды на ржаном хлебе с творогом и огурцом', uk: 'Бутерброди з житнім хлібом, сиром і огірком', pl: 'Kanapki z chlebem żytnim, twarogiem i ogórkiem', en: 'Rye Bread with Cottage Cheese & Cucumber', de: 'Roggenbrot mit Quark & Gurke' } },
+      { k: 84,  p: 9.8,  f: 3.4, c: 3.5,  n: { ru: 'Творог 5% с кефиром, ежевикой и клубникой', uk: 'Сир 5% з кефіром, ожиною і полуницею', pl: 'Twaróg 5% z kefirem, jeżynami i truskawkami', en: '5% Cottage Cheese with Kefir & Berries', de: 'Quark 5% mit Kefir & Beeren' } },
+      { k: 96,  p: 10.6, f: 3.0, c: 6.8,  n: { ru: 'Творог 5% с яблоком и корицей', uk: 'Сир 5% з яблуком і корицею', pl: 'Twaróg 5% z jabłkiem i cynamonem', en: '5% Cottage Cheese with Apple & Cinnamon', de: 'Quark 5% mit Apfel & Zimt' } },
+      { k: 142, p: 7.5,  f: 3.8, c: 19.2, n: { ru: 'Ржаной хлеб с творогом, помидором и зеленью', uk: 'Житній хліб з сиром, помідором і зеленню', pl: 'Chleb żytni z twarogiem i pomidorem', en: 'Rye Bread with Cottage Cheese & Tomato', de: 'Roggenbrot mit Quark & Tomate' } }
+    );
+    var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|шампиньон|суп/i;
+
+    window._cardSlotCounter = 0;
+    var _origRndVars = window.rndAutoVars;
+    if (typeof _origRndVars === 'function') {
+      window.rndAutoVars = function() {
+        window._cardSlotCounter = 0;
+        return _origRndVars.apply(this, arguments);
+      };
+    }
+
+    var _prevBuild = window.buildOneDayMenu;
+    if (typeof _prevBuild === 'function') {
+      window.buildOneDayMenu = function(vIdx, c, B, dy) {
+        var slotOrder = window._cardSlotCounter % 3;
+        window._cardSlotCounter++;
+        var items = _prevBuild(vIdx, c, B, dy);
+        if (!Array.isArray(items) || !items.length) return items;
+
+        var curLg = (window.G && G.lang) || 'ru';
+        var ak = Number(dy && dy.akcal) || 0;
+        var totC = Math.round(B.baseC + ak);
+        var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+        var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+        var tgC = Math.round(
+          (c.diet === 'lc' || c.diet === 'keto')
+            ? B.nC
+            : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+        );
+
+        if (slotOrder === 1) {
+          var shift = Math.floor((Number(window._auSpin) || 0) / 3);
+          var used = {};
+          for (var i = 0; i < items.length; i++) {
+            var it = items.at(i);
+            if (String(it.mealType || '').indexOf('sn') === 0) continue;
+            if (!cookRegex.test(String(it.nm || '')) && !it.recipeId) {
+              used[it.nm] = true;
+              continue;
+            }
+            var pick = null;
+            for (var st = 0; st < noCookMains.length; st++) {
+              var cand = noCookMains.at((shift + i + st) % noCookMains.length);
+              var title = cand.n[curLg] || cand.n.ru;
+              if (!used[title]) {
+                pick = cand;
+                used[title] = true;
+                break;
+              }
+            }
+            if (!pick) pick = noCookMains.at((shift + i) % noCookMains.length);
+            var targetK = Math.max(220, Number(it.k) || 450);
+            var gr = Math.max(150, Math.min(750, Math.round((targetK / pick.k) * 100)));
+            var mult = gr / 100;
+            it.nm = pick.n[curLg] || pick.n.ru;
+            it.gr = gr;
+            it.k = Math.round(pick.k * mult);
+            it.p = Math.round(pick.p * mult);
+            it.f = Math.round(pick.f * mult);
+            it.c = Math.round(pick.c * mult);
+            delete it.recipeId;
+            delete it.recipeScale;
+            delete it._eggAddon;
+          }
+        }
+
+        var prot = detectSelectedProtein(c);
+        var alreadyHasProt = items.some(function(x){
+          return /протеин|протеїн|białk|protein|whey|изолят|ізолят|izolat/i.test(String(x.nm || ''));
+        });
+        if (prot && !alreadyHasProt) {
+          var firstSnack = items.find(function(x){ return String(x.mealType || '').indexOf('sn') === 0; });
+          var targetSlot = firstSnack ? firstSnack.mealType : (items.at(0).mealType || 'br');
+          items.push({
+            nm: prot.nm,
+            gr: prot.gr,
+            k: prot.k,
+            p: prot.p,
+            f: prot.f,
+            c: prot.c,
+            eaten: false,
+            mealType: targetSlot,
+            _protAuto: true
+          });
+        }
+
+        var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+        for (var j = 0; j < items.length; j++) {
+          var cur = items.at(j);
+          sumP += Number(cur.p) || 0;
+          sumF += Number(cur.f) || 0;
+          sumC += Number(cur.c) || 0;
+          sumK += Number(cur.k) || 0;
+        }
+        var adjustTargets = items.filter(function(x){
+          return String(x.mealType || '').indexOf('sn') !== 0 && !x._protAuto;
+        });
+        if (!adjustTargets.length) adjustTargets = items;
+        var dP = tgP - sumP, dF = tgF - sumF, dC = tgC - sumC, dK = totC - sumK;
+        for (var t = 0; t < adjustTargets.length; t++) {
+          var part = adjustTargets.length - t;
+          var aP = Math.round(dP / part);
+          var aF = Math.round(dF / part);
+          var aC = Math.round(dC / part);
+          var aK = Math.round(dK / part);
+          var tg = adjustTargets.at(t);
+          tg.p = Math.max(0, tg.p + aP);
+          tg.f = Math.max(0, tg.f + aF);
+          tg.c = Math.max(0, tg.c + aC);
+          tg.k = Math.max(0, tg.k + aK);
+          dP -= aP;
+          dF -= aF;
+          dC -= aC;
+          dK -= aK;
+        }
+        return items;
+      };
+    }
+  } catch (e) {
+    console.error('fixVar2AndProteinAutoAdd:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
 
 
 
