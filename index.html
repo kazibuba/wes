@@ -5696,14 +5696,14 @@ rnd();
         var mains = isAuto ? 0 : ((typeof c.autoMains === 'number' && c.autoMains > 0) ? c.autoMains : 3);
         var snacks = isAuto ? -1 : ((typeof c.autoSnacks === 'number' && c.autoSnacks >= 0) ? c.autoSnacks : 1);
         var pc = getProtCounts(c);
-
-        var t = lg === 'uk'
-          ? { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', wh: 'Сироватковий (30 г)', cas: 'Казеїн (30 г)', iso: 'Ізолят (30 г)', vg: 'Веганський в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' }
-          : lg === 'pl'
-          ? { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', wh: 'Białko Whey (30 g)', cas: 'Kazeina (30 g)', iso: 'Izolat (30 g)', vg: 'Wegańskie w przekąsce (30 g)', gn: 'Gainer (100 g)', br: 'Baton białkowy (60 g)' }
-          : lg === 'en'
-          ? { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', wh: 'Whey (30 g)', cas: 'Casein (30 g)', iso: 'Isolate (30 g)', vg: 'Vegan snack (30 g)', gn: 'Gainer (100 g)', br: 'Protein bar (60 g)' }
-          : { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', wh: 'Сывороточный (30 г)', cas: 'Казеин (30 г)', iso: 'Изолят (30 г)', vg: 'Веганский в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' };
+        var tMap = {
+          ru: { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', wh: 'Сывороточный (30 г)', cas: 'Казеин (30 г)', iso: 'Изолят (30 г)', vg: 'Веганский в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' },
+          uk: { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', wh: 'Сироватковий (30 г)', cas: 'Казеїн (30 г)', iso: 'Ізолят (30 г)', vg: 'Веганський в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' },
+          pl: { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', wh: 'Białko Whey (30 g)', cas: 'Kazeina (30 g)', iso: 'Izolat (30 g)', vg: 'Wegańskie w przekąsce (30 g)', gn: 'Gainer (100 g)', br: 'Baton białkowy (60 g)' },
+          en: { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', wh: 'Whey (30 g)', cas: 'Casein (30 g)', iso: 'Isolate (30 g)', vg: 'Vegan snack (30 g)', gn: 'Gainer (100 g)', br: 'Protein bar (60 g)' },
+          de: { auto: 'Auto (Standard)', m: 'Hauptmahlzeiten', s: 'Snacks', wh: 'Whey (30 g)', cas: 'Casein (30 g)', iso: 'Isolat (30 g)', vg: 'Veganer Snack (30 g)', gn: 'Gainer (100 g)', br: 'Proteinriegel (60 g)' }
+        };
+        var t = tMap[lg] || tMap.ru;
 
         var box = document.getElementById('au_meal_cfg');
         if (!box) {
@@ -5817,11 +5817,50 @@ rnd();
       } catch (err) {}
     }
 
+    var stewTips = {
+      ru: ' При тушении обязательно влейте 80–120 мл тёплой воды (чтобы дно сковороды было покрыто на 1–1,5 см), накройте крышкой, убавьте огонь до слабого и перемешивайте каждые 5–7 минут; если вода выкипит раньше готовности, долейте ещё 40–50 мл.',
+      uk: ' Під час тушкування обов’язково влийте 80–120 мл теплої води (щоб дно сковороди було вкрите на 1–1,5 см), накрийте кришкою, зменште вогонь до слабкого та перемішуйте кожні 5–7 хвилин; якщо вода википить раніше, долийте ще 40–50 мл.',
+      pl: ' Podczas duszenia koniecznie wlej 80–120 ml ciepłej wody (aby przykryła dno patelni na 1–1,5 cm), przykryj pokrywką, zmniejsz ogień na mały i mieszaj co 5–7 minut; jeśli woda wyparuje wcześniej, dolej kolejne 40–50 ml.',
+      en: ' When stewing, always pour in 80–120 ml of warm water (about 1–1.5 cm deep in the pan), cover with a lid, lower the heat to gentle simmer, and stir every 5–7 minutes; add another 40–50 ml if the water evaporates early.',
+      de: ' Beim Schmoren unbedingt 80–120 ml warmes Wasser angießen (1–1,5 cm hoch in der Pfanne), mit einem Deckel abdecken, auf schwache Hitze stellen und alle 5–7 Minuten umrühren; bei Bedarf weitere 40–50 ml Wasser nachgießen.'
+    };
+
+    var protNamesMap = {
+      ru: { iso: 'Изолят протеина', whey: 'Сывороточный протеин', vegan: 'Веганский / гороховый протеин', casein: 'Казеин (на ночь)', gainer: 'Гейнер', bar: 'Протеиновый батончик' },
+      uk: { iso: 'Ізолят протеїну', whey: 'Сироватковий протеїн', vegan: 'Веганський / гороховий протеїн', casein: 'Казеїн (на ніч)', gainer: 'Гейнер', bar: 'Протеїновий батончик' },
+      pl: { iso: 'Izolat białka', whey: 'Białko serwatkowe (Whey)', vegan: 'Białko wegańskie / grochowe', casein: 'Kazeina (na noc)', gainer: 'Gainer', bar: 'Baton białkowy' },
+      en: { iso: 'Protein isolate', whey: 'Whey protein', vegan: 'Vegan / pea protein', casein: 'Casein protein', gainer: 'Mass gainer', bar: 'Protein bar' },
+      de: { iso: 'Proteinisolat', whey: 'Whey-Protein', vegan: 'Veganes / Erbsenprotein', casein: 'Casein (für die Nacht)', gainer: 'Mass Gainer', bar: 'Proteinriegel' }
+    };
+
+    function enrichRecipesFiveLang() {
+      if (!Array.isArray(window.RECIPES)) return;
+      var codes = Array.of('ru', 'uk', 'pl', 'en', 'de');
+      for (var i = 0; i < window.RECIPES.length; i++) {
+        var r = window.RECIPES.at(i);
+        if (!r || !r.prep || typeof r.prep !== 'object') continue;
+        var baseRu = String(r.prep.ru || r.prep.en || '');
+        var baseEn = String(r.prep.en || baseRu);
+        for (var cIdx = 0; cIdx < codes.length; cIdx++) {
+          var code = codes.at(cIdx);
+          if (!r.prep[code] || !String(r.prep[code]).trim()) {
+            r.prep[code] = (code === 'ru' || code === 'uk') ? baseRu : baseEn;
+          }
+          var txt = String(r.prep[code]);
+          if (/туш|тушк|dusz|stew|brais|schmor/i.test(txt) && !/80–120|1–1,5|1–1\.5/.test(txt)) {
+            r.prep[code] = txt.trim() + stewTips[code];
+          }
+        }
+      }
+    }
+    enrichRecipesFiveLang();
+
     window._cardSlotCounter = 0;
     var _origRnd = window.rndAutoVars;
     if (typeof _origRnd === 'function') {
       window.rndAutoVars = function() {
         window._cardSlotCounter = 0;
+        enrichRecipesFiveLang();
         var res = _origRnd.apply(this, arguments);
         compactMealAndProtUI();
         return res;
@@ -5831,6 +5870,7 @@ rnd();
     var _prevBuild = window.buildOneDayMenu;
     if (typeof _prevBuild === 'function') {
       window.buildOneDayMenu = function(vIdx, c, B, dy) {
+        enrichRecipesFiveLang();
         var slotOrder = window._cardSlotCounter % 3;
         window._cardSlotCounter++;
         var items = _prevBuild(vIdx, c, B, dy);
@@ -5848,7 +5888,7 @@ rnd();
         );
 
         items = items.filter(function(x){
-          return !x._protAuto && !/протеин|протеїн|białk|protein|whey|изолят|ізолят|izolat|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow/i.test(String(x.nm || ''));
+          return !x._protAuto && !/протеин|протеїн|białk|protein|whey|изолят|ізолят|izolat|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow|proteinriegel/i.test(String(x.nm || ''));
         });
         if (!items.length) return items;
 
@@ -5910,42 +5950,37 @@ rnd();
         if (!slotOrderList.length) slotOrderList.push('br');
         if (!mainSlotsList.length) mainSlotsList.push(slotOrderList.at(0));
 
+        var pNames = protNamesMap[lg] || protNamesMap.ru;
         var protItems = Array.of();
-        var isoName = lg === 'uk' ? 'Ізолят протеїну' : lg === 'pl' ? 'Izolat białka' : lg === 'en' ? 'Protein isolate' : 'Изолят протеина';
-        var wheyName = lg === 'uk' ? 'Сироватковий протеїн' : lg === 'pl' ? 'Białko serwatkowe (Whey)' : lg === 'en' ? 'Whey protein' : 'Сывороточный протеин';
-        var veganName = lg === 'uk' ? 'Веганський / гороховий протеїн' : lg === 'pl' ? 'Białko wegańskie / grochowe' : lg === 'en' ? 'Vegan / pea protein' : 'Веганский / гороховый протеин';
-        var caseinName = lg === 'uk' ? 'Казеїн (на ніч)' : lg === 'pl' ? 'Kazeina (na noc)' : lg === 'en' ? 'Casein protein' : 'Казеин (на ночь)';
-        var gainerName = lg === 'uk' ? 'Гейнер' : lg === 'pl' ? 'Gainer' : lg === 'en' ? 'Mass gainer' : 'Гейнер';
-        var barName = lg === 'uk' ? 'Протеїновий батончик' : lg === 'pl' ? 'Baton białkowy' : lg === 'en' ? 'Protein bar' : 'Протеиновый батончик';
 
         for (var a = 0; a < pc.iso; a++) {
           protItems.push({
-            nm: isoName, gr: 30, k: 111, p: 26, f: 0, c: 1,
+            nm: pNames.iso, gr: 30, k: 111, p: 26, f: 0, c: 1,
             eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
           });
         }
         for (var b = 0; b < pc.whey; b++) {
           protItems.push({
-            nm: wheyName, gr: 30, k: 120, p: 24, f: 2, c: 2,
+            nm: pNames.whey, gr: 30, k: 120, p: 24, f: 2, c: 2,
             eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
           });
         }
         var lastMainSlot = mainSlotsList.at(mainSlotsList.length - 1);
         for (var cs = 0; cs < pc.casein; cs++) {
           protItems.push({
-            nm: caseinName, gr: 30, k: 108, p: 24, f: 1, c: 1,
+            nm: pNames.casein, gr: 30, k: 108, p: 24, f: 1, c: 1,
             eaten: false, mealType: lastMainSlot, _protAuto: true
           });
         }
         for (var gn = 0; gn < pc.gainer; gn++) {
           protItems.push({
-            nm: gainerName, gr: 100, k: 385, p: 20, f: 3, c: 70,
+            nm: pNames.gainer, gr: 100, k: 385, p: 20, f: 3, c: 70,
             eaten: false, mealType: mainSlotsList.at(gn % mainSlotsList.length), _protAuto: true
           });
         }
         for (var br = 0; br < pc.bar; br++) {
           protItems.push({
-            nm: barName, gr: 60, k: 220, p: 20, f: 7, c: 19,
+            nm: pNames.bar, gr: 60, k: 220, p: 20, f: 7, c: 19,
             eaten: false, mealType: slotOrderList.at(br % slotOrderList.length), _protAuto: true
           });
         }
@@ -5963,7 +5998,7 @@ rnd();
               ? items.at(existingSnackIdxs.at(vg)).mealType
               : ('sn' + (vg + 1));
             protItems.push({
-              nm: veganName, gr: 30, k: 114, p: 23, f: 2, c: 2,
+              nm: pNames.vegan, gr: 30, k: 114, p: 23, f: 2, c: 2,
               eaten: false, mealType: targetSlot, _protAuto: true
             });
           }
