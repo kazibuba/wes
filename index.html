@@ -5686,7 +5686,8 @@ rnd();
         scanActive(c.supps);
         scanActive(c.supplements);
         scanActive(c.takenSupps);
-        if (c.useWheyProtein === true) hasWhey = true;
+               if (!hasWhey && c.useWheyProtein) { c.useWheyProtein = false; c.autoWheyCount = 0; }
+
       }
 
       return { hasIso: hasIso, hasWhey: hasWhey };
