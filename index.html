@@ -5087,9 +5087,72 @@ rnd();
     console.error('mealCountSelectorPatch:', e);
   }
 })();
+(function strictMealCountEnforcer(){
+  var _prev = window.buildOneDayMenu;
+  if (typeof _prev !== 'function') return;
+
+  window.buildOneDayMenu = function(vIdx, c, B, dy) {
+    var items = _prev(vIdx, c, B, dy);
+    var mains = (c && typeof c.autoMains === 'number') ? c.autoMains : 0;
+    var snacks = (c && typeof c.autoSnacks === 'number') ? c.autoSnacks : -1;
+    if (mains === 0 && snacks === -1) return items;
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var mainCount = mains > 0 ? mains : 3;
+    var snackCount = snacks >= 0 ? snacks : 1;
+
+    var isSnack = function(it) {
+      return String(it.mealType || '').indexOf('sn') === 0;
+    };
+    var mainItems = items.filter(function(it){ return !isSnack(it); });
+    var snackItems = items.filter(isSnack);
+
+    var keptMains = mainItems.slice(0, mainCount);
+    var keptSnacks = snackItems.slice(0, snackCount);
+    var result = keptMains.concat(keptSnacks);
+    if (!result.length) return items;
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var curK = result.reduce(function(s, it){ return s + (Number(it.k) || 0); }, 0);
+    var ratio = curK > 0 ? (totC / curK) : 1;
+
+    var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+    result.forEach(function(it){
+      var prevGr = Math.max(1, Number(it.gr) || 1);
+      it.gr = Math.max(10, Math.round(prevGr * ratio));
+      it.k = Math.round((Number(it.k) || 0) * ratio);
+      it.p = Math.round((Number(it.p) || 0) * ratio);
+      it.f = Math.round((Number(it.f) || 0) * ratio);
+      it.c = Math.round((Number(it.c) || 0) * ratio);
+      if (it.recipeId && typeof it.recipeScale === 'number') {
+        it.recipeScale = it.recipeScale * (it.gr / prevGr);
+      }
+      sumP += it.p; sumF += it.f; sumC += it.c; sumK += it.k;
+    });
+
+    var anchor = result.slice().sort(function(a, b){ return b.k - a.k; })[0];
+    if (anchor) {
+      anchor.p = Math.max(0, anchor.p + (tgP - sumP));
+      anchor.f = Math.max(0, anchor.f + (tgF - sumF));
+      anchor.c = Math.max(0, anchor.c + (tgC - sumC));
+      anchor.k = Math.max(0, anchor.k + (totC - sumK));
+    }
+    return result;
+  };
+})();
 </script>
 </body>
 </html>
+
 
 
 
