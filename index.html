@@ -6118,14 +6118,13 @@ rnd();
       var seen = {};
       var insertedStew = false;
       var extra = stewSteps[code] || stewSteps.ru;
-
       for (var i = 0; i < parts.length; i++) {
         var line = parts.at(i);
         var key = line.toLowerCase();
         if (seen[key]) continue;
         seen[key] = true;
         out.push(line);
-        if (hasStew && !insertedStew && /туш|тушк|dusz|stew|brais|schmor/i.test(line)) {
+        if (hasStew && !insertedStew && /туш|тушк|dusz|stew|brais|schmor/i.test(line) && !/подавайте|подавайте з|podawaj|serve|servieren|ещё 5 мин|ще 5 хв/i.test(line)) {
           for (var e = 0; e < extra.length; e++) {
             var ex = extra.at(e);
             if (!seen[ex.toLowerCase()]) {
@@ -6134,15 +6133,6 @@ rnd();
             }
           }
           insertedStew = true;
-        }
-      }
-      if (hasStew && !insertedStew) {
-        for (var e2 = 0; e2 < extra.length; e2++) {
-          var ex2 = extra.at(e2);
-          if (!seen[ex2.toLowerCase()]) {
-            seen[ex2.toLowerCase()] = true;
-            out.push(ex2);
-          }
         }
       }
 
@@ -6220,6 +6210,7 @@ rnd();
     console.error('stepByStepRecipeFiveLangPatch:', e);
   }
 })();
+
 (function hideAllScrollbarsPatch(){
   try {
     var cssId = 'hide_all_scrollbars_css';
@@ -6248,6 +6239,7 @@ rnd();
     console.error('hideAllScrollbarsPatch:', e);
   }
 })();
+
 (function complexRecipesTogglePatch(){
   try {
     var complexUI = {
@@ -6295,7 +6287,6 @@ rnd();
       { meal:'br', title:{ru:'Тёплый салат с яйцом, шпинатом и фасолью',uk:'Теплий салат з яйцем, шпинатом і квасолею',pl:'Ciepła sałatka z jajkiem, szpinakiem i fasolką',en:'Warm Egg, Spinach & Green Bean Salad',de:'Warmer Ei-Spinat-Bohnensalat'}, ings:Array.of({id:'d1',gr:165},{id:'cx4',gr:70},{id:'v34',gr:100},{id:'b3',gr:45}), method:'stew' },
       { meal:'br', title:{ru:'Картофельные драники в духовке с творогом',uk:'Картопляні деруни в духовці з сиром',pl:'Pieczone placki ziemniaczane z twarogiem',en:'Oven Potato Pancakes with Cottage Cheese',de:'Ofen-Kartoffelpuffer mit Quark'}, ings:Array.of({id:'v1',gr:200},{id:'d1',gr:55},{id:'d5',gr:120},{id:'v38',gr:20}), method:'bake' },
       { meal:'br', title:{ru:'Овсяная запеканка с вишней и грушей',uk:'Вівсяна запіканка з вишнею та грушею',pl:'Pieczona owsianka z wiśniami i gruszką',en:'Baked Oatmeal with Cherries & Pear',de:'Gebackener Hafer mit Kirschen & Birne'}, ings:Array.of({id:'g5',gr:65},{id:'d1',gr:55},{id:'f25',gr:90},{id:'f3',gr:90}), method:'bake' },
-
       { meal:'lu', title:{ru:'Рагу из телятины с баклажаном и сельдереем',uk:'Рагу з телятини з баклажаном і селерою',pl:'Gulasz cielęcy z bakłażanem i selerem',en:'Veal Stew with Eggplant & Celery',de:'Kalbsragout mit Aubergine & Sellerie'}, ings:Array.of({id:'cx16',gr:160},{id:'cx1',gr:130},{id:'cx3',gr:80},{id:'cx9',gr:120}), method:'stew' },
       { meal:'lu', title:{ru:'Чечевичный дал с курицей, имбирём и шпинатом',uk:'Сочевичний дал з куркою, імбиром і шпинатом',pl:'Dal z soczewicy z kurczakiem, imbirem i szpinakiem',en:'Red Lentil Dal with Chicken, Ginger & Spinach',de:'Linsen-Dal mit Hähnchen, Ingwer & Spinat'}, ings:Array.of({id:'cx12',gr:75},{id:'m1',gr:140},{id:'cx4',gr:60},{id:'cx8',gr:6}), method:'stew' },
       { meal:'lu', title:{ru:'Нут тушёный с индейкой в томатной пассате',uk:'Нут тушкований з індичкою в томатній пасаті',pl:'Ciecierzyca duszona z indykiem w passacie',en:'Braised Chickpeas & Turkey in Tomato Passata',de:'Kichererbsen-Puten-Eintopf in Passata'}, ings:Array.of({id:'cx13',gr:75},{id:'m2',gr:145},{id:'cx9',gr:130},{id:'cx7',gr:6}), method:'stew' },
@@ -6313,7 +6304,7 @@ rnd();
       { meal:'di', title:{ru:'Запеканка из цветной капусты, брокколи и индейки',uk:'Запіканка з цвітної капусти, броколі та індички',pl:'Zapiekanka z kalafiora, brokułów i indyka',en:'Cauliflower, Broccoli & Turkey Bake',de:'Blumenkohl-Brokkoli-Putenauflauf'}, ings:Array.of({id:'m2',gr:160},{id:'v33',gr:120},{id:'cx5',gr:120},{id:'d1',gr:55}), method:'bake' }
     );
 
-       var methodSteps = {
+    var methodSteps = {
       stew: {
         ru: [
           '1. Промойте овощи и мясо/рыбу, обсушите бумажным полотенцем и нарежьте ровными кусочками по 2–3 см, чтобы всё приготовилось одновременно.',
@@ -6459,20 +6450,7 @@ rnd();
       for (var li = 0; li < langs.length; li++) {
         var code = langs.at(li);
         names[code] = '👨‍🍳 ' + tpl.title[code] + (secondPass ? suffixByLang[code] : '');
-        var ingNames = tpl.ings.map(function(ig){
-          var found = Array.isArray(window.DB)
-            ? window.DB.find(function(x){ return x && x.id === ig.id; })
-            : null;
-          return (found && found.n && (found.n[code] || found.n.ru)) || ig.id;
-        }).join(', ');
-        var prepHead = {
-          ru: 'Подготовка продуктов для «' + tpl.title.ru + '»: ' + ingNames + '.\n',
-          uk: 'Підготовка продуктів для «' + tpl.title.uk + '»: ' + ingNames + '.\n',
-          pl: 'Przygotowanie składników do „' + tpl.title.pl + '”: ' + ingNames + '.\n',
-          en: 'Ingredients to prep for "' + tpl.title.en + '": ' + ingNames + '.\n',
-          de: 'Zutaten für „' + tpl.title.de + '“ vorbereiten: ' + ingNames + '.\n'
-        };
-        prep[code] = prepHead[code] + methodSteps[tpl.method][code];
+        prep[code] = methodSteps[tpl.method][code];
       }
       var ingsCopy = tpl.ings.map(function(ig){
         return { id: ig.id, gr: secondPass ? Math.round(ig.gr * 1.1) : ig.gr };
@@ -6553,3 +6531,5 @@ rnd();
 </script>
 </body>
 </html>
+
+      
