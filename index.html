@@ -4414,6 +4414,154 @@ rnd();
     });
   }
 })();
+(function exactMacroSolver(){
+  ['pwa-icon', 'apple-icon'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && el.href && el.href.indexOf("xmlns='http://w3.org'") !== -1) {
+      el.href = el.href.replace("xmlns='http://w3.org'", "xmlns='http://w3.org'");
+    }
+  });
+
+  function getTargets(c, B, dy) {
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var targetP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var targetF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var targetCa = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - targetP * 4 - targetF * 9) / 4)
+    );
+    return { k: totC, p: targetP, f: targetF, c: targetCa };
+  }
+
+  function itemDensity(it) {
+    if (it._it && it._it.k > 0) {
+      return { k: it._it.k, p: it._it.p, f: it._it.f, c: it._it.c };
+    }
+    if (it.recipeId && Array.isArray(window.RECIPES)) {
+      var rec = window.RECIPES.find(function(r){ return r.id === it.recipeId; });
+      if (rec) {
+        var mac = calcRecipeMacros(rec, 1);
+        if (mac.gr > 0) {
+          return {
+            k: mac.k / mac.gr * 100,
+            p: mac.p / mac.gr * 100,
+            f: mac.f / mac.gr * 100,
+            c: mac.c / mac.gr * 100
+          };
+        }
+      }
+    }
+    var g = Math.max(1, Number(it.gr) || 100);
+    return {
+      k: (Number(it.k) || 0) / g * 100,
+      p: (Number(it.p) || 0) / g * 100,
+      f: (Number(it.f) || 0) / g * 100,
+      c: (Number(it.c) || 0) / g * 100
+    };
+  }
+
+  function solveExact(items, c, B, dy) {
+    if (!Array.isArray(items) || !items.length) return items;
+    var tg = getTargets(c, B, dy);
+
+    var meta = items.map(function(it){
+      var d = itemDensity(it);
+      return {
+        it: it,
+        d: d,
+        gr: Math.max(10, Number(it.gr) || 100),
+        minGr: it.recipeId ? 80 : 5,
+        maxGr: it.recipeId ? 650 : 450
+      };
+    });
+
+    function totals() {
+      var p = 0, f = 0, ca = 0, k = 0;
+      meta.forEach(function(m){
+        var mult = m.gr / 100;
+        p += m.d.p * mult;
+        f += m.d.f * mult;
+        ca += m.d.c * mult;
+        k += m.d.k * mult;
+      });
+      return { p: p, f: f, c: ca, k: k };
+    }
+
+    function loss(t) {
+      var dp = t.p - tg.p;
+      var df = t.f - tg.f;
+      var dc = t.c - tg.c;
+      var dk = (t.k - tg.k) / 4;
+      return dp * dp * 16 + df * df * 81 + dc * dc * 16 + dk * dk;
+    }
+
+    [20, 10, 5, 2, 1, 0.25].forEach(function(st){
+      for (var iter = 0; iter < 120; iter++) {
+        var curT = totals();
+        var bestL = loss(curT);
+        var bestIdx = -1;
+        var bestDir = 0;
+        for (var i = 0; i < meta.length; i++) {
+          var m = meta[i];
+          for (var dir = -1; dir <= 1; dir += 2) {
+            var nextG = m.gr + dir * st;
+            if (nextG < m.minGr || nextG > m.maxGr) continue;
+            var dm = (dir * st) / 100;
+            var candL = loss({
+              p: curT.p + m.d.p * dm,
+              f: curT.f + m.d.f * dm,
+              c: curT.c + m.d.c * dm,
+              k: curT.k + m.d.k * dm
+            });
+            if (candL < bestL - 1e-6) {
+              bestL = candL;
+              bestIdx = i;
+              bestDir = dir;
+            }
+          }
+        }
+        if (bestIdx === -1) break;
+        meta[bestIdx].gr += bestDir * st;
+      }
+    });
+
+    meta.forEach(function(m){
+      var it = m.it;
+      var mult = m.gr / 100;
+      var prevGr = Math.max(1, Number(it.gr) || 1);
+      it.gr = Math.round(m.gr);
+      it.p = Math.round(m.d.p * mult);
+      it.f = Math.round(m.d.f * mult);
+      it.c = Math.round(m.d.c * mult);
+      it.k = Math.round(m.d.k * mult);
+      if (it.recipeId && typeof it.recipeScale === 'number') {
+        it.recipeScale = it.recipeScale * (it.gr / prevGr);
+      }
+    });
+
+    var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+    items.forEach(function(it){
+      sumP += it.p; sumF += it.f; sumC += it.c; sumK += it.k;
+    });
+    var anchor = items.slice().sort(function(a, b){ return b.k - a.k; })[0];
+    if (anchor) {
+      anchor.p = Math.max(0, anchor.p + (tg.p - sumP));
+      anchor.f = Math.max(0, anchor.f + (tg.f - sumF));
+      anchor.c = Math.max(0, anchor.c + (tg.c - sumC));
+      anchor.k = Math.max(0, anchor.k + (tg.k - sumK));
+    }
+    return items;
+  }
+
+  var _prevBuild = window.buildOneDayMenu;
+  if (typeof _prevBuild === 'function') {
+    window.buildOneDayMenu = function(vIdx, c, B, dy) {
+      return solveExact(_prevBuild(vIdx, c, B, dy), c, B, dy);
+    };
+  }
+})();
   
 </script>
 </body>
