@@ -6059,6 +6059,144 @@ rnd();
     console.error('finalAutoPlanPatch:', e);
   }
 })();
+(function stepByStepRecipeFiveLangPatch(){
+  try {
+    var st = document.getElementById('recipe_multiline_css');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'recipe_multiline_css';
+      st.textContent = '.rec-prep, [id*="prep"], [class*="prep"] { white-space: pre-line; line-height: 1.45; }';
+      document.head.appendChild(st);
+    }
+
+    var stewSteps = {
+      ru: Array.of(
+        'Влейте в сковороду 80–120 мл тёплой воды (слой 1–1,5 см на дне), чтобы продукты не пригорали.',
+        'Доведите воду до лёгкого кипения, убавьте огонь до слабого и накройте сковороду крышкой.',
+        'Тушите до мягкости, перемешивая каждые 5–7 минут; если вода выкипит раньше, долейте ещё 40–50 мл.'
+      ),
+      uk: Array.of(
+        'Влийте в сковороду 80–120 мл теплої води (шар 1–1,5 см на дні), щоб продукти не пригоряли.',
+        'Доведіть воду до легкого кипіння, зменште вогонь до слабкого та накрийте сковороду кришкою.',
+        'Тушкуйте до м’якості, перемішуючи кожні 5–7 хвилин; якщо вода википить раніше, долийте ще 40–50 мл.'
+      ),
+      pl: Array.of(
+        'Wlej na patelnię 80–120 ml ciepłej wody (warstwa 1–1,5 cm na dnie), aby składniki nie przywierały.',
+        'Doprowadź wodę do lekkiego wrzenia, zmniejsz ogień na mały i przykryj patelnię pokrywką.',
+        'Duś do miękkości, mieszając co 5–7 minut; jeśli woda wyparuje wcześniej, dolej kolejne 40–50 ml.'
+      ),
+      en: Array.of(
+        'Pour 80–120 ml of warm water into the pan (about 1–1.5 cm deep) so the food does not stick.',
+        'Bring to a gentle simmer, lower the heat to low, and cover the pan with a lid.',
+        'Stew until tender, stirring every 5–7 minutes; add another 40–50 ml of water if it cooks dry early.'
+      ),
+      de: Array.of(
+        '80–120 ml warmes Wasser in die Pfanne gießen (ca. 1–1,5 cm hoch), damit nichts anbrennt.',
+        'Kurz aufkochen lassen, auf schwache Hitze stellen und die Pfanne mit einem Deckel abdecken.',
+        'Weich schmoren und alle 5–7 Minuten umrühren; falls das Wasser vorher verdampft, 40–50 ml nachgießen.'
+      )
+    };
+
+    var oldTipRegex = /\s*(При тушении обязательно влейте|Під час тушкування обов’язково влийте|Podczas duszenia koniecznie wlej|When stewing, always pour in|Beim Schmoren unbedingt)[\s\S]*$/i;
+
+    function formatOneText(raw, code) {
+      var clean = String(raw || '').replace(oldTipRegex, '').replace(/\r/g, '').trim();
+      if (!clean) return '';
+
+      var parts = clean
+        .replace(/\n+/g, ' ')
+        .split(/\s*(?=\d+\.\s)/)
+        .map(function(s){ return s.replace(/^\d+\.\s*/, '').trim(); })
+        .filter(Boolean);
+
+      var hasStew = /туш|тушк|dusz|stew|brais|schmor/i.test(clean);
+      var out = Array.of();
+      var insertedStew = false;
+      var extra = stewSteps[code] || stewSteps.ru;
+
+      for (var i = 0; i < parts.length; i++) {
+        var line = parts.at(i);
+        out.push(line);
+        if (hasStew && !insertedStew && /туш|тушк|dusz|stew|brais|schmor/i.test(line)) {
+          for (var e = 0; e < extra.length; e++) out.push(extra.at(e));
+          insertedStew = true;
+        }
+      }
+      if (hasStew && !insertedStew) {
+        for (var e2 = 0; e2 < extra.length; e2++) out.push(extra.at(e2));
+      }
+
+      return out.map(function(step, idx){
+        return (idx + 1) + '. ' + step;
+      }).join('\n');
+    }
+
+    function formatAllRecipesMultiline() {
+      if (!Array.isArray(window.RECIPES)) return;
+      var codes = Array.of('ru', 'uk', 'pl', 'en', 'de');
+      for (var i = 0; i < window.RECIPES.length; i++) {
+        var r = window.RECIPES.at(i);
+        if (!r || !r.prep || typeof r.prep !== 'object') continue;
+        var baseRu = String(r.prep.ru || r.prep.en || '');
+        var baseEn = String(r.prep.en || baseRu);
+        for (var c = 0; c < codes.length; c++) {
+          var code = codes.at(c);
+          var src = r.prep[code] && String(r.prep[code]).trim()
+            ? String(r.prep[code])
+            : ((code === 'ru' || code === 'uk') ? baseRu : baseEn);
+          r.prep[code] = formatOneText(src, code);
+        }
+      }
+    }
+
+    function fixRenderedRecipeNodes() {
+      var code = (window.G && G.lang && stewSteps[G.lang]) ? G.lang : 'ru';
+      var nodes = document.querySelectorAll('div, p, span');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes.item(i);
+        if (!el || el.children.length > 1) continue;
+        var txt = String(el.textContent || '');
+        if (!/1\.\s/.test(txt) || !/2\.\s/.test(txt)) continue;
+        if (txt.indexOf('\n') !== -1 && el.style.whiteSpace === 'pre-line') continue;
+        var prefixMatch = txt.match(/^([^0-9]{0,28}?\d*[:：]\s*)/);
+        var prefix = prefixMatch ? prefixMatch.at(1).trim() : '';
+        var body = prefix ? txt.slice(txt.indexOf(prefix) + prefix.length).trim() : txt;
+        var formatted = formatOneText(body, code);
+        if (formatted) {
+          el.style.whiteSpace = 'pre-line';
+          el.style.lineHeight = '1.45';
+          el.textContent = prefix ? (prefix + '\n' + formatted) : formatted;
+        }
+      }
+    }
+
+    formatAllRecipesMultiline();
+    setTimeout(fixRenderedRecipeNodes, 150);
+
+    var _prevRnd = window.rnd;
+    if (typeof _prevRnd === 'function') {
+      window.rnd = function() {
+        formatAllRecipesMultiline();
+        var res = _prevRnd.apply(this, arguments);
+        setTimeout(fixRenderedRecipeNodes, 20);
+        return res;
+      };
+    }
+
+    var _prevAuto = window.rndAutoVars;
+    if (typeof _prevAuto === 'function') {
+      window.rndAutoVars = function() {
+        formatAllRecipesMultiline();
+        var res = _prevAuto.apply(this, arguments);
+        setTimeout(fixRenderedRecipeNodes, 20);
+        return res;
+      };
+    }
+  } catch (e) {
+    console.error('stepByStepRecipeFiveLangPatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
