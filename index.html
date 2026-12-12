@@ -6248,6 +6248,191 @@ rnd();
     console.error('hideAllScrollbarsPatch:', e);
   }
 })();
+(function complexRecipesTogglePatch(){
+  try {
+    var complexUI = {
+      ru: { off: 'Сложные блюда: выкл (+50 рецептов)', on: 'Сложные блюда: вкл (+50 рецептов)' },
+      uk: { off: 'Складні страви: вимк (+50 рецептів)', on: 'Складні страви: увімк (+50 рецептів)' },
+      pl: { off: 'Dania złożone: wył. (+50 przepisów)', on: 'Dania złożone: wł. (+50 przepisów)' },
+      en: { off: 'Complex dishes: off (+50 recipes)', on: 'Complex dishes: on (+50 recipes)' },
+      de: { off: 'Aufwendige Gerichte: aus (+50 Rezepte)', on: 'Aufwendige Gerichte: an (+50 Rezepte)' }
+    };
+
+    var complexDB = Array.of(
+      {id:'cx1',cat:'vg',k:24,p:1.2,f:0.3,c:4.8,r:.85,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Баклажан свежий',uk:'Баклажан свіжий',pl:'Bakłażan świeży',en:'Fresh Eggplant',de:'Frische Aubergine'}},
+      {id:'cx2',cat:'vg',k:22,p:3.1,f:0.3,c:3.3,r:.75,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Шампиньоны свежие',uk:'Печериці свіжі',pl:'Pieczarki świeże',en:'Button Mushrooms',de:'Champignons'}},
+      {id:'cx3',cat:'vg',k:14,p:0.7,f:0.2,c:3.0,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Стебель сельдерея',uk:'Стебло селери',pl:'Seler naciowy',en:'Celery Stalk',de:'Staudensellerie'}},
+      {id:'cx4',cat:'vg',k:23,p:1.8,f:0.3,c:3.6,r:.92,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Шпинат свежий',uk:'Шпинат свіжий',pl:'Szpinak świeży',en:'Fresh Spinach',de:'Frischer Spinat'}},
+      {id:'cx5',cat:'vg',k:34,p:2.8,f:0.4,c:6.6,r:.88,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Брокколи',uk:'Броколі',pl:'Brokuły',en:'Broccoli',de:'Brokkoli'}},
+      {id:'cx6',cat:'vg',k:61,p:1.4,f:0.3,c:14.2,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Лук-порей',uk:'Цибуля-порей',pl:'Por',en:'Leek',de:'Lauch'}},
+      {id:'cx7',cat:'vg',k:149,p:6.4,f:0.5,c:33.1,r:.95,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Чеснок свежий',uk:'Часник свіжий',pl:'Czosnek świeży',en:'Fresh Garlic',de:'Frischer Knoblauch'}},
+      {id:'cx8',cat:'vg',k:80,p:1.8,f:0.1,c:18.1,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Корень имбиря',uk:'Корінь імбиру',pl:'Korzeń imbiru',en:'Fresh Ginger',de:'Frischer Ingwer'}},
+      {id:'cx9',cat:'sc',k:36,p:1.2,f:0.2,c:7.6,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Томаты протёртые (пассата)',uk:'Томати перетерті (пасата)',pl:'Passata pomidorowa',en:'Tomato Passata',de:'Passierte Tomaten'}},
+      {id:'cx10',cat:'sc',k:82,p:4.3,f:0.5,c:18.9,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Томатная паста',uk:'Томатна паста',pl:'Koncentrat pomidorowy',en:'Tomato Paste',de:'Tomatenmark'}},
+      {id:'cx11',cat:'sc',k:53,p:8.1,f:0.6,c:4.9,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:0,n:{ru:'Соевый соус классический',uk:'Соєвий соус класичний',pl:'Sos sojowy klasyczny',en:'Soy Sauce',de:'Sojasauce'}},
+      {id:'cx12',cat:'gr',k:352,p:24.6,f:1.1,c:63.4,r:2.5,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Чечевица красная (сухая)',uk:'Сочевиця червона (суха)',pl:'Soczewica czerwona (sucha)',en:'Red Lentils (dry)',de:'Rote Linsen (trocken)'}},
+      {id:'cx13',cat:'gr',k:364,p:19.3,f:6.0,c:60.7,r:2.4,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Нут сухой',uk:'Нут сухий',pl:'Ciecierzyca sucha',en:'Chickpeas (dry)',de:'Kichererbsen (trocken)'}},
+      {id:'cx14',cat:'sf',k:208,p:20.4,f:13.4,c:0,r:.82,gf:1,lf:1,lgi:1,lfat:0,lsod:1,n:{ru:'Филе лосося',uk:'Філе лосося',pl:'Filet z łososia',en:'Salmon Fillet',de:'Lachsfilet'}},
+      {id:'cx15',cat:'sf',k:99,p:24.0,f:0.3,c:0,r:.78,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Креветки очищенные',uk:'Креветки очищені',pl:'Krewetki obrane',en:'Peeled Prawns',de:'Geschälte Garnelen'}},
+      {id:'cx16',cat:'mt',k:143,p:26.0,f:3.5,c:0,r:.75,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Телятина постная',uk:'Телятина пісна',pl:'Cielęcina chuda',en:'Lean Veal',de:'Mageres Kalbfleisch'}}
+    );
+
+    if (Array.isArray(window.DB)) {
+      for (var di = 0; di < complexDB.length; di++) {
+        var dIt = complexDB.at(di);
+        if (!window.DB.some(function(x){ return x && x.id === dIt.id; })) window.DB.push(dIt);
+      }
+    }
+
+    var baseTemplates = Array.of(
+      { meal:'br', title:{ru:'Шакшука в томатной пассате',uk:'Шакшука в томатній пасаті',pl:'Szakszuka w passacie pomidorowej',en:'Shakshuka in Tomato Passata',de:'Shakshuka in Tomatenpassata'}, ings:Array.of({id:'d1',gr:165},{id:'cx9',gr:140},{id:'v36',gr:90},{id:'cx7',gr:8}), method:'stew' },
+      { meal:'br', title:{ru:'Овсяноблин с грибами и шпинатом',uk:'Вівсяномлинець з грибами та шпинатом',pl:'Omlet owsiany z pieczarkami i szpinakiem',en:'Oat Crepe with Mushrooms & Spinach',de:'Haferpfannkuchen mit Pilzen & Spinat'}, ings:Array.of({id:'g5',gr:55},{id:'d1',gr:110},{id:'cx2',gr:90},{id:'cx4',gr:50}), method:'bake' },
+      { meal:'br', title:{ru:'Запечённая фриттата с брокколи и пореем',uk:'Запечена фритата з броколі та пореєм',pl:'Pieczona frittata z brokułami i porem',en:'Baked Broccoli & Leek Frittata',de:'Gebackene Brokkoli-Lauch-Frittata'}, ings:Array.of({id:'d1',gr:165},{id:'cx5',gr:110},{id:'cx6',gr:60},{id:'d6',gr:60}), method:'bake' },
+      { meal:'br', title:{ru:'Творожная запеканка с тыквой и яблоком',uk:'Сирна запіканка з гарбузом та яблуком',pl:'Zapiekanka twarogowa z dynią i jabłkiem',en:'Baked Cottage Cheese with Pumpkin & Apple',de:'Quarkauflauf mit Kürbis & Apfel'}, ings:Array.of({id:'d6',gr:180},{id:'d1',gr:55},{id:'v35',gr:110},{id:'f2',gr:80}), method:'bake' },
+      { meal:'br', title:{ru:'Скрембл с лососем, шпинатом и ржаным хлебом',uk:'Скрембл з лососем, шпинатом і житнім хлібом',pl:'Jajecznica z łososiem, szpinakiem i chlebem żytnim',en:'Salmon & Spinach Scramble with Rye Bread',de:'Rührei mit Lachs, Spinat & Roggenbrot'}, ings:Array.of({id:'d1',gr:110},{id:'cx14',gr:85},{id:'cx4',gr:55},{id:'b3',gr:50}), method:'stew' },
+      { meal:'br', title:{ru:'Пряная пшённая каша с тыквой и сливой',uk:'Пряна пшоняна каша з гарбузом і сливою',pl:'Korzenna kasza jaglana z dynią i śliwką',en:'Spiced Millet Bowl with Pumpkin & Plum',de:'Gewürz-Hirse mit Kürbis & Pflaume'}, ings:Array.of({id:'g26',gr:65},{id:'v35',gr:120},{id:'f26',gr:90},{id:'cx8',gr:4}), method:'boil' },
+      { meal:'br', title:{ru:'Гречотто с шампиньонами и луком-пореем',uk:'Гречотто з печерицями та цибулею-пореєм',pl:'Greczotto z pieczarkami i porem',en:'Buckwheat Risotto with Mushrooms & Leek',de:'Buchweizen-Risotto mit Pilzen & Lauch'}, ings:Array.of({id:'g1',gr:70},{id:'cx2',gr:110},{id:'cx6',gr:60},{id:'cx7',gr:6}), method:'stew' },
+      { meal:'br', title:{ru:'Тёплый салат с яйцом, шпинатом и фасолью',uk:'Теплий салат з яйцем, шпинатом і квасолею',pl:'Ciepła sałatka z jajkiem, szpinakiem i fasolką',en:'Warm Egg, Spinach & Green Bean Salad',de:'Warmer Ei-Spinat-Bohnensalat'}, ings:Array.of({id:'d1',gr:165},{id:'cx4',gr:70},{id:'v34',gr:100},{id:'b3',gr:45}), method:'stew' },
+      { meal:'br', title:{ru:'Картофельные драники в духовке с творогом',uk:'Картопляні деруни в духовці з сиром',pl:'Pieczone placki ziemniaczane z twarogiem',en:'Oven Potato Pancakes with Cottage Cheese',de:'Ofen-Kartoffelpuffer mit Quark'}, ings:Array.of({id:'v1',gr:200},{id:'d1',gr:55},{id:'d5',gr:120},{id:'v38',gr:20}), method:'bake' },
+      { meal:'br', title:{ru:'Овсяная запеканка с вишней и грушей',uk:'Вівсяна запіканка з вишнею та грушею',pl:'Pieczona owsianka z wiśniami i gruszką',en:'Baked Oatmeal with Cherries & Pear',de:'Gebackener Hafer mit Kirschen & Birne'}, ings:Array.of({id:'g5',gr:65},{id:'d1',gr:55},{id:'f25',gr:90},{id:'f3',gr:90}), method:'bake' },
+
+      { meal:'lu', title:{ru:'Рагу из телятины с баклажаном и сельдереем',uk:'Рагу з телятини з баклажаном і селерою',pl:'Gulasz cielęcy z bakłażanem i selerem',en:'Veal Stew with Eggplant & Celery',de:'Kalbsragout mit Aubergine & Sellerie'}, ings:Array.of({id:'cx16',gr:160},{id:'cx1',gr:130},{id:'cx3',gr:80},{id:'cx9',gr:120}), method:'stew' },
+      { meal:'lu', title:{ru:'Чечевичный дал с курицей, имбирём и шпинатом',uk:'Сочевичний дал з куркою, імбиром і шпинатом',pl:'Dal z soczewicy z kurczakiem, imbirem i szpinakiem',en:'Red Lentil Dal with Chicken, Ginger & Spinach',de:'Linsen-Dal mit Hähnchen, Ingwer & Spinat'}, ings:Array.of({id:'cx12',gr:75},{id:'m1',gr:140},{id:'cx4',gr:60},{id:'cx8',gr:6}), method:'stew' },
+      { meal:'lu', title:{ru:'Нут тушёный с индейкой в томатной пассате',uk:'Нут тушкований з індичкою в томатній пасаті',pl:'Ciecierzyca duszona z indykiem w passacie',en:'Braised Chickpeas & Turkey in Tomato Passata',de:'Kichererbsen-Puten-Eintopf in Passata'}, ings:Array.of({id:'cx13',gr:75},{id:'m2',gr:145},{id:'cx9',gr:130},{id:'cx7',gr:6}), method:'stew' },
+      { meal:'lu', title:{ru:'Вок с креветками, брокколи и соевым соусом',uk:'Вок з креветками, броколі та соєвим соусом',pl:'Wok z krewetkami, brokułami i sosem sojowym',en:'Prawn & Broccoli Stir-Fry with Soy Sauce',de:'Garnelen-Brokkoli-Pfanne mit Sojasauce'}, ings:Array.of({id:'cx15',gr:165},{id:'cx5',gr:140},{id:'g2',gr:75},{id:'cx11',gr:15}), method:'stew' },
+      { meal:'lu', title:{ru:'Запечённый лосось с пореем и цветной капустой',uk:'Запечений лосось з пореєм і цвітною капустою',pl:'Pieczony łosoś z porem i kalafiorem',en:'Baked Salmon with Leek & Cauliflower',de:'Gebackener Lachs mit Lauch & Blumenkohl'}, ings:Array.of({id:'cx14',gr:150},{id:'cx6',gr:90},{id:'v33',gr:140},{id:'v1',gr:150}), method:'bake' },
+      { meal:'lu', title:{ru:'Фаршированный перец с индейкой, рисом и пастой',uk:'Фарширований перець з індичкою, рисом і пастою',pl:'Papryka faszerowana indykiem i ryżem',en:'Stuffed Bell Peppers with Turkey & Rice',de:'Gefüllte Paprika mit Pute & Reis'}, ings:Array.of({id:'v36',gr:160},{id:'m2',gr:150},{id:'g2',gr:65},{id:'cx10',gr:20}), method:'bake' },
+      { meal:'lu', title:{ru:'Перлотто с шампиньонами, курицей и чесноком',uk:'Перлотто з печерицями, куркою та часником',pl:'Pęczotto z pieczarkami, kurczakiem i czosnkiem',en:'Barley Risotto with Chicken & Mushrooms',de:'Graupen-Risotto mit Hähnchen & Pilzen'}, ings:Array.of({id:'g25',gr:75},{id:'m1',gr:150},{id:'cx2',gr:110},{id:'cx7',gr:6}), method:'stew' },
+      { meal:'lu', title:{ru:'Треска под овощным маринадом из моркови и пасты',uk:'Тріска під овочевим маринадом з моркви й пасти',pl:'Dorsz w jarzynowym sosie pomidorowym',en:'Cod Braised in Carrot & Tomato Sauce',de:'Kabeljau in Karotten-Tomatensauce'}, ings:Array.of({id:'s16',gr:170},{id:'v29',gr:100},{id:'v37',gr:50},{id:'cx10',gr:20}), method:'stew' },
+      { meal:'lu', title:{ru:'Говядина по-строгановски с грибами и гречкой',uk:'Яловичина по-строгановськи з грибами і гречкою',pl:'Wołowina po strogonowowsku z grzybami i kaszą',en:'Beef & Mushroom Stroganoff with Buckwheat',de:'Rindfleisch-Pilz-Pfanne mit Buchweizen'}, ings:Array.of({id:'m5',gr:145},{id:'cx2',gr:100},{id:'g1',gr:75},{id:'cx10',gr:15}), method:'stew' },
+      { meal:'lu', title:{ru:'Крем-суп из тыквы и красной чечевицы с курицей',uk:'Крем-суп з гарбуза та червоної сочевиці з куркою',pl:'Krem z dyni i czerwonej soczewicy z kurczakiem',en:'Pumpkin & Red Lentil Soup with Chicken',de:'Kürbis-Linsensuppe mit Hähnchen'}, ings:Array.of({id:'v35',gr:180},{id:'cx12',gr:65},{id:'m1',gr:140},{id:'cx3',gr:50}), method:'boil' },
+      { meal:'di', title:{ru:'Запечённые баклажаны с телятиной и пассатой',uk:'Запечені баклажани з телятиною і пасатою',pl:'Pieczony bakłażan z cielęciną i passatą',en:'Baked Eggplant with Veal & Passata',de:'Überbackene Aubergine mit Kalb & Passata'}, ings:Array.of({id:'cx1',gr:170},{id:'cx16',gr:155},{id:'cx9',gr:110},{id:'cx7',gr:6}), method:'bake' },
+      { meal:'di', title:{ru:'Креветки в чесночно-томатном соусе со шпинатом',uk:'Креветки в часниково-томатному соусі зі шпинатом',pl:'Krewetki w sosie czosnkowo-pomidorowym ze szpinakiem',en:'Garlic Tomato Prawns with Spinach',de:'Knoblauch-Tomaten-Garnelen mit Spinat'}, ings:Array.of({id:'cx15',gr:175},{id:'cx9',gr:110},{id:'cx4',gr:75},{id:'cx7',gr:8}), method:'stew' },
+      { meal:'di', title:{ru:'Лосось на подушке из шпината и лука-порея',uk:'Лосось на подушці зі шпинату та цибулі-порею',pl:'Łosoś na szpinaku z porem',en:'Salmon Baked over Spinach & Leek',de:'Lachs auf Spinat-Lauch-Bett'}, ings:Array.of({id:'cx14',gr:150},{id:'cx4',gr:90},{id:'cx6',gr:80},{id:'v38',gr:15}), method:'bake' },
+      { meal:'di', title:{ru:'Куриное филе в соево-имбирном соусе с фасолью',uk:'Куряче філе в соєво-імбирному соусі з квасолею',pl:'Kurczak w sosie sojowo-imbirowym z fasolką',en:'Ginger-Soy Chicken with Green Beans',de:'Ingwer-Soja-Hähnchen mit grünen Bohnen'}, ings:Array.of({id:'m1',gr:165},{id:'v34',gr:150},{id:'cx11',gr:14},{id:'cx8',gr:6}), method:'stew' },
+      { meal:'di', title:{ru:'Запеканка из цветной капусты, брокколи и индейки',uk:'Запіканка з цвітної капусти, броколі та індички',pl:'Zapiekanka z kalafiora, brokułów i indyka',en:'Cauliflower, Broccoli & Turkey Bake',de:'Blumenkohl-Brokkoli-Putenauflauf'}, ings:Array.of({id:'m2',gr:160},{id:'v33',gr:120},{id:'cx5',gr:120},{id:'d1',gr:55}), method:'bake' }
+    );
+
+    var methodSteps = {
+      stew: {
+        ru: '1. Подготовьте и нарежьте все ингредиенты средними кусочками. 2. Прогрейте основу на сковороде 3–4 минуты, затем влейте 80–120 мл тёплой воды или соуса. 3. Доведите до лёгкого кипения, убавьте огонь до слабого, накройте крышкой и тушите 15–18 минут, помешивая каждые 5 минут.',
+        uk: '1. Підготуйте та наріжте всі інгредієнти середніми шматочками. 2. Прогрійте основу на сковороді 3–4 хвилини, потім влийте 80–120 мл теплої води або соусу. 3. Доведіть до легкого кипіння, зменште вогонь до слабкого, накрийте кришкою та тушкуйте 15–18 хвилин, перемішуючи кожні 5 хвилин.',
+        pl: '1. Pokrój wszystkie składniki na średnie kawałki. 2. Podsmaż krótko bazę przez 3–4 minuty, następnie wlej 80–120 ml ciepłej wody lub sosu. 3. Doprowadź do lekkiego wrzenia, zmniejsz ogień, przykryj pokrywką i duś 15–18 minut, mieszając co 5 minut.',
+        en: '1. Chop all ingredients into even bite-sized pieces. 2. Sear the base for 3–4 minutes, then pour in 80–120 ml of warm water or sauce. 3. Bring to a gentle simmer, lower heat, cover with a lid, and stew for 15–18 minutes, stirring every 5 minutes.',
+        de: '1. Alle Zutaten gleichmäßig klein schneiden. 2. Die Basis 3–4 Minuten anbraten, dann 80–120 ml warmes Wasser oder Sauce angießen. 3. Kurz aufkochen, auf schwache Hitze stellen, abdecken und 15–18 Minuten schmoren, alle 5 Minuten umrühren.'
+      },
+      bake: {
+        ru: '1. Разогрейте духовку до 180 °C и подготовьте форму. 2. Нарежьте ингредиенты, смешайте со специями и выложите ровным слоем. 3. Накройте фольгой на первые 15 минут, затем снимите и запекайте ещё 10–12 минут до готовности.',
+        uk: '1. Розігрійте духовку до 180 °C та підготуйте форму. 2. Наріжте інгредієнти, змішайте зі спеціями та викладіть рівним шаром. 3. Накрийте фольгою на перші 15 хвилин, потім зніміть і запікайте ще 10–12 хвилин до готовності.',
+        pl: '1. Rozgrzej piekarnik do 180 °C i przygotuj naczynie żaroodporne. 2. Pokrój składniki, wymieszaj z przyprawami i ułóż równą warstwą. 3. Piecz pod przykryciem 15 minut, a następnie bez przykrycia jeszcze 10–12 minut.',
+        en: '1. Preheat the oven to 180 °C and prep a baking dish. 2. Chop and combine all ingredients with seasoning in an even layer. 3. Bake covered for 15 minutes, then uncovered for another 10–12 minutes until done.',
+        de: '1. Backofen auf 180 °C vorheizen und eine Auflaufform bereitstellen. 2. Zutaten schneiden, würzen und gleichmäßig einschichten. 3. Zugedeckt 15 Minuten backen, dann offen weitere 10–12 Minuten fertig garen.'
+      },
+      boil: {
+        ru: '1. Промойте крупу или бобовые, нарежьте овощи и основную часть блюда. 2. Залейте водой в пропорции 1:2,5, доведите до кипения и снимите пену. 3. Варите на слабом огне под крышкой 20–25 минут до полной мягкости, периодически помешивая.',
+        uk: '1. Промийте крупу або бобові, наріжте овочі та основну частину страви. 2. Залийте водою у пропорції 1:2,5, доведіть до кипіння та зніміть піну. 3. Варіть на слабкому вогні під кришкою 20–25 хвилин до повної м’якості, періодично перемішуючи.',
+        pl: '1. Opłucz kaszę lub strączki i pokrój pozostałe składniki. 2. Zalej wodą w proporcji 1:2,5, zagotuj i zbierz pianę. 3. Gotuj na małym ogniu pod przykryciem 20–25 minut do miękkości, co jakiś czas mieszając.',
+        en: '1. Rinse grains or legumes and chop the remaining ingredients. 2. Add water at a 1:2.5 ratio, bring to a boil, and skim the surface. 3. Simmer covered on low heat for 20–25 minutes until tender, stirring occasionally.',
+        de: '1. Getreide oder Hülsenfrüchte abspülen und die übrigen Zutaten schneiden. 2. Mit Wasser im Verhältnis 1:2,5 aufkochen und abschäumen. 3. Zugedeckt bei schwacher Hitze 20–25 Minuten weich köcheln, gelegentlich umrühren.'
+      }
+    };
+
+    var suffixByLang = {
+      ru: ' (домашний стиль)', uk: ' (домашній стиль)', pl: ' (styl domowy)', en: ' (chef style)', de: ' (Hausmannskost)'
+    };
+
+    var complexIds = {};
+    var complexList = Array.of();
+    for (var idx = 0; idx < 50; idx++) {
+      var tpl = baseTemplates.at(idx % baseTemplates.length);
+      var secondPass = idx >= baseTemplates.length;
+      var rid = 'r_cx_' + (idx + 1);
+      complexIds[rid] = true;
+      var names = {};
+      var prep = {};
+      var langs = Array.of('ru', 'uk', 'pl', 'en', 'de');
+      for (var li = 0; li < langs.length; li++) {
+        var code = langs.at(li);
+        names[code] = '👨‍🍳 ' + tpl.title[code] + (secondPass ? suffixByLang[code] : '');
+        prep[code] = methodSteps[tpl.method][code];
+      }
+      var ingsCopy = tpl.ings.map(function(ig){
+        return { id: ig.id, gr: secondPass ? Math.round(ig.gr * 1.1) : ig.gr };
+      });
+      complexList.push({
+        id: rid,
+        meal: tpl.meal,
+        reg: langs.slice(),
+        isComplex: true,
+        n: names,
+        ings: ingsCopy,
+        prep: prep
+      });
+    }
+
+    function syncComplexPool() {
+      if (!Array.isArray(window.RECIPES)) return;
+      var allow = Boolean(window.C && C().includeComplexDishes === true);
+      window.RECIPES = window.RECIPES.filter(function(r){
+        return r && !complexIds[r.id] && !r.isComplex;
+      });
+      if (allow) {
+        for (var i = 0; i < complexList.length; i++) {
+          window.RECIPES.push(complexList.at(i));
+        }
+      }
+    }
+
+    function mountComplexToggleButton() {
+      var box = document.getElementById('au_meal_cfg');
+      if (!box || !window.C) return;
+      var lg = (window.G && G.lang && complexUI[G.lang]) ? G.lang : 'ru';
+      var active = C().includeComplexDishes === true;
+      var btn = document.getElementById('btn_toggle_complex_dishes');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'btn_toggle_complex_dishes';
+        btn.type = 'button';
+        box.appendChild(btn);
+      }
+      btn.style.cssText = active
+        ? 'grid-column:1 / -1;padding:5px 6px;font-size:10.5px;min-height:0;line-height:1.15;border-radius:7px;font-weight:800;background:#16a34a;color:#fff;border:1px solid #22c55e;cursor:pointer'
+        : 'grid-column:1 / -1;padding:5px 6px;font-size:10.5px;min-height:0;line-height:1.15;border-radius:7px;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text);border:1px solid rgba(255,255,255,0.14);cursor:pointer';
+      btn.innerText = active ? complexUI[lg].on : complexUI[lg].off;
+      btn.onclick = function() {
+        C().includeComplexDishes = !(C().includeComplexDishes === true);
+        syncComplexPool();
+        window.auSeenSigs = {};
+        if (typeof window.sv === 'function') sv();
+        if (typeof window.rndAutoVars === 'function') rndAutoVars();
+      };
+    }
+
+    syncComplexPool();
+    setTimeout(mountComplexToggleButton, 120);
+
+    var _prevRndAuto = window.rndAutoVars;
+    if (typeof _prevRndAuto === 'function') {
+      window.rndAutoVars = function() {
+        syncComplexPool();
+        var res = _prevRndAuto.apply(this, arguments);
+        mountComplexToggleButton();
+        return res;
+      };
+    }
+
+    var _prevBuild = window.buildOneDayMenu;
+    if (typeof _prevBuild === 'function') {
+      window.buildOneDayMenu = function(vIdx, c, B, dy) {
+        syncComplexPool();
+        return _prevBuild(vIdx, c, B, dy);
+      };
+    }
+  } catch (e) {
+    console.error('complexRecipesTogglePatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
