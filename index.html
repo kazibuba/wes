@@ -5251,10 +5251,6 @@ rnd();
     if (!Array.isArray(items) || !items.length) return items;
 
     var lg = (window.G && G.lang) || 'ru';
-    var isSnack = function(it) {
-      return String(it.mealType || '').indexOf('sn') === 0 || Boolean(it._eggAddon);
-    };
-
     var mains = items.filter(function(it){
       return String(it.mealType || '').indexOf('sn') !== 0 && !it._eggAddon;
     });
@@ -5291,14 +5287,6 @@ rnd();
         }
       });
 
-      var eggTitle = lg === 'uk'
-        ? 'Варені яйця (частина з іншого прийому)'
-        : lg === 'pl'
-        ? 'Jajka na twardo (część z innego posiłku)'
-        : lg === 'en'
-        ? 'Boiled Eggs (split from another meal)'
-        : 'Варёные яйца (часть из другого приёма)';
-
       var eggAddonItems = Array.of();
       for (var i = 0; i < mains.length; i++) {
         var m = mains.at(i);
@@ -5310,6 +5298,15 @@ rnd();
 
         var moveGr = Math.min(Math.round(estEggGr - 150), 165);
         moveGr = Math.max(55, Math.round(moveGr / 5) * 5);
+        var eggPcs = Math.max(1, Math.round(moveGr / 55));
+        var eggTitle = lg === 'uk'
+          ? 'Варені яйця (' + eggPcs + ' шт.)'
+          : lg === 'pl'
+          ? 'Jajka na twardo (' + eggPcs + ' szt.)'
+          : lg === 'en'
+          ? 'Boiled eggs (' + eggPcs + ' pcs)'
+          : 'Варёные яйца (' + eggPcs + ' шт.)';
+
         var ratioKeep = Math.max(0.55, ((Number(m.gr) || 200) - moveGr) / Math.max(1, Number(m.gr) || 200));
 
         var eggK = Math.round(moveGr * 1.55);
@@ -5340,6 +5337,21 @@ rnd();
           _eggAddon: true
         });
       }
+
+      var seenSnack = {};
+      snacks.forEach(function(sn){
+        if (seenSnack[sn.nm]) {
+          var g = Math.max(80, Math.min(350, Math.round(((Number(sn.k) || 150) / 52) * 100)));
+          var m2 = g / 100;
+          sn.nm = lg === 'uk' ? 'Яблуко' : lg === 'pl' ? 'Jabłko' : lg === 'en' ? 'Apple' : 'Яблоко';
+          sn.gr = g;
+          sn.k = Math.round(52 * m2);
+          sn.p = Math.round(0.3 * m2);
+          sn.f = Math.round(0.2 * m2);
+          sn.c = Math.round(13.8 * m2);
+        }
+        seenSnack[sn.nm] = true;
+      });
 
       var merged = mains.concat(eggAddonItems, snacks);
       var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
