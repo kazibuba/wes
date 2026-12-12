@@ -4317,6 +4317,104 @@ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){showTo
 
 rnd();
 })();
+(function fixFitMacroBugs(){
+  if (window.T && T.uk && Array.isArray(T.uk.auVars)) {
+    T.uk.auVars = [
+      'Варіант 1: Класичний',
+      'Варіант 2: Швидкий / без готування',
+      'Варіант 3: Різноманітний'
+    ];
+  }
+
+  var pwaIcon = document.getElementById('pwa-icon');
+  if (pwaIcon && pwaIcon.href.indexOf('http://w3.org') !== -1) {
+    pwaIcon.href = pwaIcon.href.replace('http://w3.org', 'http://w3.org');
+  }
+
+  window.endDay = function() {
+    var L = T[G.lang] || T.ru;
+    var c = C();
+    ensureMonthData(c);
+    var d = D();
+    d.items = d.items.filter(function(it){ return !it.eaten; });
+    d.workouts = [];
+    d.water = 0;
+    d.steps = 0;
+    d.wmin = 0;
+    d.akcal = 0;
+    d.sauna = 0;
+    d.wtime = 0;
+    d.isActivityConfirmed = false;
+    d.takenSupps = [];
+    if (c.day === 6 && c.weekIdx < 3) {
+      c.weekIdx++;
+      c.week = c.month[c.weekIdx];
+      c.day = 0;
+    } else {
+      c.day = (c.day + 1) % 7;
+    }
+    c.lastDate = todayKey();
+    sv();
+    rnd();
+    showToast(L.daysaved);
+  };
+
+  window.calcA = function() {
+    var L = T[G.lang] || T.ru, c = C(), d = D(), lg = G.lang || 'ru';
+    var st = Math.max(0, Number(d.steps) || 0);
+    var iminEl = document.getElementById('imin');
+    var rawVal = parseFloat(String((iminEl && iminEl.value) || '0').replace(',', '.')) || 0;
+    var val = Math.max(0, rawVal);
+    var sw = document.getElementById('swrk');
+    var wid = sw ? sw.value : 'w1';
+    var w = WK.find(function(x){ return x.id === wid; }) || WK[0];
+    var isDist = isDistWorkout(w);
+    var lblText = isDist
+      ? (lg === 'en' ? 'Distance (km)' : lg === 'pl' ? 'Dystans (km)' : lg === 'uk' ? 'Відстань (км)' : 'Расстояние (км)')
+      : (lg === 'en' ? 'Duration (min)' : lg === 'pl' ? 'Czas (min)' : lg === 'uk' ? 'Тривалість (хв)' : 'Длительность (мин)');
+    if (iminEl && iminEl.previousElementSibling) {
+      iminEl.previousElementSibling.innerText = lblText;
+    }
+    var isS = wid === 'w9';
+    var ks = Math.round(st * 0.04 * ((c.weight || 75) / 75));
+    var kw = 0, estMin = Math.round(val);
+    if (val > 0) {
+      if (isDist) {
+        kw = calcDistKcal(w, val, c.weight);
+        estMin = Math.round(val * 6);
+      } else {
+        kw = isS ? 0 : Math.round(w.met * 3.5 * c.weight / 200 * val);
+      }
+    }
+    acur = {
+      st: st,
+      m: estMin,
+      dist: isDist ? val : 0,
+      isDist: isDist,
+      ks: ks,
+      kw: kw,
+      wtime: isS ? 0 : estMin,
+      sauna: isS ? estMin : 0,
+      wname: (w.n[G.lang] || w.n.ru || w.n.en || 'Тренировка')
+    };
+    var ostk = document.getElementById('ostk');
+    var owkk = document.getElementById('owkk');
+    var oakcal = document.getElementById('oakcal');
+    if (ostk) ostk.innerText = '~' + ks + ' ' + L.kc;
+    if (owkk) owkk.innerText = '~' + kw + ' ' + L.kc;
+    if (oakcal) oakcal.innerText = '+' + kw + ' ' + L.kc;
+  };
+
+  var smday = document.getElementById('smday');
+  if (smday) {
+    smday.addEventListener('change', function() {
+      var di = parseInt(smday.value, 10) || 0;
+      var isToday = (C().weekIdx === 0 && di === todayIdx());
+      setEat(isToday, document.getElementById(isToday ? 'et1' : 'et2'));
+    });
+  }
+})();
+  
 </script>
 </body>
 </html>
