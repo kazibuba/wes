@@ -5533,6 +5533,55 @@ rnd();
 })();
 (function finalAutoPlanPatch(){
   try {
+    var moreSimpleDB = Array.of(
+      {id:'v33',cat:'vg',k:27,p:2.5,f:0.3,c:5.2,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Цветная капуста свежая / замороженная',uk:'Цвітна капуста свіжа / заморожена',pl:'Kalafior świeży / mrożony',en:'Cauliflower',de:'Blumenkohl'}},
+      {id:'v34',cat:'vg',k:31,p:2.0,f:0.2,c:6.0,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Стручковая фасоль',uk:'Стручкова квасоля',pl:'Fasolka szparagowa',en:'Green Beans',de:'Grüne Bohnen'}},
+      {id:'v35',cat:'vg',k:26,p:1.0,f:0.1,c:6.5,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Тыква свежая',uk:'Гарбуз свіжий',pl:'Dynia świeża',en:'Pumpkin',de:'Kürbis'}},
+      {id:'v36',cat:'vg',k:27,p:1.0,f:0.3,c:6.0,r:.92,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Перец болгарский сладкий',uk:'Перець болгарський солодкий',pl:'Papryka słodka',en:'Bell Pepper',de:'Paprika'}},
+      {id:'v37',cat:'vg',k:40,p:1.1,f:0.1,c:9.3,r:.9,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Лук репчатый',uk:'Цибуля ріпчаста',pl:'Cebula',en:'Onion',de:'Zwiebel'}},
+      {id:'v38',cat:'vg',k:32,p:1.8,f:0.1,c:7.3,r:.95,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Зелёный лук и укроп',uk:'Зелена цибуля та кріп',pl:'Szczypiorek i koperek',en:'Spring Onion & Dill',de:'Frühlingszwiebel & Dill'}},
+      {id:'f25',cat:'fr',k:50,p:1.0,f:0.4,c:12.1,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Вишня свежая / замороженная',uk:'Вишня свіжа / заморожена',pl:'Wiśnie świeże / mrożone',en:'Sour Cherries',de:'Sauerkirschen'}},
+      {id:'f26',cat:'fr',k:46,p:0.7,f:0.3,c:11.3,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Слива свежая',uk:'Слива свіжа',pl:'Śliwki świeże',en:'Fresh Plums',de:'Pflaumen'}},
+      {id:'f27',cat:'fr',k:48,p:1.4,f:0.4,c:11.1,r:1,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Абрикос свежий',uk:'Абрикос свіжий',pl:'Morele świeże',en:'Fresh Apricots',de:'Aprikosen'}},
+      {id:'g25',cat:'gr',k:316,p:10.0,f:1.3,c:71.7,r:2.6,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Перловая крупа (сухая)',uk:'Перлова крупа (суха)',pl:'Kasza pęczak (sucha)',en:'Pearl Barley (dry)',de:'Graupen (trocken)'}},
+      {id:'g26',cat:'gr',k:328,p:8.3,f:1.3,c:74.9,r:2.7,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Пшено (сухое)',uk:'Пшоно (сухе)',pl:'Kasza jaglana (sucha)',en:'Millet (dry)',de:'Hirse (trocken)'}},
+      {id:'s16',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:.8,gf:1,lf:1,lgi:1,lfat:1,lsod:1,n:{ru:'Треска филе',uk:'Тріска філе',pl:'Dorsz filet',en:'Cod Fillet',de:'Kabeljaufilet'}}
+    );
+
+    if (Array.isArray(window.DB)) {
+      moreSimpleDB.forEach(function(item){
+        if (!window.DB.some(function(x){ return x && x.id === item.id; })) {
+          window.DB.push(item);
+        }
+      });
+    }
+
+    var moreSimpleRecipes = Array.of(
+      { id:'r_ex_br1', meal:'br', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥣 Пшённая каша на воде с тыквой',uk:'🥣 Пшоняна каша з гарбузом',pl:'🥣 Kasza jaglana z dynią',en:'🥣 Millet Porridge with Pumpkin',de:'🥣 Hirsebrei mit Kürbis'}, ings:Array.of({id:'g26',gr:65},{id:'v35',gr:130},{id:'f2',gr:80}), prep:{ru:'1. Промойте пшено и отварите с кубиками тыквы 18–20 мин. 2. Добавьте нарезанное яблоко.',en:'1. Rinse millet and simmer with diced pumpkin for 18–20 min. 2. Top with apple.'} },
+      { id:'r_ex_br2', meal:'br', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥣 Овсянка с вишней и абрикосом',uk:'🥣 Вівсянка з вишнею та абрикосом',pl:'🥣 Owsianka z wiśniami i morelą',en:'🥣 Oatmeal with Cherries & Apricot',de:'🥣 Haferbrei mit Kirschen & Aprikose'}, ings:Array.of({id:'g5',gr:65},{id:'f25',gr:90},{id:'f27',gr:90}), prep:{ru:'1. Варите овсяные хлопья 5–7 мин. 2. Добавьте вишню без косточек и нарезанный абрикос.',en:'1. Simmer oats 5–7 min. 2. Stir in pitted cherries and sliced apricot.'} },
+      { id:'r_ex_br3', meal:'br', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍳 Яичница с болгарским перцем и луком',uk:'🍳 Яєчня з болгарським перцем і цибулею',pl:'🍳 Jajka na patelni z papryką i cebulą',en:'🍳 Pan Eggs with Bell Pepper & Onion',de:'🍳 Pfanneneier mit Paprika & Zwiebel'}, ings:Array.of({id:'d1',gr:165},{id:'v36',gr:110},{id:'v37',gr:45},{id:'b3',gr:45}), prep:{ru:'1. Потушите нарезанный перец и лук 4–5 мин. 2. Добавьте яйца и доведите под крышкой.',en:'1. Soften sliced pepper and onion for 4–5 min. 2. Add eggs and cover until set.'} },
+      { id:'r_ex_br4', meal:'br', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥣 Творог 5% со сливой и вишней',uk:'🥣 Сир 5% зі сливою та вишнею',pl:'🥣 Twaróg 5% ze śliwkami i wiśniami',en:'🥣 5% Cottage Cheese with Plums & Cherries',de:'🥣 Quark 5% mit Pflaumen & Kirschen'}, ings:Array.of({id:'d6',gr:180},{id:'f26',gr:100},{id:'f25',gr:80}), prep:{ru:'1. Нарежьте сливу кусочками. 2. Смешайте с творогом и вишней.',en:'1. Slice plums. 2. Mix with cottage cheese and cherries.'} },
+      { id:'r_ex_br5', meal:'br', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥪 Ржаной хлеб с варёными яйцами, зелёным луком и укропом',uk:'🥪 Житній хліб з вареними яйцями, зеленою цибулею та кропом',pl:'🥪 Chleb żytni z jajkami na twardo i szczypiorkiem',en:'🥪 Rye Bread with Boiled Eggs & Herbs',de:'🥪 Roggenbrot mit gekochten Eiern & Kräutern'}, ings:Array.of({id:'b3',gr:65},{id:'d1',gr:165},{id:'v38',gr:25},{id:'v3',gr:80}), prep:{ru:'1. Отварите яйца 8–9 мин и нарежьте. 2. Подавайте на ржаном хлебе с зеленью и огурцом.',en:'1. Boil eggs 8–9 min and slice. 2. Serve on rye bread with herbs and cucumber.'} },
+      { id:'r_ex_lu1', meal:'lu', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍲 Перловка с куриным филе и морковью',uk:'🍲 Перловка з курячим філе і морквою',pl:'🍲 Kasza pęczak z piersią kurczaka i marchewką',en:'🍲 Pearl Barley with Chicken Breast & Carrot',de:'🍲 Graupen mit Hähnchenbrust & Karotte'}, ings:Array.of({id:'g25',gr:80},{id:'m1',gr:155},{id:'v29',gr:85},{id:'v37',gr:40}), prep:{ru:'1. Отварите перловку до мягкости (30–35 мин). 2. Потушите курицу с морковью и луком 15 мин.',en:'1. Boil pearl barley until tender. 2. Stew chicken with carrot and onion for 15 min.'} },
+      { id:'r_ex_lu2', meal:'lu', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🐟 Филе трески с отварным картофелем и цветной капустой',uk:'🐟 Філе тріски з картоплею та цвітною капустою',pl:'🐟 Filet z dorsza z ziemniakami i kalafiorem',en:'🐟 Cod Fillet with Boiled Potatoes & Cauliflower',de:'🐟 Kabeljaufilet mit Kartoffeln & Blumenkohl'}, ings:Array.of({id:'s16',gr:170},{id:'v1',gr:200},{id:'v33',gr:130}), prep:{ru:'1. Отварите картофель и соцветия цветной капусты. 2. Приготовьте треску на пару или в духовке 15 мин.',en:'1. Boil potatoes and cauliflower florets. 2. Bake or steam cod for 15 min.'} },
+      { id:'r_ex_lu3', meal:'lu', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍚 Пшено с филе индейки и стручковой фасолью',uk:'🍚 Пшоно з філе індички та стручковою квасолею',pl:'🍚 Kasza jaglana z indykiem i fasolką szparagową',en:'🍚 Millet with Turkey Fillet & Green Beans',de:'🍚 Hirse mit Putenfilet & grünen Bohnen'}, ings:Array.of({id:'g26',gr:75},{id:'m2',gr:155},{id:'v34',gr:130}), prep:{ru:'1. Отварите пшено (18 мин). 2. Потушите кусочки индейки со стручковой фасолью 15 мин.',en:'1. Boil millet 18 min. 2. Stew diced turkey with green beans for 15 min.'} },
+      { id:'r_ex_lu4', meal:'lu', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍲 Гречка с болгарским перцем, луком и куриной грудкой',uk:'🍲 Гречка з болгарським перцем, цибулею і куркою',pl:'🍲 Kasza gryczana z papryką, cebulą i kurczakiem',en:'🍲 Buckwheat with Bell Pepper, Onion & Chicken',de:'🍲 Buchweizen mit Paprika, Zwiebel & Hähnchen'}, ings:Array.of({id:'g1',gr:80},{id:'m1',gr:150},{id:'v36',gr:100},{id:'v37',gr:40}), prep:{ru:'1. Отварите гречку (15 мин). 2. Потушите куриное филе с перцем и луком 15 мин.',en:'1. Boil buckwheat 15 min. 2. Stew chicken with pepper and onion for 15 min.'} },
+      { id:'r_ex_lu5', meal:'lu', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥔 Картофель с тушёной говядиной и стручковой фасолью',uk:'🥔 Картопля з тушкованою яловичиною і стручковою квасолею',pl:'🥔 Ziemniaki z duszoną wołowiną i fasolką szparagową',en:'🥔 Potatoes with Stewed Beef & Green Beans',de:'🥔 Kartoffeln mit Rindfleisch & grünen Bohnen'}, ings:Array.of({id:'v1',gr:210},{id:'m5',gr:145},{id:'v34',gr:120}), prep:{ru:'1. Отварите картофель. 2. Потушите говядину до мягкости и добавьте стручковую фасоль на 7 мин.',en:'1. Boil potatoes. 2. Braise beef until tender, then add green beans for 7 min.'} },
+      { id:'r_ex_di1', meal:'di', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🐟 Филе трески со стручковой фасолью и болгарским перцем',uk:'🐟 Філе тріски зі стручковою квасолею і перцем',pl:'🐟 Dorsz z fasolką szparagową i papryką',en:'🐟 Cod Fillet with Green Beans & Bell Pepper',de:'🐟 Kabeljaufilet mit grünen Bohnen & Paprika'}, ings:Array.of({id:'s16',gr:180},{id:'v34',gr:150},{id:'v36',gr:110}), prep:{ru:'1. Выложите рыбу и овощи на сковороду или противень. 2. Тушите или запекайте 15–18 мин.',en:'1. Combine cod and veggies in a pan or baking dish. 2. Cook 15–18 min.'} },
+      { id:'r_ex_di2', meal:'di', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍗 Куриная грудка с цветной капустой и укропом',uk:'🍗 Куряча грудка з цвітною капустою та кропом',pl:'🍗 Pierś kurczaka z kalafiorem i koperkiem',en:'🍗 Chicken Breast with Cauliflower & Dill',de:'🍗 Hähnchenbrust mit Blumenkohl & Dill'}, ings:Array.of({id:'m1',gr:170},{id:'v33',gr:210},{id:'v38',gr:20}), prep:{ru:'1. Потушите кусочки курицы и соцветия цветной капусты под крышкой 15–18 мин. 2. Посыпьте укропом.',en:'1. Stew diced chicken and cauliflower covered for 15–18 min. 2. Top with dill.'} },
+      { id:'r_ex_di3', meal:'di', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍳 Омлет со стручковой фасолью и болгарским перцем',uk:'🍳 Омлет зі стручковою квасолею і перцем',pl:'🍳 Omlet z fasolką szparagową i papryką',en:'🍳 Omelet with Green Beans & Bell Pepper',de:'🍳 Omelett mit grünen Bohnen & Paprika'}, ings:Array.of({id:'d1',gr:165},{id:'v34',gr:120},{id:'v36',gr:90}), prep:{ru:'1. Прогрейте овощи на сковороде 5 мин. 2. Залейте взбитыми яйцами и готовьте под крышкой 5 мин.',en:'1. Warm veggies in a pan 5 min. 2. Pour whisked eggs over and cover 5 min.'} },
+      { id:'r_ex_di4', meal:'di', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🍗 Филе индейки с запечённой тыквой и луком',uk:'🍗 Філе індички із запеченим гарбузом і цибулею',pl:'🍗 Filet z indyka z pieczoną dynią i cebulą',en:'🍗 Turkey Fillet with Roasted Pumpkin & Onion',de:'🍗 Putenfilet mit Kürbis & Zwiebel'}, ings:Array.of({id:'m2',gr:165},{id:'v35',gr:210},{id:'v37',gr:45}), prep:{ru:'1. Нарежьте индейку, тыкву и лук кубиками. 2. Тушите или запекайте 20–22 мин.',en:'1. Cube turkey, pumpkin and onion. 2. Roast or stew for 20–22 min.'} },
+      { id:'r_ex_di5', meal:'di', reg:Array.of('ru','uk','pl','en','de'), n:{ru:'🥣 Творог 2% с вишней, абрикосом и кефиром',uk:'🥣 Сир 2% з вишнею, абрикосом і кефіром',pl:'🥣 Twaróg 2% z wiśniami, morelą i kefirem',en:'🥣 2% Cottage Cheese with Cherries, Apricot & Kefir',de:'🥣 Quark 2% mit Kirschen, Aprikose & Kefir'}, ings:Array.of({id:'d5',gr:180},{id:'d12',gr:120},{id:'f25',gr:70},{id:'f27',gr:70}), prep:{ru:'1. Смешайте творог и кефир. 2. Добавьте вишню и кусочки абрикоса.',en:'1. Mix cottage cheese and kefir. 2. Add cherries and diced apricot.'} }
+    );
+
+    if (Array.isArray(window.RECIPES)) {
+      moreSimpleRecipes.forEach(function(r){
+        if (!window.RECIPES.some(function(x){ return x && x.id === r.id; })) {
+          window.RECIPES.push(r);
+        }
+      });
+    }
+
     var noCookMains = Array.of(
       { k: 126, p: 13.5, f: 3.1, c: 11.2, n: { ru: 'Тунец консервированный в собственном соку с ржаным хлебом и огурцом', uk: 'Тунець у власному соку з житнім хлібом і огірком', pl: 'Tuńczyk w sosie własnym z chlebem żytnim i ogórkiem', en: 'Canned Tuna in Water with Rye Bread & Cucumber', de: 'Thunfisch im eigenen Saft mit Roggenbrot & Gurke' } },
       { k: 158, p: 11.4, f: 5.8, c: 15.6, n: { ru: 'Ржаной хлеб с нежирным сыром, помидором и зеленью', uk: 'Житній хліб з нежирним сиром, помідором і зеленню', pl: 'Chleb żytni z lekkim serem żółtym i pomidorem', en: 'Rye Bread with Light Cheese, Tomato & Herbs', de: 'Roggenbrot mit leichtem Käse & Tomate' } },
@@ -5545,20 +5594,21 @@ rnd();
       { k: 98,  p: 11.2, f: 3.1, c: 6.4,  n: { ru: 'Творог 5% с клубникой и малиной', uk: 'Сир 5% з полуницею та малиною', pl: 'Twaróg 5% z truskawkami i malinami', en: '5% Cottage Cheese with Strawberries & Raspberries', de: 'Quark 5% mit Erdbeeren & Himbeeren' } },
       { k: 92,  p: 11.8, f: 1.4, c: 7.9,  n: { ru: 'Творог 2% с грушей и чёрной смородиной', uk: 'Сир 2% з грушею і смородиною', pl: 'Twaróg 2% z gruszką i porzeczką', en: '2% Cottage Cheese with Pear & Currants', de: 'Quark 2% mit Birne & Johannisbeeren' } }
     );
-    var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|шампиньон|суп/i;
+    var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|перлов|пш[ёе]н|рис|макарон|картоф|курин|индейк|говядин|минтай|треск|хек|рыб|креветк|шампиньон|суп/i;
     var tvorogRegex = /творог|сир 2%|сир 5%|twaróg|cottage|quark/i;
 
-        function detectProfileProtFlags(c) {
-      var hasIso = false;
-      var hasWhey = false;
-      var hasVegan = false;
+    function detectProfileProtFlags(c) {
+      var fl = { hasIso: false, hasWhey: false, hasVegan: false, hasCasein: false, hasGainer: false, hasBar: false };
 
       function scanValue(node) {
         if (!node) return;
         if (typeof node === 'string') {
-          if (/изолят|ізолят|izolat|isolate|^iso$|^wpi$/i.test(node)) hasIso = true;
-          if (/whey|сыворот|сироватк|serwatk|^wpc$|^prot$/i.test(node)) hasWhey = true;
-          if (/веган|веганськ|горохов|groch|vegan|pea/i.test(node)) hasVegan = true;
+          if (/изолят|ізолят|izolat|isolate|^iso$|^wpi$/i.test(node)) fl.hasIso = true;
+          if (/whey|сыворот|сироватк|serwatk|^wpc$|^prot$/i.test(node)) fl.hasWhey = true;
+          if (/веган|веганськ|горохов|groch|vegan|pea/i.test(node)) fl.hasVegan = true;
+          if (/казеин|казеїн|kazein|casein/i.test(node)) fl.hasCasein = true;
+          if (/гейнер|gainer/i.test(node)) fl.hasGainer = true;
+          if (/батончик|baton|protein\s*bar|^bar$/i.test(node)) fl.hasBar = true;
           return;
         }
         if (Array.isArray(node)) {
@@ -5589,8 +5639,8 @@ rnd();
         var topKeys = Object.keys(c);
         for (var tk = 0; tk < topKeys.length; tk++) {
           var tKey = topKeys.at(tk);
-          if (/autoIso|autoWhey|autoVegan|useWhey/i.test(tKey)) continue;
-          if (/supp|добав|sport|prot|iso|whey|vegan/i.test(tKey)) scanValue(c[tKey]);
+          if (/autoIso|autoWhey|autoVegan|autoCasein|autoGainer|autoBar|useWhey/i.test(tKey)) continue;
+          if (/supp|добав|sport|prot|iso|whey|vegan|casein|gainer|bar/i.test(tKey)) scanValue(c[tKey]);
         }
       }
 
@@ -5602,32 +5652,37 @@ rnd();
         var wrap = (inp.closest && inp.closest('label')) || inp.parentNode;
         var txt = String((wrap && wrap.textContent) || '').trim();
         if (!txt || txt.length > 90) continue;
-        if (/изолят протеин|ізолят протеїн|izolat białk|protein isolate/i.test(txt)) hasIso = true;
-        if (/сывороточн|сироватков|serwatk|whey/i.test(txt)) hasWhey = true;
-        if (/веганск|веганськ|горохов|groch|vegan|pea\s+protein/i.test(txt)) hasVegan = true;
+        if (/изолят протеин|ізолят протеїн|izolat białk|protein isolate/i.test(txt)) fl.hasIso = true;
+        if (/сывороточн|сироватков|serwatk|whey/i.test(txt)) fl.hasWhey = true;
+        if (/веганск|веганськ|горохов|groch|vegan|pea\s+protein/i.test(txt)) fl.hasVegan = true;
+        if (/казеин|казеїн|kazein|casein/i.test(txt)) fl.hasCasein = true;
+        if (/гейнер|gainer/i.test(txt)) fl.hasGainer = true;
+        if (/протеинов\S*\s+батончик|протеїнов\S*\s+батончик|baton\s+białkow|protein\s+bar/i.test(txt)) fl.hasBar = true;
       }
 
-      return { hasIso: hasIso, hasWhey: hasWhey, hasVegan: hasVegan };
+      return fl;
     }
 
-       function getProtCounts(c) {
+    function getProtCounts(c) {
       var fl = detectProfileProtFlags(c);
-      var iso = fl.hasIso
-        ? ((c && typeof c.autoIsoCount === 'number') ? c.autoIsoCount : 1)
-        : 0;
-      var whey = fl.hasWhey
-        ? ((c && typeof c.autoWheyCount === 'number') ? c.autoWheyCount : 1)
-        : 0;
-      var vegan = fl.hasVegan
-        ? ((c && typeof c.autoVeganCount === 'number') ? c.autoVeganCount : 1)
-        : 0;
+      function pickCnt(flag, prop) {
+        if (!flag) return 0;
+        var raw = (c && typeof c[prop] === 'number') ? c[prop] : 1;
+        return Math.max(0, Math.min(3, raw));
+      }
       return {
-        iso: Math.max(0, Math.min(3, iso)),
-        whey: Math.max(0, Math.min(3, whey)),
-        vegan: Math.max(0, Math.min(3, vegan)),
+        iso: pickCnt(fl.hasIso, 'autoIsoCount'),
+        whey: pickCnt(fl.hasWhey, 'autoWheyCount'),
+        vegan: pickCnt(fl.hasVegan, 'autoVeganCount'),
+        casein: pickCnt(fl.hasCasein, 'autoCaseinCount'),
+        gainer: pickCnt(fl.hasGainer, 'autoGainerCount'),
+        bar: pickCnt(fl.hasBar, 'autoBarCount'),
         hasIso: fl.hasIso,
         hasWhey: fl.hasWhey,
-        hasVegan: fl.hasVegan
+        hasVegan: fl.hasVegan,
+        hasCasein: fl.hasCasein,
+        hasGainer: fl.hasGainer,
+        hasBar: fl.hasBar
       };
     }
 
@@ -5643,12 +5698,12 @@ rnd();
         var pc = getProtCounts(c);
 
         var t = lg === 'uk'
-          ? { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', iso: 'Ізолят (30 г)', wh: 'Сироватковий (30 г)', vg: 'Веганський в перекус (30 г)' }
+          ? { auto: 'Авто (за замовчуванням)', m: 'Основні', s: 'Перекуси', wh: 'Сироватковий (30 г)', cas: 'Казеїн (30 г)', iso: 'Ізолят (30 г)', vg: 'Веганський в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' }
           : lg === 'pl'
-          ? { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', iso: 'Izolat (30 g)', wh: 'Białko Whey (30 g)', vg: 'Wegańskie jako przekąska (30 g)' }
+          ? { auto: 'Auto (domyślnie)', m: 'Główne', s: 'Przekąski', wh: 'Białko Whey (30 g)', cas: 'Kazeina (30 g)', iso: 'Izolat (30 g)', vg: 'Wegańskie w przekąsce (30 g)', gn: 'Gainer (100 g)', br: 'Baton białkowy (60 g)' }
           : lg === 'en'
-          ? { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', iso: 'Isolate (30 g)', wh: 'Whey protein (30 g)', vg: 'Vegan snack (30 g)' }
-          : { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', iso: 'Изолят (30 г)', wh: 'Сывороточный (30 г)', vg: 'Веганский в перекус (30 г)' };
+          ? { auto: 'Auto (default)', m: 'Main meals', s: 'Snacks', wh: 'Whey (30 g)', cas: 'Casein (30 g)', iso: 'Isolate (30 g)', vg: 'Vegan snack (30 g)', gn: 'Gainer (100 g)', br: 'Protein bar (60 g)' }
+          : { auto: 'Авто (по умолчанию)', m: 'Основные', s: 'Перекусы', wh: 'Сывороточный (30 г)', cas: 'Казеин (30 г)', iso: 'Изолят (30 г)', vg: 'Веганский в перекус (30 г)', gn: 'Гейнер (100 г)', br: 'Батончик (60 г)' };
 
         var box = document.getElementById('au_meal_cfg');
         if (!box) {
@@ -5682,6 +5737,9 @@ rnd();
           delete C().autoIsoCount;
           delete C().autoWheyCount;
           delete C().autoVeganCount;
+          delete C().autoCaseinCount;
+          delete C().autoGainerCount;
+          delete C().autoBarCount;
           refresh();
         };
         box.appendChild(autoBtn);
@@ -5710,6 +5768,8 @@ rnd();
           box.appendChild(cell);
         }
 
+        var cntOpts = Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' });
+
         addCell(
           t.m,
           Array.of({ val: 2, text: '2' }, { val: 3, text: '3' }, { val: 4, text: '4' }),
@@ -5723,7 +5783,7 @@ rnd();
 
         addCell(
           t.s,
-          Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
+          cntOpts,
           snacks,
           function(v){
             C().autoSnacks = v;
@@ -5733,34 +5793,26 @@ rnd();
         );
 
         if (pc.hasWhey) {
-          addCell(
-            t.wh,
-            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
-            pc.whey,
-            function(v){
-              C().autoWheyCount = v;
-              C().useWheyProtein = v > 0;
-              refresh();
-            }
-          );
+          addCell(t.wh, cntOpts, pc.whey, function(v){
+            C().autoWheyCount = v;
+            C().useWheyProtein = v > 0;
+            refresh();
+          });
         }
-
+        if (pc.hasCasein) {
+          addCell(t.cas, cntOpts, pc.casein, function(v){ C().autoCaseinCount = v; refresh(); });
+        }
         if (pc.hasIso) {
-          addCell(
-            t.iso,
-            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
-            pc.iso,
-            function(v){ C().autoIsoCount = v; refresh(); }
-          );
+          addCell(t.iso, cntOpts, pc.iso, function(v){ C().autoIsoCount = v; refresh(); });
         }
-
         if (pc.hasVegan) {
-          addCell(
-            t.vg,
-            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
-            pc.vegan,
-            function(v){ C().autoVeganCount = v; refresh(); }
-          );
+          addCell(t.vg, cntOpts, pc.vegan, function(v){ C().autoVeganCount = v; refresh(); });
+        }
+        if (pc.hasGainer) {
+          addCell(t.gn, cntOpts, pc.gainer, function(v){ C().autoGainerCount = v; refresh(); });
+        }
+        if (pc.hasBar) {
+          addCell(t.br, cntOpts, pc.bar, function(v){ C().autoBarCount = v; refresh(); });
         }
       } catch (err) {}
     }
@@ -5796,7 +5848,7 @@ rnd();
         );
 
         items = items.filter(function(x){
-          return !x._protAuto && !/протеин|протеїн|białk|protein|whey|изолят|ізолят|izolat/i.test(String(x.nm || ''));
+          return !x._protAuto && !/протеин|протеїн|białk|protein|whey|изолят|ізолят|izolat|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow/i.test(String(x.nm || ''));
         });
         if (!items.length) return items;
 
@@ -5849,16 +5901,22 @@ rnd();
           var mt = String(items.at(sIdx).mealType || '');
           if (mt.indexOf('sn') === 0 && slotOrderList.indexOf(mt) === -1) slotOrderList.push(mt);
         }
+        var mainSlotsList = Array.of();
         for (var mIdx = 0; mIdx < items.length; mIdx++) {
           var mt2 = String(items.at(mIdx).mealType || 'br');
+          if (mt2.indexOf('sn') !== 0 && mainSlotsList.indexOf(mt2) === -1) mainSlotsList.push(mt2);
           if (slotOrderList.indexOf(mt2) === -1) slotOrderList.push(mt2);
         }
         if (!slotOrderList.length) slotOrderList.push('br');
+        if (!mainSlotsList.length) mainSlotsList.push(slotOrderList.at(0));
 
         var protItems = Array.of();
         var isoName = lg === 'uk' ? 'Ізолят протеїну' : lg === 'pl' ? 'Izolat białka' : lg === 'en' ? 'Protein isolate' : 'Изолят протеина';
         var wheyName = lg === 'uk' ? 'Сироватковий протеїн' : lg === 'pl' ? 'Białko serwatkowe (Whey)' : lg === 'en' ? 'Whey protein' : 'Сывороточный протеин';
         var veganName = lg === 'uk' ? 'Веганський / гороховий протеїн' : lg === 'pl' ? 'Białko wegańskie / grochowe' : lg === 'en' ? 'Vegan / pea protein' : 'Веганский / гороховый протеин';
+        var caseinName = lg === 'uk' ? 'Казеїн (на ніч)' : lg === 'pl' ? 'Kazeina (na noc)' : lg === 'en' ? 'Casein protein' : 'Казеин (на ночь)';
+        var gainerName = lg === 'uk' ? 'Гейнер' : lg === 'pl' ? 'Gainer' : lg === 'en' ? 'Mass gainer' : 'Гейнер';
+        var barName = lg === 'uk' ? 'Протеїновий батончик' : lg === 'pl' ? 'Baton białkowy' : lg === 'en' ? 'Protein bar' : 'Протеиновый батончик';
 
         for (var a = 0; a < pc.iso; a++) {
           protItems.push({
@@ -5870,6 +5928,25 @@ rnd();
           protItems.push({
             nm: wheyName, gr: 30, k: 120, p: 24, f: 2, c: 2,
             eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
+          });
+        }
+        var lastMainSlot = mainSlotsList.at(mainSlotsList.length - 1);
+        for (var cs = 0; cs < pc.casein; cs++) {
+          protItems.push({
+            nm: caseinName, gr: 30, k: 108, p: 24, f: 1, c: 1,
+            eaten: false, mealType: lastMainSlot, _protAuto: true
+          });
+        }
+        for (var gn = 0; gn < pc.gainer; gn++) {
+          protItems.push({
+            nm: gainerName, gr: 100, k: 385, p: 20, f: 3, c: 70,
+            eaten: false, mealType: mainSlotsList.at(gn % mainSlotsList.length), _protAuto: true
+          });
+        }
+        for (var br = 0; br < pc.bar; br++) {
+          protItems.push({
+            nm: barName, gr: 60, k: 220, p: 20, f: 7, c: 19,
+            eaten: false, mealType: slotOrderList.at(br % slotOrderList.length), _protAuto: true
           });
         }
 
