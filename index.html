@@ -5531,125 +5531,24 @@ rnd();
     console.error('moreSimpleVarietyPatch:', e);
   }
 })();
-(function strictNoCookVariant2Patch(){
-  var _prev = window.buildOneDayMenu;
-  if (typeof _prev !== 'function') return;
-
-  var noCookMains = Array.of(
-    { k: 98,  p: 11.2, f: 3.1, c: 6.4,  n: { ru: 'Творог 5% с клубникой и малиной', uk: 'Сир 5% з полуницею та малиною', pl: 'Twaróg 5% z truskawkami i malinami', en: '5% Cottage Cheese with Strawberries & Raspberries', de: 'Quark 5% mit Erdbeeren & Himbeeren' } },
-    { k: 92,  p: 11.8, f: 1.4, c: 7.9,  n: { ru: 'Творог 2% с грушей и чёрной смородиной', uk: 'Сир 2% з грушею і смородиною', pl: 'Twaróg 2% z gruszką i porzeczką', en: '2% Cottage Cheese with Pear & Currants', de: 'Quark 2% mit Birne & Johannisbeeren' } },
-    { k: 138, p: 8.6,  f: 3.2, c: 18.5, n: { ru: 'Бутерброды на ржаном хлебе с творогом и огурцом', uk: 'Бутерброди з житнім хлібом, сиром і огірком', pl: 'Kanapki z chlebem żytnim, twarogiem i ogórkiem', en: 'Rye Bread with Cottage Cheese & Cucumber', de: 'Roggenbrot mit Quark & Gurke' } },
-    { k: 84,  p: 9.8,  f: 3.4, c: 3.5,  n: { ru: 'Творог 5% с кефиром, ежевикой и клубникой', uk: 'Сир 5% з кефіром, ожиною і полуницею', pl: 'Twaróg 5% z kefirem, jeżynami i truskawkami', en: '5% Cottage Cheese with Kefir & Berries', de: 'Quark 5% mit Kefir & Beeren' } },
-    { k: 96,  p: 10.6, f: 3.0, c: 6.8,  n: { ru: 'Творог 5% с яблоком и корицей', uk: 'Сир 5% з яблуком і корицею', pl: 'Twaróg 5% z jabłkiem i cynamonem', en: '5% Cottage Cheese with Apple & Cinnamon', de: 'Quark 5% mit Apfel & Zimt' } },
-    { k: 142, p: 7.5,  f: 3.8, c: 19.2, n: { ru: 'Ржаной хлеб с творогом, помидором и зеленью', uk: 'Житній хліб з сиром, помідором і зеленню', pl: 'Chleb żytni z twarogiem i pomidorem', en: 'Rye Bread with Cottage Cheese & Tomato', de: 'Roggenbrot mit Quark & Tomate' } }
-  );
-
-  var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|суп/i;
-
-  window.buildOneDayMenu = function(vIdx, c, B, dy) {
-    var items = _prev(vIdx, c, B, dy);
-    if (!Array.isArray(items) || !items.length) return items;
-
-        var isVar2 = (Math.abs(Number(vIdx) || 0) % 3) === 2;
-
-    if (!isVar2) return items;
-
-    var lg = (window.G && G.lang) || 'ru';
-    var ak = Number(dy && dy.akcal) || 0;
-    var totC = Math.round(B.baseC + ak);
-    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
-    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
-    var tgC = Math.round(
-      (c.diet === 'lc' || c.diet === 'keto')
-        ? B.nC
-        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
-    );
-
-    var spinShift = Math.floor((Number(window._auSpin) || 0) / 3);
-    var used = {};
-    var changed = false;
-
-    for (var i = 0; i < items.length; i++) {
-      var it = items.at(i);
-      var isSnack = String(it.mealType || '').indexOf('sn') === 0;
-      if (isSnack) continue;
-
-      if (!cookRegex.test(String(it.nm || '')) && !it.recipeId) {
-        used[it.nm] = true;
-        continue;
-      }
-
-      var pick = null;
-      for (var step = 0; step < noCookMains.length; step++) {
-        var cand = noCookMains.at((spinShift + i + step) % noCookMains.length);
-        var title = cand.n[lg] || cand.n.ru;
-        if (!used[title]) {
-          pick = cand;
-          used[title] = true;
-          break;
-        }
-      }
-      if (!pick) pick = noCookMains.at((spinShift + i) % noCookMains.length);
-
-      var targetK = Math.max(220, Number(it.k) || 450);
-      var gr = Math.max(150, Math.min(750, Math.round((targetK / pick.k) * 100)));
-      var mult = gr / 100;
-
-      it.nm = pick.n[lg] || pick.n.ru;
-      it.gr = gr;
-      it.k = Math.round(pick.k * mult);
-      it.p = Math.round(pick.p * mult);
-      it.f = Math.round(pick.f * mult);
-      it.c = Math.round(pick.c * mult);
-      delete it.recipeId;
-      delete it.recipeScale;
-      delete it._eggAddon;
-      changed = true;
-    }
-
-    if (changed) {
-      var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
-      for (var j = 0; j < items.length; j++) {
-        var cur = items.at(j);
-        sumP += Number(cur.p) || 0;
-        sumF += Number(cur.f) || 0;
-        sumC += Number(cur.c) || 0;
-        sumK += Number(cur.k) || 0;
-      }
-      var mains = items.filter(function(x){ return String(x.mealType || '').indexOf('sn') !== 0; });
-      var targets = mains.length ? mains : items;
-      var dP = tgP - sumP, dF = tgF - sumF, dC = tgC - sumC, dK = totC - sumK;
-      for (var t = 0; t < targets.length; t++) {
-        var part = targets.length - t;
-        var aP = Math.round(dP / part);
-        var aF = Math.round(dF / part);
-        var aC = Math.round(dC / part);
-        var aK = Math.round(dK / part);
-        var tg = targets.at(t);
-        tg.p = Math.max(0, tg.p + aP);
-        tg.f = Math.max(0, tg.f + aF);
-        tg.c = Math.max(0, tg.c + aC);
-        tg.k = Math.max(0, tg.k + aK);
-        dP -= aP; dF -= aF; dC -= aC; dK -= aK;
-      }
-    }
-
-    return items;
-  };
-})();
-(function fixVar2AndProteinAutoAdd(){
+(function finalAutoPlanPatch(){
   try {
     var noCookMains = Array.of(
+      { k: 126, p: 13.5, f: 3.1, c: 11.2, n: { ru: 'Тунец консервированный в собственном соку с ржаным хлебом и огурцом', uk: 'Тунець у власному соку з житнім хлібом і огірком', pl: 'Tuńczyk w sosie własnym z chlebem żytnim i ogórkiem', en: 'Canned Tuna in Water with Rye Bread & Cucumber', de: 'Thunfisch im eigenen Saft mit Roggenbrot & Gurke' } },
+      { k: 158, p: 11.4, f: 5.8, c: 15.6, n: { ru: 'Ржаной хлеб с нежирным сыром, помидором и зеленью', uk: 'Житній хліб з нежирним сиром, помідором і зеленню', pl: 'Chleb żytni z lekkim serem żółtym i pomidorem', en: 'Rye Bread with Light Cheese, Tomato & Herbs', de: 'Roggenbrot mit leichtem Käse & Tomate' } },
+      { k: 134, p: 14.2, f: 2.6, c: 13.8, n: { ru: 'Готовая запечённая грудка индейки (нарезка) с гречневыми хлебцами и огурцом', uk: 'Готова грудка індички (нарізка) з гречаними хлібцями і огірком', pl: 'Pieczona pierś z indyka (wędlina) z waflami gryczanymi i ogórkiem', en: 'Ready Sliced Turkey Breast with Buckwheat Crispbread & Cucumber', de: 'Putenbrust-Aufschnitt mit Buchweizen-Knäckebrot & Gurke' } },
+      { k: 109, p: 7.4,  f: 1.2, c: 17.5, n: { ru: 'Консервированная фасоль с помидорами, огурцом и зеленью', uk: 'Консервована квасоля з помідорами, огірком і зеленню', pl: 'Fasola konserwowa z pomidorem, ogórkiem i zieleniną', en: 'Canned Beans Salad with Tomato, Cucumber & Herbs', de: 'Bohnensalat mit Tomate, Gurke & Kräutern' } },
+      { k: 94,  p: 6.8,  f: 2.9, c: 10.4, n: { ru: 'Натуральный греческий йогурт с бананом и малиной', uk: 'Натуральний грецький йогурт з бананом і малиною', pl: 'Jogurt grecki naturalny z bananem i malinami', en: 'Plain Greek Yogurt with Banana & Raspberries', de: 'Griechischer Joghurt mit Banane & Himbeeren' } },
+      { k: 82,  p: 3.1,  f: 2.1, c: 12.6, n: { ru: 'Кефир 2,5% с гречневыми хлебцами и яблоком', uk: 'Кефір 2,5% з гречаними хлібцями і яблуком', pl: 'Kefir 2,5% z waflami gryczanymi i jabłkiem', en: 'Kefir 2.5% with Buckwheat Crispbread & Apple', de: 'Kefir 2,5% mit Buchweizen-Knäckebrot & Apfel' } },
+      { k: 118, p: 8.2,  f: 4.9, c: 10.6, n: { ru: 'Моцарелла лайт с помидорами и ржаным хлебом', uk: 'Моцарела лайт з помідорами і житнім хлібом', pl: 'Mozzarella light z pomidorami i chlebem żytnim', en: 'Light Mozzarella with Tomatoes & Rye Bread', de: 'Mozzarella light mit Tomaten & Roggenbrot' } },
+      { k: 141, p: 13.8, f: 3.4, c: 13.9, n: { ru: 'Филе куриное готовое (нарезка) с помидорами и хлебцами', uk: 'Готове куряче філе (нарізка) з помідорами і хлібцями', pl: 'Gotowa pierś z kurczaka (plastry) z pomidorem i pieczywem chrupkim', en: 'Ready Chicken Breast Slices with Tomato & Crispbread', de: 'Hähnchenbrust-Aufschnitt mit Tomate & Knäckebrot' } },
       { k: 98,  p: 11.2, f: 3.1, c: 6.4,  n: { ru: 'Творог 5% с клубникой и малиной', uk: 'Сир 5% з полуницею та малиною', pl: 'Twaróg 5% z truskawkami i malinami', en: '5% Cottage Cheese with Strawberries & Raspberries', de: 'Quark 5% mit Erdbeeren & Himbeeren' } },
-      { k: 92,  p: 11.8, f: 1.4, c: 7.9,  n: { ru: 'Творог 2% с грушей и чёрной смородиной', uk: 'Сир 2% з грушею і смородиною', pl: 'Twaróg 2% z gruszką i porzeczką', en: '2% Cottage Cheese with Pear & Currants', de: 'Quark 2% mit Birne & Johannisbeeren' } },
-      { k: 138, p: 8.6,  f: 3.2, c: 18.5, n: { ru: 'Бутерброды на ржаном хлебе с творогом и огурцом', uk: 'Бутерброди з житнім хлібом, сиром і огірком', pl: 'Kanapki z chlebem żytnim, twarogiem i ogórkiem', en: 'Rye Bread with Cottage Cheese & Cucumber', de: 'Roggenbrot mit Quark & Gurke' } },
-      { k: 84,  p: 9.8,  f: 3.4, c: 3.5,  n: { ru: 'Творог 5% с кефиром, ежевикой и клубникой', uk: 'Сир 5% з кефіром, ожиною і полуницею', pl: 'Twaróg 5% z kefirem, jeżynami i truskawkami', en: '5% Cottage Cheese with Kefir & Berries', de: 'Quark 5% mit Kefir & Beeren' } },
-      { k: 96,  p: 10.6, f: 3.0, c: 6.8,  n: { ru: 'Творог 5% с яблоком и корицей', uk: 'Сир 5% з яблуком і корицею', pl: 'Twaróg 5% z jabłkiem i cynamonem', en: '5% Cottage Cheese with Apple & Cinnamon', de: 'Quark 5% mit Apfel & Zimt' } },
-      { k: 142, p: 7.5,  f: 3.8, c: 19.2, n: { ru: 'Ржаной хлеб с творогом, помидором и зеленью', uk: 'Житній хліб з сиром, помідором і зеленню', pl: 'Chleb żytni z twarogiem i pomidorem', en: 'Rye Bread with Cottage Cheese & Tomato', de: 'Roggenbrot mit Quark & Tomate' } }
+      { k: 92,  p: 11.8, f: 1.4, c: 7.9,  n: { ru: 'Творог 2% с грушей и чёрной смородиной', uk: 'Сир 2% з грушею і смородиною', pl: 'Twaróg 2% z gruszką i porzeczką', en: '2% Cottage Cheese with Pear & Currants', de: 'Quark 2% mit Birne & Johannisbeeren' } }
     );
     var cookRegex = /сковород|сырник|булгур|туш[ёе]н|вар[ёе]н|запеч|жарен|гриль|омлет|яичниц|каша|овсянк|гречк|рис|макарон|картоф|курин|индейк|говядин|минтай|хек|рыб|креветк|шампиньон|суп/i;
+    var tvorogRegex = /творог|сир 2%|сир 5%|twaróg|cottage|quark/i;
 
-        function detectProfileProtFlags(c) {
+    function detectProfileProtFlags(c) {
       var hasIso = false;
       var hasWhey = false;
 
@@ -5689,9 +5588,7 @@ rnd();
         for (var tk = 0; tk < topKeys.length; tk++) {
           var tKey = topKeys.at(tk);
           if (/autoIso|autoWhey|useWhey/i.test(tKey)) continue;
-          if (/supp|добав|sport|prot|iso|whey/i.test(tKey)) {
-            scanValue(c[tKey]);
-          }
+          if (/supp|добав|sport|prot|iso|whey/i.test(tKey)) scanValue(c[tKey]);
         }
       }
 
@@ -5804,11 +5701,7 @@ rnd();
 
         addCell(
           t.m,
-          Array.of(
-            { val: 2, text: '2' },
-            { val: 3, text: '3' },
-            { val: 4, text: '4' }
-          ),
+          Array.of({ val: 2, text: '2' }, { val: 3, text: '3' }, { val: 4, text: '4' }),
           mains,
           function(v){
             C().autoMains = v;
@@ -5819,12 +5712,7 @@ rnd();
 
         addCell(
           t.s,
-          Array.of(
-            { val: 0, text: '0' },
-            { val: 1, text: '1' },
-            { val: 2, text: '2' },
-            { val: 3, text: '3' }
-          ),
+          Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
           snacks,
           function(v){
             C().autoSnacks = v;
@@ -5836,12 +5724,7 @@ rnd();
         if (pc.hasIso) {
           addCell(
             t.iso,
-            Array.of(
-              { val: 0, text: '0' },
-              { val: 1, text: '1' },
-              { val: 2, text: '2' },
-              { val: 3, text: '3' }
-            ),
+            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
             pc.iso,
             function(v){ C().autoIsoCount = v; refresh(); }
           );
@@ -5850,12 +5733,7 @@ rnd();
         if (pc.hasWhey) {
           addCell(
             t.wh,
-            Array.of(
-              { val: 0, text: '0' },
-              { val: 1, text: '1' },
-              { val: 2, text: '2' },
-              { val: 3, text: '3' }
-            ),
+            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
             pc.whey,
             function(v){
               C().autoWheyCount = v;
@@ -5905,24 +5783,31 @@ rnd();
         if (slotOrder === 1) {
           var shift = Math.floor((Number(window._auSpin) || 0) / 3);
           var used = {};
+          var usedTvorog = false;
           for (var i = 0; i < items.length; i++) {
             var it = items.at(i);
             if (String(it.mealType || '').indexOf('sn') === 0) continue;
-            if (!cookRegex.test(String(it.nm || '')) && !it.recipeId) {
-              used[it.nm] = true;
+            var curNm = String(it.nm || '');
+            var curIsTv = tvorogRegex.test(curNm);
+            if (!cookRegex.test(curNm) && !it.recipeId && !(usedTvorog && curIsTv) && !used[curNm]) {
+              used[curNm] = true;
+              if (curIsTv) usedTvorog = true;
               continue;
             }
             var pick = null;
             for (var st = 0; st < noCookMains.length; st++) {
-              var cand = noCookMains.at((shift + i + st) % noCookMains.length);
+              var cand = noCookMains.at((shift + i * 2 + st) % noCookMains.length);
               var title = cand.n[lg] || cand.n.ru;
+              var candIsTv = tvorogRegex.test(title);
+              if (usedTvorog && candIsTv) continue;
               if (!used[title]) {
                 pick = cand;
                 used[title] = true;
+                if (candIsTv) usedTvorog = true;
                 break;
               }
             }
-            if (!pick) pick = noCookMains.at((shift + i) % noCookMains.length);
+            if (!pick) pick = noCookMains.at((shift + i) % (noCookMains.length - 2));
             var targetK = Math.max(220, Number(it.k) || 450);
             var gr = Math.max(150, Math.min(750, Math.round((targetK / pick.k) * 100)));
             var mult = gr / 100;
@@ -5956,26 +5841,19 @@ rnd();
 
         for (var a = 0; a < pc.iso; a++) {
           protItems.push({
-            nm: isoName,
-            gr: 30, k: 111, p: 26, f: 0, c: 1,
-            eaten: false,
-            mealType: slotOrderList.at(protItems.length % slotOrderList.length),
-            _protAuto: true
+            nm: isoName, gr: 30, k: 111, p: 26, f: 0, c: 1,
+            eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
           });
         }
         for (var b = 0; b < pc.whey; b++) {
           protItems.push({
-            nm: wheyName,
-            gr: 30, k: 120, p: 24, f: 2, c: 2,
-            eaten: false,
-            mealType: slotOrderList.at(protItems.length % slotOrderList.length),
-            _protAuto: true
+            nm: wheyName, gr: 30, k: 120, p: 24, f: 2, c: 2,
+            eaten: false, mealType: slotOrderList.at(protItems.length % slotOrderList.length), _protAuto: true
           });
         }
 
         var protK = 0;
         for (var pk = 0; pk < protItems.length; pk++) protK += protItems.at(pk).k;
-
         var foodK = 0;
         for (var fk = 0; fk < items.length; fk++) foodK += Number(items.at(fk).k) || 0;
         var remK = Math.max(120, totC - protK);
@@ -6004,7 +5882,6 @@ rnd();
           sumC += Number(cur.c) || 0;
           sumK += Number(cur.k) || 0;
         }
-
         var adjustTargets = items.filter(function(x){
           return String(x.mealType || '').indexOf('sn') !== 0;
         });
@@ -6012,25 +5889,19 @@ rnd();
         var dP = tgP - sumP, dF = tgF - sumF, dC = tgC - sumC, dK = totC - sumK;
         for (var idx = 0; idx < adjustTargets.length; idx++) {
           var part = adjustTargets.length - idx;
-          var aP = Math.round(dP / part);
-          var aF = Math.round(dF / part);
-          var aC = Math.round(dC / part);
-          var aK = Math.round(dK / part);
+          var aP = Math.round(dP / part), aF = Math.round(dF / part), aC = Math.round(dC / part), aK = Math.round(dK / part);
           var tg = adjustTargets.at(idx);
           tg.p = Math.max(0, tg.p + aP);
           tg.f = Math.max(0, tg.f + aF);
           tg.c = Math.max(0, tg.c + aC);
           tg.k = Math.max(0, tg.k + aK);
-          dP -= aP;
-          dF -= aF;
-          dC -= aC;
-          dK -= aK;
+          dP -= aP; dF -= aF; dC -= aC; dK -= aK;
         }
         return allOut;
       };
     }
   } catch (e) {
-    console.error('fixVar2AndProteinAutoAdd:', e);
+    console.error('finalAutoPlanPatch:', e);
   }
 })();
 </script>
