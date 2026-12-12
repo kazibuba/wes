@@ -729,7 +729,8 @@ input[type=number],input[type=text],input[type=email],input[type=password],input
 </div>
 <div class="fld"><label id="mgr">Масса / Объём (г / мл)</label><input type="number" id="igr" value="100" oninput="calc()">
 <div class="gchips" id="gchips"><button type="button" class="gchip" onclick="setGr(50)">50</button><button type="button" class="gchip act" onclick="setGr(100)">100</button><button type="button" class="gchip" onclick="setGr(150)">150</button><button type="button" class="gchip" onclick="setGr(200)">200</button><button type="button" class="gchip" onclick="setGr(300)">300</button></div>
-<div class="warn hide" id="kcal_warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span id="lkcalw"></span><button type="button" class="btn" style="flex:0 0 auto;padding:5px 9px;font-size:11px;border-radius:8px;background:var(--org)" onclick="setGr(30)">30 г</button></div>
+<div class="warn hide" id="kcal_warn" style="justify-content:space-between;align-items:center;gap:8px"><span id="lkcalw"></span><button type="button" class="btn" style="flex:0 0 auto;padding:5px 9px;font-size:11px;border-radius:8px;background:var(--org)" onclick="setGr(30)">30 г</button></div>
+
 </div>
 </div>
 <div id="newbox" class="hide">
@@ -3239,6 +3240,346 @@ rnd=function(){
   document.getElementById('vp').innerText=Math.round(eP)+' / '+tg.nP+' '+L.g;
   document.getElementById('vf').innerText=Math.round(eF)+' / '+tg.nF+' '+L.g;
   document.getElementById('vca').innerText=Math.round(eC)+' / '+tg.nC+' '+L.g;
+  var dw=document.getElementById('diet_warn');
+  if(dw){
+    var wt=c.diet==='keto'?P.warnKeto:(c.diet==='vgn'?P.warnVgn:'');
+    dw.innerText=wt;dw.classList.toggle('hide',!wt);
+  }
+  var fc=document.getElementById('bfcards');
+  if(fc&&c.bfMode==='fig'){
+    fc.innerHTML='';
+    (FIG_PRESETS[c.gender]||FIG_PRESETS.male).forEach(function(p){
+      var bt=document.createElement('button');bt.type='button';
+      bt.className='bfbtn'+(Math.abs(bf-p.bf)<1?' act':'');
+      bt.innerText=p.lb;
+      bt.onclick=function(){c.figBf=p.bf;hasUnsaved=true;save();rnd();};
+      fc.appendChild(bt);
+    });
+  }
+  var vp=document.getElementById('bfvis_pro');
+  if(vp)vp.innerHTML=bodySvg(c.gender,bf)+'<div class="bfcap">'+P.bfEval(bf)+'</div>';
+  var cb=document.getElementById('ph_cmp_box');
+  if(cb&&_phCmp&&c.photos.length>=2){
+    cb.innerHTML='';
+    var f=c.photos[0],l=c.photos[c.photos.length-1];
+    var imgs=document.createElement('div');imgs.className='cmp-imgs';
+    var im1=document.createElement('img');im1.src=f.src;
+    var im2=document.createElement('img');im2.src=l.src;
+    imgs.appendChild(im1);imgs.appendChild(im2);
+    var cap=document.createElement('div');cap.className='sub';cap.style.textAlign='center';cap.style.margin='6px 0 0';
+    var b=document.createElement('b');b.innerText=f.w+' кг → '+l.w+' кг';
+    cap.appendChild(b);cb.appendChild(imgs);cb.appendChild(cap);
+  }
+  var lw=document.getElementById('lwaist'),ln=document.getElementById('lnavel');
+  if(lw)lw.style.fontWeight=c.gender==='female'?'800':'600';
+  if(ln)ln.style.fontWeight=c.gender==='male'?'800':'600';
+};
+
+function ruPlural(n,f1,f2,f5){
+  var a=Math.abs(Math.round(n))%100,b=a%10;
+  if(a>10&&a<20)return f5;
+  if(b>1&&b<5)return f2;
+  if(b===1)return f1;
+  return f5;
+}
+
+getBase=function(c){
+  var bf=getBF(c),lbm=r1(c.weight*(1-bf/100));
+  var bmr=10*c.weight+6.25*c.height-5*c.age+(c.gender==='male'?5:-161);
+  var tdee=bmr*Number(c.act),diffKg=c.tweight-c.weight;
+  var goalType=Math.abs(diffKg)<0.3?'maint':(diffKg<0?'lose':'gain');
+  var dailyDelta=goalType==='maint'?0:Math.round((diffKg*7700)/(Math.max(2,c.weeks)*7));
+  var minCal=c.gender==='male'?1400:1200;
+  var baseC=Math.max(minCal,Math.round(tdee+dailyDelta+(Number(c.calAdj)||0)));
+  var dt=c.diet||'std',nP=Math.round(lbm*(goalType==='gain'?2.1:2.0)),nF=Math.round(lbm*1.0),nC=0;
+  if(dt==='hp'){
+    nP=Math.round(lbm*2.3);
+    nF=Math.round(lbm*0.9);
+  }else if(dt==='lc'||dt==='keto'){
+    nC=dt==='keto'?35:90;
+    nP=Math.round(lbm*(dt==='keto'?1.8:2.1));
+    var minF=dt==='keto'?45:35;
+    if(nP*4+minF*9+nC*4>baseC){
+      nP=Math.max(Math.round(lbm*1.2),Math.floor((baseC-minF*9-nC*4)/4));
+    }
+    nF=Math.max(minF,Math.round((baseC-nP*4-nC*4)/9));
+    var lcFloor=nP*4+nF*9+nC*4;
+    if(lcFloor>baseC)baseC=lcFloor;
+  }else if(dt==='lf'){
+    nP=Math.round(lbm*2.0);
+    nF=Math.max(30,Math.round(lbm*0.65));
+  }
+  if(dt!=='lc'&&dt!=='keto'){
+    if(nP*4+nF*9>baseC){
+      var scale=baseC/Math.max(1,nP*4+nF*9);
+      nP=Math.max(40,Math.round(nP*scale));
+      nF=Math.max(30,Math.floor((baseC-nP*4)/9));
+    }
+    nC=Math.round(Math.max(0,baseC-nP*4-nF*9)/4);
+    var stdSum=nP*4+nF*9+nC*4;
+    if(stdSum>baseC)baseC=stdSum;
+  }
+  return{baseC:baseC,nP:nP,nF:nF,nC:nC,nW:Math.round(35*c.weight),bf:bf,lbm:lbm,goalType:goalType,dailyDelta:dailyDelta};
+};
+
+getDayTargets=function(c,dy){
+  var B=getBase(c),ak=(dy&&dy.akcal)||0,totC=B.baseC+ak;
+  var isLC=(c.diet==='lc'||c.diet==='keto');
+  var nP=B.nP+Math.round((ak*0.18)/4);
+  if(isLC){
+    var nC=B.nC,minF=c.diet==='keto'?45:35;
+    var fatCap=Math.max(60,Math.round(B.lbm*2.2));
+    var rawF=Math.round((totC-nP*4-nC*4)/9);
+    var nF=Math.min(fatCap,Math.max(minF,rawF));
+    if(rawF>fatCap){
+      nP=Math.max(nP,Math.round((totC-nF*9-nC*4)/4));
+    }else if(rawF<minF){
+      nP=Math.max(Math.round(B.lbm*1.2),Math.floor((totC-nF*9-nC*4)/4));
+    }
+    totC=Math.max(totC,nP*4+nF*9+nC*4);
+    return{B:B,totC:totC,nP:nP,nF:nF,nC:nC};
+  }
+  var nFstd=B.nF+Math.round((ak*0.22)/9);
+  var nCstd=Math.round(Math.max(0,totC-nP*4-nFstd*9)/4);
+  return{B:B,totC:totC,nP:nP,nF:nFstd,nC:nCstd};
+};
+
+calcRec100=function(){
+  var totRaw=0,totCook=0,tK=0,tP=0,tF=0,tC=0;
+  _recIngs.forEach(function(x){
+    var it=byId(x.id);if(!it)return;
+    var m=x.gr/100;
+    var ratio=(it.cook&&Number(it.r)>0)?Number(it.r):1;
+    totRaw+=x.gr;
+    totCook+=x.gr*ratio;
+    tK+=it.k*m;tP+=it.p*m;tF+=it.f*m;tC+=it.c*m;
+  });
+  var outG=totCook>0?totCook:totRaw;
+  var k100=outG>0?Math.round(tK/outG*100):0;
+  var p100=outG>0?r1(tP/outG*100):0;
+  var f100=outG>0?r1(tF/outG*100):0;
+  var c100=outG>0?r1(tC/outG*100):0;
+  var v=document.getElementById('vrec100');
+  if(v)v.innerText=k100+' ккал ('+p100+'/'+f100+'/'+c100+')';
+  var nm=(document.getElementById('mnm')&&document.getElementById('mnm').value.trim())||'Своё блюдо';
+  cur={id:'cust_tmp',isNew:true,cat:document.getElementById('scat').value||'gr',k100:k100,p100:p100,f100:f100,c100:c100,n:{ru:nm,uk:nm,pl:nm,en:nm,de:nm},nm:nm,gr:Math.round(outG),k:Math.round(tK),p:r1(tP),f:r1(tF),c:r1(tC)};
+  updFootSum();
+};
+
+buildOneDayMenu=function(vIdx,c,dy,dayOffset){
+  resetPickCtx(vIdx,c,dayOffset);
+  var tg=getDayTargets(c,dy),isLC=(c.diet==='keto'||c.diet==='lc');
+  var side=pickCompat(isLC?['v13','sw6','d6']:['g5','g6','b2','b8'],c);
+  var slots=[
+    {meal:'br',it:side,gr:isLC?80:(side.cat==='bk'?80:75)},
+    {meal:'br',it:pickCompat(['d1','d6','d4','d9'],c),gr:130},
+    {meal:'lu',it:pickCompat(['m1','m5','m7','s1','s4','p1'],c),gr:150},
+    {meal:'lu',it:pickCompat(isLC?['v5','v3','v4']:['g1','g2','g4','g7','g11'],c),gr:isLC?160:80},
+    {meal:'di',it:pickCompat(['s4','s1','m5','m1','d6','p1'],c),gr:140},
+    {meal:'di',it:pickCompat(['v3','v4','v5'],c),gr:150},
+    {meal:'sn',it:pickCompat(isLC?['sw6','v13']:['f1','f2','b8'],c),gr:isLC?25:120},
+    {meal:'di',it:pickCompat(['sc1'],c),gr:10}
+  ];
+  if(c.useSupp&&c.supps){
+    var pickSupp=['sp3','sp1','sp2','sp4','sp5'].find(function(id){return c.supps[id]&&isItemCompat(byId(id),c);});
+    var sIt=pickSupp?byId(pickSupp):null;
+    if(sIt)slots.push({meal:'as',it:sIt,gr:pickSupp==='sp5'?60:30});
+  }
+  var baseK=slots.reduce(function(s,x){return s+x.it.k*(x.gr/100);},0)||1;
+  var factor=Math.max(0.55,Math.min(1.65,tg.totC/baseK));
+  var built=slots.map(function(s){
+    var maxGr=s.it.cat==='sc'?25:(s.it.cat==='sw'?60:400);
+    var gr=Math.min(maxGr,Math.max(5,Math.round((s.gr*factor)/5)*5)),m=gr/100;
+    return{
+      n:JSON.parse(JSON.stringify(s.it.n)),
+      nm:prodTitle(s.it),
+      gr:gr,
+      k:Math.round(s.it.k*m),
+      p:r1(s.it.p*m),
+      f:r1(s.it.f*m),
+      c:r1(s.it.c*m),
+      eaten:false,
+      mealType:s.meal,
+      _it:s.it,
+      _max:maxGr
+    };
+  });
+  var sumK=built.reduce(function(s,x){return s+x.k;},0);
+  var sumC=built.reduce(function(s,x){return s+x.c;},0);
+  var deltaK=tg.totC-sumK;
+  if(Math.abs(deltaK)>=15){
+    var anchor=built.find(function(x){
+      return x._it.cat!=='sc'&&x._it.cat!=='sw'&&(!isLC||x._it.c<=5);
+    })||built[0];
+    if(anchor&&anchor._it&&anchor._it.k>0){
+      var stepGr=Math.round((anchor.gr+(deltaK/anchor._it.k)*100)/5)*5;
+      var nextGr=Math.min(anchor._max,Math.max(5,stepGr)),am=nextGr/100;
+      if(!isLC||(sumC-anchor.c+anchor._it.c*am)<=tg.nC+2){
+        anchor.gr=nextGr;
+        anchor.k=Math.round(anchor._it.k*am);
+        anchor.p=r1(anchor._it.p*am);
+        anchor.f=r1(anchor._it.f*am);
+        anchor.c=r1(anchor._it.c*am);
+      }
+    }
+  }
+  return built.map(function(x){delete x._it;delete x._max;return x;});
+};
+
+function updateAutoAdjCard(c,B){
+  var card=document.getElementById('autoadj_card'),txt=document.getElementById('ladjtxt');
+  if(!card||!txt)return;
+  if(!Array.isArray(c.wLog)||c.wLog.length<7||B.goalType==='maint'){
+    _adjDelta=0;
+    card.classList.add('hide');
+    return;
+  }
+  var prev=c.wLog.slice(-14,-7);
+  var refW=prev.length?(prev.reduce(function(s,x){return s+x.w;},0)/prev.length):c.sweight;
+  var curAvg=c.wLog.slice(-7).reduce(function(s,x){return s+x.w;},0)/7;
+  var actualKgWk=curAvg-refW;
+  var targetKgWk=(B.dailyDelta*7)/7700;
+  var gap=actualKgWk-targetKgWk;
+  _adjDelta=Math.abs(gap)>=0.25?Math.max(-250,Math.min(250,Math.round((-gap*1100)/50)*50)):0;
+  if(_adjDelta===0){
+    card.classList.add('hide');
+    return;
+  }
+  txt.innerText=(_adjDelta>0?'+':'')+_adjDelta+' ккал/день ('+r1(actualKgWk)+' → '+r1(targetKgWk)+' кг/нед)';
+  card.classList.remove('hide');
+}
+
+endDay=function(){
+  var c=C(),d=D();
+  var leftover=d.items.filter(function(x){return !x.eaten;});
+  d.items=[];
+  d.water=0;d.steps=0;d.wmin=0;d.akcal=0;d.isActivityConfirmed=false;
+  if(c.day<6){
+    c.day++;
+  }else if(c.weekIdx<3){
+    c.weekIdx++;
+    c.day=0;
+  }else{
+    c.month.shift();
+    c.month.push(mkWeek());
+    c.weekIdx=3;
+    c.day=0;
+  }
+  if(leftover.length){
+    var nextDay=D();
+    nextDay.items=leftover.concat(nextDay.items);
+  }
+  save();rnd();showToast('✓');
+};
+
+copyShopList=function(){
+  var L=T[G.lang]||T.ru,c=C(),agg={};
+  Object.keys(shopSelWks).forEach(function(w){
+    if(!shopSelWks[w])return;
+    Object.keys(shopSelDays).forEach(function(d){
+      if(!shopSelDays[d])return;
+      c.month[w][d].items.forEach(function(it){
+        var t=prodTitle(it),k=t.toLowerCase();
+        if(!agg[k])agg[k]={n:t,gr:0};
+        agg[k].gr+=it.gr;
+      });
+    });
+  });
+  var keys=Object.keys(agg);
+  if(!keys.length){showToast('Список покупок пуст');return;}
+  var txt=keys.map(function(k){return '• '+agg[k].n+': '+agg[k].gr+' '+L.g;}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(function(){});
+  showToast('✓');
+};
+
+importBackupJSON=function(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var d=JSON.parse(rd.result);
+      if(!d||!Array.isArray(d.clients)||!d.clients.length)return;
+      d.lang=['ru','uk','pl','en','de'].indexOf(d.lang)!==-1?d.lang:'ru';
+      d.theme=d.theme==='light'?'light':'dark';
+      d.curTab=['today','plan','prog','prof'].indexOf(d.curTab)!==-1?d.curTab:'today';
+      d.customDB=Array.isArray(d.customDB)?d.customDB:[];
+      d.notif=d.notif&&typeof d.notif==='object'?d.notif:{wtr:false,wtrInt:120,wtrFrom:'09:00',wtrTo:'21:00',meal:false,mealTime:'20:30'};
+      if(!d.clients.some(function(cl){return cl&&cl.id===d.curId;}))d.curId=d.clients[0].id;
+      G=d;
+      save();rnd();showToast('✓');
+    }catch(e){}
+  };
+  rd.readAsText(f);
+};
+
+function renderMealChips(){
+  var L=T[G.lang]||T.ru,mc=document.getElementById('mealchips');
+  if(!mc)return;
+  mc.innerHTML='';
+  Object.keys(L.meals).forEach(function(k){
+    var b=document.createElement('button');b.type='button';
+    b.className='chip'+(curMeal===k?' act':'');
+    b.innerText=L.meals[k];
+    b.onclick=function(){
+      curMeal=k;
+      renderMealChips();
+      renderModalSess();
+    };
+    mc.appendChild(b);
+  });
+}
+
+openM=function(m){
+  var L=T[G.lang]||T.ru,c=C(),mod=document.getElementById('mod');
+  var alreadyOpen=Boolean(mod&&mod.classList.contains('show'));
+  if(m)curMeal=m;
+  if(!alreadyOpen){_lastProdId=null;resetModalToDB();}
+  renderMealChips();
+  if(!alreadyOpen){
+    var sm=document.getElementById('smday');sm.innerHTML='';
+    L.days.forEach(function(dn,i){
+      var o=document.createElement('option');o.value=i;o.innerText=dn;
+      if(i===c.day)o.selected=true;
+      sm.appendChild(o);
+    });
+    var sc=document.getElementById('scat');sc.innerHTML='';
+    Object.keys(L.cats).forEach(function(k){
+      var o=document.createElement('option');o.value=k;o.innerText=L.cats[k];
+      sc.appendChild(o);
+    });
+    mod.classList.add('show');
+    chCat();
+  }else{
+    renderModalSess();
+  }
+};
+
+rnd=function(){
+  syncLangPack();
+  _baseRnd();
+  renderAllExtras();
+  renderFullProfileExtras();
+  applyExtraI18n();
+  renderLangPills();
+  syncProfileControls();
+  var P=FULL_I18N[G.lang]||FULL_I18N.ru,L=T[G.lang]||T.ru;
+  var c=C(),dy=D(),tg=getDayTargets(c,dy),B=tg.B,bf=getBF(c);
+  var emp=document.getElementById('today_empty_box');
+  if(emp)emp.classList.toggle('hide',dy.items.length>0);
+  var eP=0,eF=0,eC=0,pK=0;
+  dy.items.forEach(function(it){
+    pK+=it.k;
+    if(it.eaten){eP+=it.p;eF+=it.f;eC+=it.c;}
+  });
+  var remK=tg.totC-pK;
+  var vpEl=document.getElementById('vplnd');
+  if(vpEl)vpEl.innerText=pK+' '+L.kc+' ('+(remK>=0?'осталось: '+remK:'перебор: '+Math.abs(remK))+' '+L.kc+')';
+  document.getElementById('vp').innerText=r1(eP)+' / '+tg.nP+' '+L.g;
+  document.getElementById('vf').innerText=r1(eF)+' / '+tg.nF+' '+L.g;
+  document.getElementById('vca').innerText=r1(eC)+' / '+tg.nC+' '+L.g;
+  var kw=document.getElementById('kcal_warn');
+  if(kw&&!kw.classList.contains('hide'))kw.style.display='flex';
+  updateAutoAdjCard(c,B);
   var dw=document.getElementById('diet_warn');
   if(dw){
     var wt=c.diet==='keto'?P.warnKeto:(c.diet==='vgn'?P.warnVgn:'');
