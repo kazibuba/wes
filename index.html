@@ -5610,14 +5610,14 @@ rnd();
       return { hasIso: hasIso, hasWhey: hasWhey, hasVegan: hasVegan };
     }
 
-    function getProtCounts(c) {
+       function getProtCounts(c) {
       var fl = detectProfileProtFlags(c);
       var iso = fl.hasIso
         ? ((c && typeof c.autoIsoCount === 'number') ? c.autoIsoCount : 1)
         : 0;
-      var whey = (c && typeof c.autoWheyCount === 'number')
-        ? c.autoWheyCount
-        : (fl.hasWhey ? 1 : 0);
+      var whey = fl.hasWhey
+        ? ((c && typeof c.autoWheyCount === 'number') ? c.autoWheyCount : 1)
+        : 0;
       var vegan = fl.hasVegan
         ? ((c && typeof c.autoVeganCount === 'number') ? c.autoVeganCount : 1)
         : 0;
@@ -5732,16 +5732,18 @@ rnd();
           }
         );
 
-        addCell(
-          t.wh,
-          Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
-          pc.whey,
-          function(v){
-            C().autoWheyCount = v;
-            C().useWheyProtein = v > 0;
-            refresh();
-          }
-        );
+        if (pc.hasWhey) {
+          addCell(
+            t.wh,
+            Array.of({ val: 0, text: '0' }, { val: 1, text: '1' }, { val: 2, text: '2' }, { val: 3, text: '3' }),
+            pc.whey,
+            function(v){
+              C().autoWheyCount = v;
+              C().useWheyProtein = v > 0;
+              refresh();
+            }
+          );
+        }
 
         if (pc.hasIso) {
           addCell(
