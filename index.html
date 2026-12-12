@@ -5390,9 +5390,151 @@ rnd();
     return items;
   };
 })();
+(function moreSimpleVarietyPatch(){
+  try {
+    var extraRecipes = Array.of(
+      {
+        id: 'r_sv_1', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍳 Омлет из яиц с помидорами и зелёным луком', uk: '🍳 Омлет з яйцями та помідорами', pl: '🍳 Omlet z pomidorami i szczypiorkiem', en: '🍳 Egg Omelet with Tomatoes', de: '🍳 Omelett mit Tomaten' },
+        ings: Array.of({ id: 'd1', gr: 165 }, { id: 'v4', gr: 120 }, { id: 'b3', gr: 40 }),
+        prep: { ru: '1. Взбейте яйца с солью и вылейте на разогретую сковороду. 2. Добавьте нарезанный помидор и готовьте 4–5 мин под крышкой.', en: '1. Whisk eggs with salt. 2. Add diced tomato and cook covered for 4–5 min.' }
+      },
+      {
+        id: 'r_sv_2', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥣 Овсянка с бананом и малиной', uk: '🥣 Вівсянка з бананом і малиною', pl: '🥣 Owsianka z bananem i malinami', en: '🥣 Oatmeal with Banana & Raspberries', de: '🥣 Haferbrei mit Banane & Himbeeren' },
+        ings: Array.of({ id: 'g5', gr: 65 }, { id: 'f1', gr: 100 }, { id: 'f9', gr: 60 }),
+        prep: { ru: '1. Сварите овсянку на воде (5–7 мин). 2. Добавьте кружочки банана и малину.', en: '1. Simmer oats in water for 5–7 min. 2. Top with banana slices and raspberries.' }
+      },
+      {
+        id: 'r_sv_3', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥣 Творог 5% с яблоком и корицей', uk: '🥣 Сир 5% з яблуком і корицею', pl: '🥣 Twaróg 5% z jabłkiem i cynamonem', en: '🥣 Cottage Cheese with Apple & Cinnamon', de: '🥣 Quark mit Apfel & Zimt' },
+        ings: Array.of({ id: 'd6', gr: 180 }, { id: 'f2', gr: 130 }),
+        prep: { ru: '1. Нарежьте яблоко кубиками. 2. Смешайте с творогом и посыпьте щепоткой корицы.', en: '1. Dice the apple. 2. Mix with cottage cheese and cinnamon.' }
+      },
+      {
+        id: 'r_sv_4', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥣 Гречка на молоке или воде с варёным яйцом', uk: '🥣 Гречка з вареним яйцем', pl: '🥣 Kasza gryczana z jajkiem na twardo', en: '🥣 Buckwheat with Boiled Eggs', de: '🥣 Buchweizen mit gekochten Eiern' },
+        ings: Array.of({ id: 'g1', gr: 70 }, { id: 'd1', gr: 110 }, { id: 'v3', gr: 100 }),
+        prep: { ru: '1. Отварите гречку (15 мин) и яйца (8–9 мин). 2. Подавайте со свежим огурцом.', en: '1. Boil buckwheat and eggs. 2. Serve with fresh cucumber.' }
+      },
+      {
+        id: 'r_sv_5', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥪 Бутерброды на ржаном хлебе с творогом, огурцом и яйцом', uk: '🥪 Бутерброди з житнім хлібом, сиром, огірком і яйцем', pl: '🥪 Kanapki z chlebem żytnim, twarogiem, ogórkiem i jajkiem', en: '🥪 Rye Bread with Cottage Cheese, Cucumber & Egg', de: '🥪 Roggenbrot mit Quark, Gurke & Ei' },
+        ings: Array.of({ id: 'b3', gr: 70 }, { id: 'd6', gr: 100 }, { id: 'd1', gr: 110 }, { id: 'v3', gr: 80 }),
+        prep: { ru: '1. Намажьте творог на хлеб. 2. Сверху выложите ломтики огурца и варёного яйца.', en: '1. Spread cottage cheese on bread. 2. Top with sliced cucumber and boiled egg.' }
+      },
+      {
+        id: 'r_sv_6', meal: 'br', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥣 Творог 2% с грушей и чёрной смородиной', uk: '🥣 Сир 2% з грушею і смородиною', pl: '🥣 Twaróg 2% z gruszką i porzeczką', en: '🥣 2% Cottage Cheese with Pear & Currants', de: '🥣 Quark 2% mit Birne & Johannisbeeren' },
+        ings: Array.of({ id: 'd5', gr: 190 }, { id: 'f3', gr: 120 }, { id: 'f21', gr: 60 }),
+        prep: { ru: '1. Нарежьте грушу кусочками. 2. Перемешайте с творогом и ягодами смородины.', en: '1. Dice the pear. 2. Combine with cottage cheese and currants.' }
+      },
+      {
+        id: 'r_sv_7', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥔 Варёный картофель с куриной грудкой и огурцом', uk: '🥔 Варена картопля з курячою грудкою та огірком', pl: '🥔 Ziemniaki gotowane z piersią kurczaka i ogórkiem', en: '🥔 Boiled Potatoes with Chicken Breast & Cucumber', de: '🥔 Salzkartoffeln mit Hähnchenbrust & Gurke' },
+        ings: Array.of({ id: 'v1', gr: 220 }, { id: 'm1', gr: 150 }, { id: 'v3', gr: 120 }),
+        prep: { ru: '1. Отварите картофель до мягкости. 2. Потушите или отварите куриное филе (18 мин), подавайте с огурцом.', en: '1. Boil potatoes. 2. Simmer or pan-cook chicken breast and serve with cucumber.' }
+      },
+      {
+        id: 'r_sv_8', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍝 Макароны с тушёной курицей и помидорами', uk: '🍝 Макарони з тушкованою куркою і помідорами', pl: '🍝 Makaron z duszonym kurczakiem i pomidorami', en: '🍝 Pasta with Stewed Chicken & Tomatoes', de: '🍝 Nudeln mit geschmortem Hähnchen & Tomaten' },
+        ings: Array.of({ id: 'g4', gr: 75 }, { id: 'm1', gr: 150 }, { id: 'v4', gr: 140 }),
+        prep: { ru: '1. Отварите макароны. 2. Потушите кусочки курицы с нарезанными помидорами 12–15 мин и смешайте.', en: '1. Boil pasta. 2. Stew diced chicken with tomatoes for 12–15 min and combine.' }
+      },
+      {
+        id: 'r_sv_9', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍚 Рис с филе индейки и салатом из огурцов и помидоров', uk: '🍚 Рис з філе індички та салатом з огірків і помідорів', pl: '🍚 Ryż z indykiem i sałatką z ogórka i pomidora', en: '🍚 Rice with Turkey Fillet & Cucumber-Tomato Salad', de: '🍚 Reis mit Putenfilet & Gurken-Tomaten-Salat' },
+        ings: Array.of({ id: 'g2', gr: 80 }, { id: 'm2', gr: 150 }, { id: 'v3', gr: 90 }, { id: 'v4', gr: 90 }),
+        prep: { ru: '1. Отварите рис (15–18 мин). 2. Обжарьте или потушите филе индейки кусочками, подавайте с салатом.', en: '1. Boil rice. 2. Cook diced turkey fillet and serve with fresh salad.' }
+      },
+      {
+        id: 'r_sv_10', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍲 Гречка с тушёной говядиной и варёной свёклой', uk: '🍲 Гречка з тушкованою яловичиною і буряком', pl: '🍲 Kasza gryczana z duszoną wołowiną i burakiem', en: '🍲 Buckwheat with Stewed Beef & Beetroot', de: '🍲 Buchweizen mit geschmortem Rindfleisch & Roter Bete' },
+        ings: Array.of({ id: 'g1', gr: 80 }, { id: 'm5', gr: 140 }, { id: 'v31', gr: 120 }),
+        prep: { ru: '1. Отварите гречку. 2. Потушите нежирную говядину с водой и солью до мягкости, подавайте со свёклой.', en: '1. Boil buckwheat. 2. Braise lean beef in water until tender and serve with beetroot.' }
+      },
+      {
+        id: 'r_sv_11', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍲 Тушёная капуста с морковью и куриным филе', uk: '🍲 Тушкована капуста з морквою і курячим філе', pl: '🍲 Duszona kapusta z marchewką i kurczakiem', en: '🍲 Braised Cabbage with Carrot & Chicken', de: '🍲 Geschmorter Kohl mit Karotte & Hähnchen' },
+        ings: Array.of({ id: 'v30', gr: 250 }, { id: 'v29', gr: 80 }, { id: 'm1', gr: 170 }, { id: 'v1', gr: 120 }),
+        prep: { ru: '1. Нашинкуйте капусту и натрите морковь. 2. Тушите под крышкой с кусочками курицы и картофеля 25 мин.', en: '1. Shred cabbage and grate carrot. 2. Braise covered with chicken and potato for 25 min.' }
+      },
+      {
+        id: 'r_sv_12', meal: 'lu', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🐟 Запечённый хек или минтай с рисом и морковью', uk: '🐟 Запечений хек або мінтай з рисом і морквою', pl: '🐟 Pieczony mintaj z ryżem i marchewką', en: '🐟 Baked Pollock with Rice & Carrot', de: '🐟 Gebackener Seelachs mit Reis & Karotte' },
+        ings: Array.of({ id: 's5', gr: 170 }, { id: 'g2', gr: 75 }, { id: 'v29', gr: 100 }),
+        prep: { ru: '1. Отварите рис. 2. Запеките или потушите филе рыбы с тёртой морковью 15–18 мин.', en: '1. Boil rice. 2. Bake or steam fish fillet with grated carrot for 15–18 min.' }
+      },
+      {
+        id: 'r_sv_13', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍳 Яичница на сухой сковороде с кабачком и помидорами', uk: '🍳 Яєчня з кабачком і помідорами', pl: '🍳 Jajka sadzone z cukinią i pomidorami', en: '🍳 Pan Eggs with Zucchini & Tomatoes', de: '🍳 Pfanneneier mit Zucchini & Tomaten' },
+        ings: Array.of({ id: 'd1', gr: 165 }, { id: 'v28', gr: 180 }, { id: 'v4', gr: 120 }),
+        prep: { ru: '1. Потушите кружочки кабачка и помидора 5–6 мин. 2. Разбейте сверху яйца и доведите под крышкой.', en: '1. Cook sliced zucchini and tomato for 5–6 min. 2. Crack eggs on top and cover until set.' }
+      },
+      {
+        id: 'r_sv_14', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍗 Куриная грудка с тушёным кабачком и капустным салатом', uk: '🍗 Куряча грудка з тушкованим кабачком і капустою', pl: '🍗 Pierś kurczaka z cukinią i surówką z kapusty', en: '🍗 Chicken Breast with Zucchini & Cabbage Slaw', de: '🍗 Hähnchenbrust mit Zucchini & Krautsalat' },
+        ings: Array.of({ id: 'm1', gr: 170 }, { id: 'v28', gr: 200 }, { id: 'v30', gr: 120 }),
+        prep: { ru: '1. Потушите нарезанное филе с кабачком 15 мин. 2. Подавайте со свежей нашинкованной капустой.', en: '1. Stew diced chicken and zucchini for 15 min. 2. Serve with shredded cabbage.' }
+      },
+      {
+        id: 'r_sv_15', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🐟 Филе минтая с салатом из огурцов, помидоров и хлебом', uk: '🐟 Філе мінтая з салатом з огірків, помідорів і хлібом', pl: '🐟 Filet z mintaja z sałatką i chlebem żytnim', en: '🐟 Pollock Fillet with Salad & Rye Bread', de: '🐟 Seelachsfilet mit Salat & Roggenbrot' },
+        ings: Array.of({ id: 's5', gr: 180 }, { id: 'v3', gr: 110 }, { id: 'v4', gr: 110 }, { id: 'b3', gr: 50 }),
+        prep: { ru: '1. Отварите или запеките минтай 15 мин. 2. Подавайте со свежими овощами и ломтиком ржаного хлеба.', en: '1. Steam or bake pollock for 15 min. 2. Serve with fresh veggies and rye bread.' }
+      },
+      {
+        id: 'r_sv_16', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥣 Творог 5% с ежевикой, клубникой и кефиром', uk: '🥣 Сир 5% з ожиною, полуницею і кефіром', pl: '🥣 Twaróg 5% z jeżynami, truskawkami i kefirem', en: '🥣 5% Cottage Cheese with Blackberries, Strawberries & Kefir', de: '🥣 Quark 5% mit Brombeeren, Erdbeeren & Kefir' },
+        ings: Array.of({ id: 'd6', gr: 180 }, { id: 'd12', gr: 130 }, { id: 'f23', gr: 60 }, { id: 'f7', gr: 70 }),
+        prep: { ru: '1. Смешайте творог и кефир. 2. Добавьте ягоды ежевики и клубники.', en: '1. Stir cottage cheese with kefir. 2. Add blackberries and strawberries.' }
+      },
+      {
+        id: 'r_sv_17', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🥔 Варёный картофель с варёными яйцами и свёклой', uk: '🥔 Варена картопля з вареними яйцями і буряком', pl: '🥔 Ziemniaki gotowane z jajkami i burakiem', en: '🥔 Boiled Potatoes with Boiled Eggs & Beetroot', de: '🥔 Salzkartoffeln mit Eiern & Roter Bete' },
+        ings: Array.of({ id: 'v1', gr: 210 }, { id: 'd1', gr: 110 }, { id: 'v31', gr: 130 }),
+        prep: { ru: '1. Отварите картофель и яйца. 2. Подавайте с нарезанной или тёртой варёной свёклой.', en: '1. Boil potatoes and eggs. 2. Serve with sliced or grated boiled beetroot.' }
+      },
+      {
+        id: 'r_sv_18', meal: 'di', reg: Array.of('ru','uk','pl','en','de'),
+        n: { ru: '🍗 Филе индейки с морковью, капустой и картофелем', uk: '🍗 Філе індички з морквою, капустою і картоплею', pl: '🍗 Filet z indyka z marchewką, kapustą i ziemniakami', en: '🍗 Turkey Fillet with Carrot, Cabbage & Potato', de: '🍗 Putenfilet mit Karotte, Kohl & Kartoffeln' },
+        ings: Array.of({ id: 'm2', gr: 165 }, { id: 'v29', gr: 80 }, { id: 'v30', gr: 140 }, { id: 'v1', gr: 150 }),
+        prep: { ru: '1. Нарежьте индейку и овощи крупными кусочками. 2. Тушите под крышкой с водой и солью 20–25 мин.', en: '1. Chop turkey and vegetables. 2. Stew covered with water and salt for 20–25 min.' }
+      }
+    );
+
+    if (Array.isArray(window.RECIPES)) {
+      extraRecipes.forEach(function(r){
+        if (!window.RECIPES.some(function(x){ return x && x.id === r.id; })) {
+          window.RECIPES.push(r);
+        }
+      });
+    }
+
+    window._auSpin = Number(window._auSpin) || 0;
+    var _origRnd = window.rndAutoVars;
+    if (typeof _origRnd === 'function') {
+      window.rndAutoVars = function() {
+        window._auSpin = (Number(window._auSpin) || 0) + 3;
+        return _origRnd.apply(this, arguments);
+      };
+    }
+
+    var _origBuild = window.buildOneDayMenu;
+    if (typeof _origBuild === 'function') {
+      window.buildOneDayMenu = function(vIdx, c, B, dy) {
+        var shifted = (Number(vIdx) || 0) + (Number(window._auSpin) || 0);
+        return _origBuild(shifted, c, B, dy);
+      };
+    }
+  } catch (e) {
+    console.error('moreSimpleVarietyPatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
 
 
 
