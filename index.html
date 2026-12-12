@@ -5242,6 +5242,142 @@ rnd();
     return items;
   };
 })();
+(function balanceMainsAndEggsPatch(){
+  var _prev = window.buildOneDayMenu;
+  if (typeof _prev !== 'function') return;
+
+  window.buildOneDayMenu = function(vIdx, c, B, dy) {
+    var items = _prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var lg = (window.G && G.lang) || 'ru';
+    var isSnack = function(it) {
+      return String(it.mealType || '').indexOf('sn') === 0 || Boolean(it._eggAddon);
+    };
+
+    var mains = items.filter(function(it){
+      return String(it.mealType || '').indexOf('sn') !== 0 && !it._eggAddon;
+    });
+    var snacks = items.filter(function(it){
+      return String(it.mealType || '').indexOf('sn') === 0;
+    });
+
+    if (mains.length >= 2) {
+      var ak = Number(dy && dy.akcal) || 0;
+      var totC = Math.round(B.baseC + ak);
+      var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+      var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+      var tgC = Math.round(
+        (c.diet === 'lc' || c.diet === 'keto')
+          ? B.nC
+          : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+      );
+
+      var snackK = snacks.reduce(function(s, it){ return s + (Number(it.k) || 0); }, 0);
+      var mainBudgetK = Math.max(200 * mains.length, totC - snackK);
+      var eachMainK = mainBudgetK / mains.length;
+
+      mains.forEach(function(it){
+        var curK = Math.max(1, Number(it.k) || 1);
+        var sc = eachMainK / curK;
+        var prevGr = Math.max(1, Number(it.gr) || 1);
+        it.gr = Math.max(80, Math.round(prevGr * sc));
+        it.k = Math.round((Number(it.k) || 0) * sc);
+        it.p = Math.round((Number(it.p) || 0) * sc);
+        it.f = Math.round((Number(it.f) || 0) * sc);
+        it.c = Math.round((Number(it.c) || 0) * sc);
+        if (it.recipeId && typeof it.recipeScale === 'number') {
+          it.recipeScale = it.recipeScale * (it.gr / prevGr);
+        }
+      });
+
+      var eggTitle = lg === 'uk'
+        ? 'Варені яйця (частина з іншого прийому)'
+        : lg === 'pl'
+        ? 'Jajka na twardo (część z innego posiłku)'
+        : lg === 'en'
+        ? 'Boiled Eggs (split from another meal)'
+        : 'Варёные яйца (часть из другого приёма)';
+
+      var eggAddonItems = Array.of();
+      for (var i = 0; i < mains.length; i++) {
+        var m = mains.at(i);
+        var hasEggs = /яйц|яич|омлет|jajk|egg|eier/i.test(String(m.nm || ''));
+        if (!hasEggs) continue;
+
+        var estEggGr = Math.round((Number(m.gr) || 0) * 0.38);
+        if (estEggGr <= 170) continue;
+
+        var moveGr = Math.min(Math.round(estEggGr - 150), 165);
+        moveGr = Math.max(55, Math.round(moveGr / 5) * 5);
+        var ratioKeep = Math.max(0.55, ((Number(m.gr) || 200) - moveGr) / Math.max(1, Number(m.gr) || 200));
+
+        var eggK = Math.round(moveGr * 1.55);
+        var eggP = Math.round(moveGr * 0.126);
+        var eggF = Math.round(moveGr * 0.106);
+        var eggC = Math.round(moveGr * 0.011);
+
+        var prevMGr = Math.max(1, Number(m.gr) || 1);
+        m.gr = Math.max(80, Math.round(prevMGr * ratioKeep));
+        m.k = Math.max(50, (Number(m.k) || 0) - eggK);
+        m.p = Math.max(0, (Number(m.p) || 0) - eggP);
+        m.f = Math.max(0, (Number(m.f) || 0) - eggF);
+        m.c = Math.max(0, (Number(m.c) || 0) - eggC);
+        if (m.recipeId && typeof m.recipeScale === 'number') {
+          m.recipeScale = m.recipeScale * (m.gr / prevMGr);
+        }
+
+        var targetSlot = mains.at((i + 1) % mains.length).mealType;
+        eggAddonItems.push({
+          nm: eggTitle,
+          gr: moveGr,
+          k: eggK,
+          p: eggP,
+          f: eggF,
+          c: eggC,
+          eaten: false,
+          mealType: targetSlot,
+          _eggAddon: true
+        });
+      }
+
+      var merged = mains.concat(eggAddonItems, snacks);
+      var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+      merged.forEach(function(it){
+        sumP += Number(it.p) || 0;
+        sumF += Number(it.f) || 0;
+        sumC += Number(it.c) || 0;
+        sumK += Number(it.k) || 0;
+      });
+
+      var dP = tgP - sumP;
+      var dF = tgF - sumF;
+      var dC = tgC - sumC;
+      var dK = totC - sumK;
+
+      for (var idx = 0; idx < mains.length; idx++) {
+        var part = mains.length - idx;
+        var addP = Math.round(dP / part);
+        var addF = Math.round(dF / part);
+        var addC = Math.round(dC / part);
+        var addK = Math.round(dK / part);
+        var target = mains.at(idx);
+        target.p = Math.max(0, target.p + addP);
+        target.f = Math.max(0, target.f + addF);
+        target.c = Math.max(0, target.c + addC);
+        target.k = Math.max(0, target.k + addK);
+        dP -= addP;
+        dF -= addF;
+        dC -= addC;
+        dK -= addK;
+      }
+
+      return merged;
+    }
+
+    return items;
+  };
+})();
 </script>
 </body>
 </html>
