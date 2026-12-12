@@ -6313,27 +6313,132 @@ rnd();
       { meal:'di', title:{ru:'Запеканка из цветной капусты, брокколи и индейки',uk:'Запіканка з цвітної капусти, броколі та індички',pl:'Zapiekanka z kalafiora, brokułów i indyka',en:'Cauliflower, Broccoli & Turkey Bake',de:'Blumenkohl-Brokkoli-Putenauflauf'}, ings:Array.of({id:'m2',gr:160},{id:'v33',gr:120},{id:'cx5',gr:120},{id:'d1',gr:55}), method:'bake' }
     );
 
-    var methodSteps = {
+       var methodSteps = {
       stew: {
-        ru: '1. Подготовьте и нарежьте все ингредиенты средними кусочками. 2. Прогрейте основу на сковороде 3–4 минуты, затем влейте 80–120 мл тёплой воды или соуса. 3. Доведите до лёгкого кипения, убавьте огонь до слабого, накройте крышкой и тушите 15–18 минут, помешивая каждые 5 минут.',
-        uk: '1. Підготуйте та наріжте всі інгредієнти середніми шматочками. 2. Прогрійте основу на сковороді 3–4 хвилини, потім влийте 80–120 мл теплої води або соусу. 3. Доведіть до легкого кипіння, зменште вогонь до слабкого, накрийте кришкою та тушкуйте 15–18 хвилин, перемішуючи кожні 5 хвилин.',
-        pl: '1. Pokrój wszystkie składniki na średnie kawałki. 2. Podsmaż krótko bazę przez 3–4 minuty, następnie wlej 80–120 ml ciepłej wody lub sosu. 3. Doprowadź do lekkiego wrzenia, zmniejsz ogień, przykryj pokrywką i duś 15–18 minut, mieszając co 5 minut.',
-        en: '1. Chop all ingredients into even bite-sized pieces. 2. Sear the base for 3–4 minutes, then pour in 80–120 ml of warm water or sauce. 3. Bring to a gentle simmer, lower heat, cover with a lid, and stew for 15–18 minutes, stirring every 5 minutes.',
-        de: '1. Alle Zutaten gleichmäßig klein schneiden. 2. Die Basis 3–4 Minuten anbraten, dann 80–120 ml warmes Wasser oder Sauce angießen. 3. Kurz aufkochen, auf schwache Hitze stellen, abdecken und 15–18 Minuten schmoren, alle 5 Minuten umrühren.'
+        ru: [
+          '1. Промойте овощи и мясо/рыбу, обсушите бумажным полотенцем и нарежьте ровными кусочками по 2–3 см, чтобы всё приготовилось одновременно.',
+          '2. Разогрейте сковороду с толстым дном на среднем огне 1–2 минуты; выложите белковый продукт и плотные овощи, прогрейте 3–4 минуты, помешивая лопаткой.',
+          '3. Добавьте томатную пассату/пасту или специи и обязательно влейте 100–140 мл тёплой воды (уровень жидкости около 1,5 см на дне сковороды).',
+          '4. Доведите жидкость до лёгкого кипения, убавьте огонь до минимального и плотно накройте сковороду крышкой.',
+          '5. Тушите 18–22 минуты, открывая крышку и перемешивая каждые 5–6 минут; если соус стал слишком густым или вода выкипела раньше, долейте ещё 40–50 мл тёплой воды.',
+          '6. Проверьте готовность самого плотного кусочка (он должен легко протыкаться вилкой), выключите плиту и дайте блюду настояться под крышкой 5 минут.'
+        ].join('\n'),
+        uk: [
+          '1. Промийте овочі та м’ясо/рибу, обсушіть паперовим рушником і наріжте рівними шматочками по 2–3 см, щоб усе приготувалося одночасно.',
+          '2. Розігрійте сковороду з товстим дном на середньому вогні 1–2 хвилини; викладіть білковий продукт і щільні овочі, прогрійте 3–4 хвилини, помішуючи.',
+          '3. Додайте томатну пасату/пасту або спеції та обов’язково влийте 100–140 мл теплої води (рівень рідини близько 1,5 см на дні).',
+          '4. Доведіть рідину до легкого кипіння, зменште вогонь до мінімального та щільно накрийте сковороду кришкою.',
+          '5. Тушкуйте 18–22 хвилини, відкриваючи кришку й перемішуючи кожні 5–6 хвилин; якщо вода википіла раніше, долийте ще 40–50 мл теплої води.',
+          '6. Перевірте готовність найщільнішого шматочка виделкою, вимкніть плиту та дайте страві настоятися під кришкою 5 хвилин.'
+        ].join('\n'),
+        pl: [
+          '1. Umyj warzywa oraz mięso/rybę, osusz ręcznikiem papierowym i pokrój w równe kawałki po 2–3 cm, aby wszystko doszło równomiernie.',
+          '2. Rozgrzej patelnię z grubym dnem na średnim ogniu przez 1–2 minuty; włóż białko i twardsze warzywa, mieszaj przez 3–4 minuty.',
+          '3. Dodaj passatę/koncentrat lub przyprawy i koniecznie wlej 100–140 ml ciepłej wody (ok. 1,5 cm płynu na dnie patelni).',
+          '4. Doprowadź do lekkiego wrzenia, zmniejsz ogień na minimalny i szczelnie przykryj pokrywką.',
+          '5. Duś 18–22 minuty, mieszając co 5–6 minut; jeśli woda wyparuje wcześniej, dolej kolejne 40–50 ml ciepłej wody.',
+          '6. Sprawdź widelcem najtwardszy kawałek, wyłącz palnik i odstaw pod przykryciem na 5 minut przed podaniem.'
+        ].join('\n'),
+        en: [
+          '1. Rinse vegetables and protein, pat dry with a paper towel, and cut into even 2–3 cm pieces so everything cooks at the same pace.',
+          '2. Heat a heavy-bottomed pan over medium heat for 1–2 minutes; add the protein and firmer vegetables and stir for 3–4 minutes.',
+          '3. Stir in tomato passata/paste and seasoning, then pour in 100–140 ml of warm water (about 1.5 cm deep in the pan).',
+          '4. Bring to a gentle simmer, turn the heat down to low, and cover tightly with a lid.',
+          '5. Stew for 18–22 minutes, stirring every 5–6 minutes; add another 40–50 ml of warm water if the sauce reduces too fast.',
+          '6. Pierce the thickest piece with a fork to confirm tenderness, turn off the heat, and rest covered for 5 minutes.'
+        ].join('\n'),
+        de: [
+          '1. Gemüse und Fleisch/Fisch abspülen, trocken tupfen und in gleichmäßige 2–3 cm Stücke schneiden, damit alles gleichzeitig gar wird.',
+          '2. Eine Pfanne mit dickem Boden 1–2 Minuten bei mittlerer Hitze erwärmen; Protein und festes Gemüse 3–4 Minuten unter Rühren angaren.',
+          '3. Passata/Tomatenmark sowie Gewürze einrühren und unbedingt 100–140 ml warmes Wasser angießen (ca. 1,5 cm hoch in der Pfanne).',
+          '4. Kurz aufkochen lassen, auf niedrigste Stufe schalten und mit einem Deckel fest abdecken.',
+          '5. 18–22 Minuten schmoren und alle 5–6 Minuten umrühren; verdampft die Flüssigkeit zu schnell, 40–50 ml warmes Wasser nachgießen.',
+          '6. Mit einer Gabel das festeste Stück prüfen, Herd ausschalten und zugedeckt 5 Minuten ziehen lassen.'
+        ].join('\n')
       },
       bake: {
-        ru: '1. Разогрейте духовку до 180 °C и подготовьте форму. 2. Нарежьте ингредиенты, смешайте со специями и выложите ровным слоем. 3. Накройте фольгой на первые 15 минут, затем снимите и запекайте ещё 10–12 минут до готовности.',
-        uk: '1. Розігрійте духовку до 180 °C та підготуйте форму. 2. Наріжте інгредієнти, змішайте зі спеціями та викладіть рівним шаром. 3. Накрийте фольгою на перші 15 хвилин, потім зніміть і запікайте ще 10–12 хвилин до готовності.',
-        pl: '1. Rozgrzej piekarnik do 180 °C i przygotuj naczynie żaroodporne. 2. Pokrój składniki, wymieszaj z przyprawami i ułóż równą warstwą. 3. Piecz pod przykryciem 15 minut, a następnie bez przykrycia jeszcze 10–12 minut.',
-        en: '1. Preheat the oven to 180 °C and prep a baking dish. 2. Chop and combine all ingredients with seasoning in an even layer. 3. Bake covered for 15 minutes, then uncovered for another 10–12 minutes until done.',
-        de: '1. Backofen auf 180 °C vorheizen und eine Auflaufform bereitstellen. 2. Zutaten schneiden, würzen und gleichmäßig einschichten. 3. Zugedeckt 15 Minuten backen, dann offen weitere 10–12 Minuten fertig garen.'
+        ru: [
+          '1. Заранее включите духовку на 180 °C (режим верх-низ) и подготовьте форму для запекания с высокими бортами.',
+          '2. Подготовьте продукты: овощи промойте и очистите (у перца срежьте верхушку и удалите семена), крупу промойте до прозрачной воды и отварите до полуготовности 8–10 минут.',
+          '3. Смешайте начинку или основные ингредиенты со специями, солью и томатной пастой/пассатой; при фаршировании наполните овощи не до самого края, оставив 1 см на расширение крупы.',
+          '4. Выложите всё в форму и влейте на дно 80–120 мл тёплой воды или разведённой пассаты (слой 1–1,5 см), чтобы блюдо не пересохло.',
+          '5. Плотно накройте форму фольгой и запекайте 25 минут при 180 °C, затем снимите фольгу и подрумяньте ещё 10–12 минут.',
+          '6. Проткните самую плотную часть ножом или вилкой (сок должен быть прозрачным, овощи мягкими) и дайте постоять 5–7 минут перед подачей.'
+        ].join('\n'),
+        uk: [
+          '1. Заздалегідь увімкніть духовку на 180 °C (режим верх-низ) і підготуйте форму для запікання з високими бортами.',
+          '2. Підготуйте продукти: овочі промийте й почистіть (у перцю зріжте верхівку та видаліть насіння), крупу промийте і відваріть до напівготовності 8–10 хвилин.',
+          '3. Змішайте начинку або основні інгредієнти зі спеціями, сіллю та томатною пастою/пасатою; під час фарширування залиште 1 см до краю на розбухання крупи.',
+          '4. Викладіть усе у форму та влийте на дно 80–120 мл теплої води або розведеної пасати (шар 1–1,5 см), щоб страва не пересохла.',
+          '5. Щільно накрийте форму фольгою та запікайте 25 хвилин при 180 °C, потім зніміть фольгу й підрум’яньте ще 10–12 хвилин.',
+          '6. Перевірте готовність ножем або виделкою (овочі мають бути м’якими) і дайте постояти 5–7 хвилин перед подачею.'
+        ].join('\n'),
+        pl: [
+          '1. Rozgrzej piekarnik do 180 °C (góra-dół) i przygotuj naczynie żaroodporne z wyższymi brzegami.',
+          '2. Umyj i oczyść warzywa (z papryki odetnij wierzch i usuń gniazdo nasienne), a kaszę lub ryż opłucz i podgotuj 8–10 minut.',
+          '3. Wymieszaj farsz lub składniki z przyprawami, solą i koncentratem/passatą; przy nadziewaniu zostaw 1 cm wolnego miejsca u góry.',
+          '4. Ułóż całość w naczyniu i wlej na dno 80–120 ml ciepłej wody lub rozcieńczonej passaty (warstwa 1–1,5 cm), aby danie pozostało soczyste.',
+          '5. Przykryj szczelnie folią lub pokrywką i piecz 25 minut w 180 °C, następnie odkryj i dopiekaj jeszcze 10–12 minut.',
+          '6. Sprawdź miękkość widelcem i odstaw na 5–7 minut przed podaniem.'
+        ].join('\n'),
+        en: [
+          '1. Preheat the oven to 180 °C (top-and-bottom heat) and prepare a deep baking dish.',
+          '2. Wash and prep the produce (for stuffed peppers, slice off the tops and remove seeds); rinse any grain and parboil for 8–10 minutes.',
+          '3. Mix the filling or main ingredients with salt, seasoning, and tomato paste/passata; leave about 1 cm at the top of stuffed vegetables for grain expansion.',
+          '4. Arrange in the dish and pour 80–120 ml of warm water or thinned passata onto the bottom (1–1.5 cm deep) to prevent drying out.',
+          '5. Cover tightly with foil and bake for 25 minutes at 180 °C, then uncover and bake another 10–12 minutes until lightly browned.',
+          '6. Test the thickest part with a fork until tender and rest for 5–7 minutes before serving.'
+        ].join('\n'),
+        de: [
+          '1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und eine tiefe Auflaufform bereitstellen.',
+          '2. Gemüse waschen und putzen (bei Paprika Deckel abschneiden und Kerne entfernen); Getreide abspülen und 8–10 Minuten vorgaren.',
+          '3. Füllung oder Zutaten mit Salz, Gewürzen und Tomatenmark/Passata mischen; beim Füllen oben ca. 1 cm Platz lassen.',
+          '4. Alles in die Form setzen und 80–120 ml warmes Wasser oder verdünnte Passata auf den Boden gießen (1–1,5 cm hoch), damit nichts austrocknet.',
+          '5. Fest mit Folie abdecken und 25 Minuten bei 180 °C backen, danach offen weitere 10–12 Minuten garen.',
+          '6. Mit einer Gabel prüfen, ob alles weich ist, und vor dem Servieren 5–7 Minuten ruhen lassen.'
+        ].join('\n')
       },
       boil: {
-        ru: '1. Промойте крупу или бобовые, нарежьте овощи и основную часть блюда. 2. Залейте водой в пропорции 1:2,5, доведите до кипения и снимите пену. 3. Варите на слабом огне под крышкой 20–25 минут до полной мягкости, периодически помешивая.',
-        uk: '1. Промийте крупу або бобові, наріжте овочі та основну частину страви. 2. Залийте водою у пропорції 1:2,5, доведіть до кипіння та зніміть піну. 3. Варіть на слабкому вогні під кришкою 20–25 хвилин до повної м’якості, періодично перемішуючи.',
-        pl: '1. Opłucz kaszę lub strączki i pokrój pozostałe składniki. 2. Zalej wodą w proporcji 1:2,5, zagotuj i zbierz pianę. 3. Gotuj na małym ogniu pod przykryciem 20–25 minut do miękkości, co jakiś czas mieszając.',
-        en: '1. Rinse grains or legumes and chop the remaining ingredients. 2. Add water at a 1:2.5 ratio, bring to a boil, and skim the surface. 3. Simmer covered on low heat for 20–25 minutes until tender, stirring occasionally.',
-        de: '1. Getreide oder Hülsenfrüchte abspülen und die übrigen Zutaten schneiden. 2. Mit Wasser im Verhältnis 1:2,5 aufkochen und abschäumen. 3. Zugedeckt bei schwacher Hitze 20–25 Minuten weich köcheln, gelegentlich umrühren.'
+        ru: [
+          '1. Тщательно промойте крупу или чечевицу в холодной воде 2–3 раза, а овощи и белковый продукт нарежьте одинаковыми кусочками по 1,5–2 см.',
+          '2. Переложите всё в кастрюлю с толстым дном и залейте водой в пропорции 1:2,5 (жидкость должна покрывать продукты на 2–3 см сверху).',
+          '3. Поставьте на средний огонь, дождитесь закипания и снимите ложкой образовавшуюся пену.',
+          '4. Посолите, убавьте огонь до слабого, накройте крышкой с небольшим зазором и варите 20–25 минут, помешивая каждые 6–7 минут.',
+          '5. Если вода впиталась или выкипела раньше, чем крупа/овощи стали мягкими, долейте 50–70 мл кипятка и доварите ещё 5 минут.',
+          '6. Снимите кастрюлю с огня и оставьте под закрытой крышкой на 5–10 минут (для крем-супа при желании пробейте блендером).'
+        ].join('\n'),
+        uk: [
+          '1. Ретельно промийте крупу або сочевицю в холодній воді 2–3 рази, а овочі та білковий продукт наріжте однаковими шматочками по 1,5–2 см.',
+          '2. Перекладіть усе в каструлю з товстим дном і залийте водою у пропорції 1:2,5 (рідина має покривати продукти на 2–3 см зверху).',
+          '3. Поставте на середній вогонь, дочекайтеся закипання та зніміть ложкою піну.',
+          '4. Посоліть, зменште вогонь до слабкого, накрийте кришкою з невеликим зазором і варіть 20–25 хвилин, помішуючи кожні 6–7 хвилин.',
+          '5. Якщо вода википіла раніше готовності, долийте 50–70 мл окропу та доваріть ще 5 хвилин.',
+          '6. Зніміть з вогню та залиште під закритою кришкою на 5–10 хвилин (для крем-супу за бажанням збийте блендером).'
+        ].join('\n'),
+        pl: [
+          '1. Opłucz kaszę lub soczewicę 2–3 razy w zimnej wodzie, a warzywa i białko pokrój w równe kawałki po 1,5–2 cm.',
+          '2. Przełóż składniki do garnka z grubym dnem i zalej wodą w proporcji 1:2,5 (2–3 cm ponad powierzchnię składników).',
+          '3. Postaw na średnim ogniu, zagotuj i zbierz łyżką pianę z powierzchni.',
+          '4. Posól, zmniejsz ogień na mały, przykryj lekko uchyloną pokrywką i gotuj 20–25 minut, mieszając co 6–7 minut.',
+          '5. Jeśli woda wchłonie się przed osiągnięciem miękkości, dolej 50–70 ml wrzątku i gotuj jeszcze 5 minut.',
+          '6. Zdejmij z ognia i odstaw pod przykryciem na 5–10 minut (krem-zupę możesz zmiksować blenderem).'
+        ].join('\n'),
+        en: [
+          '1. Rinse grains or lentils 2–3 times in cold water, and cut vegetables and protein into even 1.5–2 cm pieces.',
+          '2. Place everything in a heavy pot and add water at a 1:2.5 ratio (covering the ingredients by 2–3 cm).',
+          '3. Bring to a boil over medium heat and skim off any foam from the surface.',
+          '4. Season with salt, lower to a gentle simmer, cover with the lid slightly ajar, and cook for 20–25 minutes, stirring every 6–7 minutes.',
+          '5. If the liquid absorbs before everything is tender, add 50–70 ml of boiling water and cook 5 minutes longer.',
+          '6. Remove from heat and rest covered for 5–10 minutes (blend smooth if making a cream soup).'
+        ].join('\n'),
+        de: [
+          '1. Getreide oder Linsen 2–3 Mal kalt abspülen, Gemüse und Protein in gleichmäßige 1,5–2 cm Stücke schneiden.',
+          '2. Alles in einen Topf mit dickem Boden geben und mit Wasser im Verhältnis 1:2,5 bedecken (2–3 cm über den Zutaten).',
+          '3. Bei mittlerer Hitze aufkochen und den Schaum mit einem Löffel abschöpfen.',
+          '4. Salzen, auf schwache Hitze stellen, mit leicht geöffnetem Deckel 20–25 Minuten köcheln und alle 6–7 Minuten umrühren.',
+          '5. Falls das Wasser vorzeitig aufgesogen ist, 50–70 ml kochendes Wasser nachgießen und 5 Minuten weitergaren.',
+          '6. Vom Herd nehmen und zugedeckt 5–10 Minuten ruhen lassen (für Cremesuppe nach Wunsch pürieren).'
+        ].join('\n')
       }
     };
 
@@ -6354,7 +6459,20 @@ rnd();
       for (var li = 0; li < langs.length; li++) {
         var code = langs.at(li);
         names[code] = '👨‍🍳 ' + tpl.title[code] + (secondPass ? suffixByLang[code] : '');
-        prep[code] = methodSteps[tpl.method][code];
+        var ingNames = tpl.ings.map(function(ig){
+          var found = Array.isArray(window.DB)
+            ? window.DB.find(function(x){ return x && x.id === ig.id; })
+            : null;
+          return (found && found.n && (found.n[code] || found.n.ru)) || ig.id;
+        }).join(', ');
+        var prepHead = {
+          ru: 'Подготовка продуктов для «' + tpl.title.ru + '»: ' + ingNames + '.\n',
+          uk: 'Підготовка продуктів для «' + tpl.title.uk + '»: ' + ingNames + '.\n',
+          pl: 'Przygotowanie składników do „' + tpl.title.pl + '”: ' + ingNames + '.\n',
+          en: 'Ingredients to prep for "' + tpl.title.en + '": ' + ingNames + '.\n',
+          de: 'Zutaten für „' + tpl.title.de + '“ vorbereiten: ' + ingNames + '.\n'
+        };
+        prep[code] = prepHead[code] + methodSteps[tpl.method][code];
       }
       var ingsCopy = tpl.ings.map(function(ig){
         return { id: ig.id, gr: secondPass ? Math.round(ig.gr * 1.1) : ig.gr };
@@ -6435,4 +6553,3 @@ rnd();
 </script>
 </body>
 </html>
-
