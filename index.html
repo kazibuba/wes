@@ -6930,6 +6930,80 @@ rnd();
     console.error('fixDbCollisionsAndRecipeRefs:', e);
   }
 })();
+(function directCleanBeefBulgurPatch(){
+  try {
+    var cleanPrep = {
+      ru: [
+        '1. Промойте булгур, залейте подсоленной водой (1:2) и варите на слабом огне под крышкой 12–15 минут.',
+        '2. Нарежьте постную говяжью вырезку тонкими ломтиками и подрумяньте на сковороде 3 минуты.',
+        '3. Влейте в сковороду 80–120 мл тёплой воды (слой 1–1,5 см на дне), доведите до лёгкого кипения, убавьте огонь до слабого и накройте крышкой.',
+        '4. Тушите 15–20 минут до мягкости, перемешивая каждые 5–7 минут; если вода выкипит раньше, долейте ещё 40–50 мл.',
+        '5. Нарежьте свежие помидоры и болгарский перец и подавайте с булгуром и говядиной.'
+      ].join('\n'),
+      uk: [
+        '1. Промийте булгур, залийте підсоленою водою (1:2) і варіть на слабкому вогні під кришкою 12–15 хвилин.',
+        '2. Наріжте пісну яловичу вирізку тонкими скибочками та підрум’яньте на сковороді 3 хвилини.',
+        '3. Влийте в сковороду 80–120 мл теплої води (шар 1–1,5 см на дні), доведіть до легкого кипіння, зменште вогонь до слабкого та накрийте кришкою.',
+        '4. Тушкуйте 15–20 хвилин до м’якості, перемішуючи кожні 5–7 хвилин; якщо вода википить раніше, долийте ще 40–50 мл.',
+        '5. Наріжте свіжі помідори й болгарський перець та подавайте з булгуром і яловичиною.'
+      ].join('\n'),
+      pl: [
+        '1. Opłucz kaszę bulgur, zalej osoloną wodą (1:2) i gotuj na małym ogniu pod przykryciem 12–15 minut.',
+        '2. Pokrój chudą polędwicę wołową w cienkie plastry i obsmaż na patelni przez 3 minuty.',
+        '3. Wlej na patelnię 80–120 ml ciepłej wody (warstwa 1–1,5 cm na dnie), doprowadź do lekkiego wrzenia, zmniejsz ogień na mały i przykryj pokrywką.',
+        '4. Duś 15–20 minut do miękkości, mieszając co 5–7 minut; jeśli woda wyparuje wcześniej, dolej kolejne 40–50 ml.',
+        '5. Pokrój świeże pomidory i paprykę, podawaj z bulgurem i wołowiną.'
+      ].join('\n'),
+      en: [
+        '1. Rinse bulgur, add salted water (1:2), and simmer covered on low heat for 12–15 minutes.',
+        '2. Slice lean beef tenderloin thinly and sear in a skillet for 3 minutes.',
+        '3. Pour 80–120 ml of warm water into the pan (1–1.5 cm deep), bring to a gentle simmer, lower the heat to low, and cover with a lid.',
+        '4. Stew for 15–20 minutes until tender, stirring every 5–7 minutes; add another 40–50 ml if the water evaporates early.',
+        '5. Slice fresh tomato and bell pepper and serve alongside the bulgur and beef.'
+      ].join('\n'),
+      de: [
+        '1. Bulgur abspülen, mit Salzwasser (1:2) aufgießen und zugedeckt bei schwacher Hitze 12–15 Minuten köcheln.',
+        '2. Mageres Rinderfilet in dünne Streifen schneiden und 3 Minuten in der Pfanne anbraten.',
+        '3. 80–120 ml warmes Wasser in die Pfanne gießen (1–1,5 cm hoch), kurz aufkochen lassen, auf schwache Hitze stellen und mit einem Deckel abdecken.',
+        '4. 15–20 Minuten weich schmoren und alle 5–7 Minuten umrühren; falls das Wasser vorher verdampft, 40–50 ml nachgießen.',
+        '5. Frische Tomate und Paprika schneiden und mit Bulgur und Rindfleisch servieren.'
+      ].join('\n')
+    };
+
+    function applyDirectPrep() {
+      if (!Array.isArray(window.RECIPES)) return;
+      var rec = window.RECIPES.find(function(r){ return r && r.id === 'r_beef_bulgur'; });
+      if (rec) rec.prep = Object.assign({}, cleanPrep);
+
+      var lg = (window.G && G.lang && cleanPrep[G.lang]) ? G.lang : 'ru';
+      var nodes = document.querySelectorAll('div, p, span');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes.item(i);
+        if (!el || el.children.length > 0) continue;
+        var txt = String(el.textContent || '');
+        if (/булгур|bulgur/i.test(txt) && /80–120|немного воды|трохи води/i.test(txt)) {
+          var m = txt.match(/^([^0-9]{0,28}?\d*[:：]\s*)/);
+          var head = m ? m.at(1).trim() : '';
+          el.style.whiteSpace = 'pre-line';
+          el.style.lineHeight = '1.45';
+          el.textContent = head ? (head + '\n' + cleanPrep[lg]) : cleanPrep[lg];
+        }
+      }
+    }
+
+    setTimeout(applyDirectPrep, 220);
+    var _prevRnd = window.rnd;
+    if (typeof _prevRnd === 'function') {
+      window.rnd = function() {
+        var res = _prevRnd.apply(this, arguments);
+        setTimeout(applyDirectPrep, 45);
+        return res;
+      };
+    }
+  } catch (e) {
+    console.error('directCleanBeefBulgurPatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
