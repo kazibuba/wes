@@ -9202,6 +9202,84 @@ rnd();
     window.buildOneDayMenu = wrapped;
   }
 })();
+(function dayHistoryDeletePatch(){
+  'use strict';
+  if (window._dayHistoryDeleteV1) return;
+  window._dayHistoryDeleteV1 = true;
+
+  var dict = {
+    ru: { clear: 'Очистить всё', confirmAll: 'Удалить весь архив итогов дня?' },
+    uk: { clear: 'Очистити все', confirmAll: 'Видалити весь архів підсумків дня?' },
+    pl: { clear: 'Wyczyść wszystko', confirmAll: 'Usunąć całe archiwum podsumowań dnia?' },
+    en: { clear: 'Clear all', confirmAll: 'Delete the entire daily summary archive?' },
+    de: { clear: 'Alles löschen', confirmAll: 'Gesamtes Archiv der Tagesbilanzen löschen?' }
+  };
+
+  function getPack() {
+    var lg = (window.G && G.lang && dict[G.lang]) ? G.lang : 'ru';
+    return dict[lg];
+  }
+
+  function enhanceArchiveCard() {
+    var card = document.getElementById('day_history_card');
+    if (!card || typeof window.C !== 'function') return;
+    var c = C();
+    var hist = (c && Array.isArray(c.dayHistory)) ? c.dayHistory : Array.of();
+    if (!hist.length) {
+      card.remove();
+      return;
+    }
+
+    var t = getPack();
+    var head = card.querySelector('.mgrp-tit');
+    if (head && !head.querySelector('.dh-clear-btn')) {
+      head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px';
+      var clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'dh-clear-btn';
+      clr.textContent = t.clear;
+      clr.style.cssText = 'border:1px solid rgba(255,69,58,.4);background:rgba(255,69,58,.14);color:#ff453a;border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer';
+      clr.onclick = function() {
+        if (!confirm(t.confirmAll)) return;
+        c.dayHistory = Array.of();
+        if (typeof window.sv === 'function') sv();
+        card.remove();
+      };
+      head.appendChild(clr);
+    }
+
+    var rows = card.querySelectorAll('.row');
+    rows.forEach(function(row, idx) {
+      if (row.querySelector('.dh-del-btn')) return;
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'fdel dh-del-btn';
+      del.textContent = '✕';
+      del.style.cssText = 'flex:0 0 auto;padding:0 4px;font-size:13px;line-height:1';
+      del.onclick = function() {
+        if (!Array.isArray(c.dayHistory)) return;
+        c.dayHistory.splice(idx, 1);
+        if (typeof window.sv === 'function') sv();
+        if (typeof window.rnd === 'function') rnd();
+        enhanceArchiveCard();
+      };
+      row.appendChild(del);
+    });
+  }
+
+  var prevRnd = window.rnd;
+  if (typeof prevRnd === 'function' && !prevRnd._dhDeleteHook) {
+    var wrapped = function() {
+      var res = prevRnd.apply(this, arguments);
+      enhanceArchiveCard();
+      return res;
+    };
+    wrapped._dhDeleteHook = true;
+    window.rnd = wrapped;
+  }
+
+  enhanceArchiveCard();
+})();
 
 </script>
 </body>
