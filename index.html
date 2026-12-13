@@ -8005,6 +8005,229 @@ rnd();
   polished._macroPolishV2 = true;
   window.buildOneDayMenu = polished;
 })();
+(function favMacroBalancePolish(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._macroPolishV3) return;
+
+  function isProtAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function findProdByTitle(nm) {
+    var list = (typeof window.allDB === 'function') ? allDB() : (window.DB || []);
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || !p.n) continue;
+      if (p.n.ru === nm || p.n.uk === nm || p.n.pl === nm || p.n.en === nm || p.n.de === nm) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function solve3x3(A, b) {
+    var M = [
+      [A[0][0], A[0][1], A[0][2], b[0]],
+      [A[1][0], A[1][1], A[1][2], b[1]],
+      [A[2][0], A[2][1], A[2][2], b[2]]
+    ];
+    for (var col = 0; col < 3; col++) {
+      var pivot = col;
+      for (var r = col + 1; r < 3; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+      }
+      if (Math.abs(M[pivot][col]) < 1e-6) return null;
+      var tmp = M[col];
+      M[col] = M[pivot];
+      M[pivot] = tmp;
+      var div = M[col][col];
+      for (var j = col; j < 4; j++) M[col][j] /= div;
+      for (var r2 = 0; r2 < 3; r2++) {
+        if (r2 === col) continue;
+        var factor = M[r2][col];
+        for (var j2 = col; j2 < 4; j2++) M[r2][j2] -= factor * M[col][j2];
+      }
+    }
+    return [M[0][3], M[1][3], M[2][3]];
+  }
+
+  function polished(vIdx, c, B, dy) {
+    var items = prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+    if (!(c && c.onlyFavFoods && Array.isArray(c.favFoods) && c.favFoods.length > 0)) {
+      return items;
+    }
+
+    var lg = (window.G && G.lang) || 'ru';
+    var mainCount = (typeof c.autoMains === 'number' && c.autoMains > 0) ? c.autoMains : 3;
+    var snackCount = (typeof c.autoSnacks === 'number' && c.autoSnacks >= 0) ? c.autoSnacks : 1;
+
+    var allowedMains = mainCount === 2
+      ? ['br', 'di']
+      : (mainCount === 4 ? ['br', 'lu', 'as', 'di'] : ['br', 'lu', 'di']);
+    var allowedSnacks = [];
+    for (var s = 0; s < snackCount; s++) allowedSnacks.push('sn' + (s + 1));
+    var allowedAll = allowedMains.concat(allowedSnacks);
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var addons = items.filter(isProtAddon);
+    addons.forEach(function(pa, idx) {
+      pa.mealType = allowedSnacks.length
+        ? allowedSnacks[idx % allowedSnacks.length]
+        : allowedMains[allowedMains.length - 1];
+    });
+
+    var editable = [];
+    items.filter(function(it) { return !isProtAddon(it); }).forEach(function(it, idx) {
+      var prod = findProdByTitle(it.nm);
+      if (!prod) return;
+      var slot = it.mealType || allowedMains[0];
+      if (allowedAll.indexOf(slot) === -1) {
+        slot = allowedMains[idx % allowedMains.length];
+      }
+      var minG = prod.cat === 'sc' ? 1 : (prod.cat === 'sw' ? 3 : 20);
+      var maxG = prod.cat === 'sc' ? 60 : (prod.cat === 'sw' ? 90 : 450);
+      editable.push({
+        prod: prod,
+        slot: slot,
+        gr: Math.max(minG, Math.min(maxG, Math.round(Number(it.gr) || 100))),
+        minG: minG,
+        maxG: maxG
+      });
+    });
+
+    var addK = addons.reduce(function(sum, x) { return sum + (Number(x.k) || 0); }, 0);
+    var addP = addons.reduce(function(sum, x) { return sum + (Number(x.p) || 0); }, 0);
+    var addF = addons.reduce(function(sum, x) { return sum + (Number(x.f) || 0); }, 0);
+    var addC = addons.reduce(function(sum, x) { return sum + (Number(x.c) || 0); }, 0);
+
+    if (editable.length >= 3) {
+      var bestTriplet = null;
+      var bestErr = Infinity;
+      for (var i = 0; i < editable.length; i++) {
+        for (var j = i + 1; j < editable.length; j++) {
+          for (var k = j + 1; k < editable.length; k++) {
+            var fixP = addP, fixF = addF, fixC = addC;
+            for (var m = 0; m < editable.length; m++) {
+              if (m === i || m === j || m === k) continue;
+              var ratio = editable[m].gr / 100;
+              fixP += editable[m].prod.p * ratio;
+              fixF += editable[m].prod.f * ratio;
+              fixC += editable[m].prod.c * ratio;
+            }
+            var ei = editable[i], ej = editable[j], ek = editable[k];
+            var sol = solve3x3(
+              [
+                [ei.prod.p / 100, ej.prod.p / 100, ek.prod.p / 100],
+                [ei.prod.f / 100, ej.prod.f / 100, ek.prod.f / 100],
+                [ei.prod.c / 100, ej.prod.c / 100, ek.prod.c / 100]
+              ],
+              [tgP - fixP, tgF - fixF, tgC - fixC]
+            );
+            if (!sol) continue;
+            var g0 = Math.round(sol[0]);
+            var g1 = Math.round(sol[1]);
+            var g2 = Math.round(sol[2]);
+            if (g0 < ei.minG || g0 > ei.maxG) continue;
+            if (g1 < ej.minG || g1 > ej.maxG) continue;
+            if (g2 < ek.minG || g2 > ek.maxG) continue;
+            var err = Math.abs(sol[0] - g0) + Math.abs(sol[1] - g1) + Math.abs(sol[2] - g2);
+            if (err < bestErr) {
+              bestErr = err;
+              bestTriplet = { i: i, j: j, k: k, g0: g0, g1: g1, g2: g2 };
+            }
+          }
+        }
+      }
+      if (bestTriplet) {
+        editable[bestTriplet.i].gr = bestTriplet.g0;
+        editable[bestTriplet.j].gr = bestTriplet.g1;
+        editable[bestTriplet.k].gr = bestTriplet.g2;
+      }
+    }
+
+    function roundedTotals() {
+      var k = addK, p = addP, f = addF, cb = addC;
+      for (var idx = 0; idx < editable.length; idx++) {
+        var r = editable[idx];
+        var m = r.gr / 100;
+        k += Math.round(r.prod.k * m);
+        p += Math.round(r.prod.p * m);
+        f += Math.round(r.prod.f * m);
+        cb += Math.round(r.prod.c * m);
+      }
+      return { k: k, p: p, f: f, c: cb };
+    }
+
+    function loss(t) {
+      return Math.pow(t.p - tgP, 2) * 30
+        + Math.pow(t.f - tgF, 2) * 35
+        + Math.pow(t.c - tgC, 2) * 25
+        + Math.pow(t.k - totC, 2) * 4;
+    }
+
+    for (var pass = 0; pass < 120; pass++) {
+      var curLoss = loss(roundedTotals());
+      if (curLoss === 0) break;
+      var improved = false;
+      for (var a = 0; a < editable.length && !improved; a++) {
+        for (var da = -1; da <= 1; da++) {
+          var ga = editable[a].gr + da;
+          if (ga < editable[a].minG || ga > editable[a].maxG) continue;
+          for (var b = a; b < editable.length && !improved; b++) {
+            for (var db = -1; db <= 1; db++) {
+              if (da === 0 && db === 0) continue;
+              if (a === b && db !== 0) continue;
+              var gb = editable[b].gr + db;
+              if (gb < editable[b].minG || gb > editable[b].maxG) continue;
+              var oldA = editable[a].gr;
+              var oldB = editable[b].gr;
+              editable[a].gr = ga;
+              editable[b].gr = gb;
+              var sc = loss(roundedTotals());
+              if (sc < curLoss) {
+                improved = true;
+              } else {
+                editable[a].gr = oldA;
+                editable[b].gr = oldB;
+              }
+            }
+          }
+        }
+      }
+      if (!improved) break;
+    }
+
+    var out = editable.map(function(r) {
+      var m = r.gr / 100;
+      return {
+        nm: (r.prod.n && (r.prod.n[lg] || r.prod.n.ru || r.prod.n.en)) || r.prod.id,
+        gr: Math.round(r.gr),
+        k: Math.round(r.prod.k * m),
+        p: Math.round(r.prod.p * m),
+        f: Math.round(r.prod.f * m),
+        c: Math.round(r.prod.c * m),
+        eaten: false,
+        mealType: r.slot
+      };
+    });
+
+    return out.concat(addons);
+  }
+
+  polished._macroPolishV3 = true;
+  window.buildOneDayMenu = polished;
+})();
 
 </script>
 </body>
