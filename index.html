@@ -7264,7 +7264,12 @@ rnd();
     var prevItems = _prev(vIdx, c, B, dy);
     window._cardSlotCounter = savedSlot;
 
-    var protAddons = Array.isArray(prevItems) ? prevItems.filter(isProtItem) : new Array();
+       var protAddons = Array.isArray(prevItems) ? prevItems.filter(isProtItem) : new Array();
+    var targetSnacks = (typeof c.autoSnacks === 'number' && c.autoSnacks >= 0) ? c.autoSnacks : 1;
+    protAddons.forEach(function(pa, idx) {
+      pa.mealType = targetSnacks > 0 ? ('sn' + ((idx % targetSnacks) + 1)) : 'di';
+    });
+
     var lg = (window.G && G.lang) || 'ru';
     var noCook = (Number(vIdx) % 3) === 1;
 
