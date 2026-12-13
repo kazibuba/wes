@@ -8501,6 +8501,118 @@ rnd();
   }
 })();
 
+(function strictKetoAndPortionCapPatch(){
+  'use strict';
+  if (window._strictKetoCapV1) return;
+  window._strictKetoCapV1 = true;
+
+  var highCarbRe = /картофел|картопл|ziemniak|potato|kartoffel|батат|batat|гречк|гречан|gryczan|buckwheat|buchweizen|\bрис\b|рисов|ryż|\brice\b|reis|овсян|вівсян|owsian|\boats?\b|hafer|макарон|паста\s+тв|makaron|pasta|nudel|булгур|bulgur|киноа|кіноа|quinoa|кускус|кус-кус|kuskus|couscous|перлов|пшен|пшон|манн|манк|хлеб|хліб|chleb|bread|brot|батон|булоч|лаваш|тост|хлебц|хлібц|wafle|crispbread|knäckebrot|яблок|яблук|jabłk|apple|apfel|банан|banan|груш|gruszk|pear|birne|виноград|winogron|grape|traub|манго|mango|финик|фінік|daktyl|изюм|родзинк|кураг|мёд|\bмед\b|miód|honey|honig|сахар|цукор|cukier|sugar|zucker/i;
+
+  var ketoSwapPool = Array.of(
+    { nm: 'Лосось запечённый со шпинатом и оливковым маслом', k: 220, p: 19, f: 15, c: 1.5 },
+    { nm: 'Яйца с авокадо и огурцом', k: 175, p: 9, f: 14, c: 2.5 },
+    { nm: 'Куриное бедро без кожи с брокколи и оливковым маслом', k: 185, p: 17, f: 12, c: 2.5 },
+    { nm: 'Форель с сыром фета и зелёным салатом', k: 195, p: 18, f: 13, c: 2 },
+    { nm: 'Говядина тушёная с кабачком и сливочным маслом', k: 190, p: 18, f: 12.5, c: 2.2 },
+    { nm: 'Творог 9% с грецким орехом', k: 215, p: 15, f: 15, c: 3.2 }
+  );
+
+  function isKetoMode(c) {
+    if (!c) return false;
+    var d = String(c.diet || '').toLowerCase();
+    return d === 'keto' || d.indexOf('keto') !== -1;
+  }
+
+  function isAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function scaleItem(it, nextGr) {
+    var oldGr = Math.max(1, Number(it.gr) || 1);
+    var gr = Math.max(20, Math.round(nextGr));
+    var ratio = gr / oldGr;
+    it.gr = gr;
+    it.k = Math.max(0, Math.round((Number(it.k) || 0) * ratio));
+    it.p = Math.max(0, Math.round((Number(it.p) || 0) * ratio));
+    it.f = Math.max(0, Math.round((Number(it.f) || 0) * ratio));
+    it.c = Math.max(0, Math.round((Number(it.c) || 0) * ratio));
+    if (it.recipeId && typeof it.recipeScale === 'number') {
+      it.recipeScale = it.recipeScale * ratio;
+    }
+  }
+
+  var prevBuild = window.buildOneDayMenu;
+  if (typeof prevBuild === 'function' && !prevBuild._strictKetoCap) {
+    var wrappedBuild = function(vIdx, c, B, dy) {
+      var items = prevBuild(vIdx, c, B, dy);
+      if (!Array.isArray(items) || !items.length || !isKetoMode(c)) return items;
+
+      var shift = Math.abs(Number(vIdx) || 0);
+      var swapIdx = 0;
+
+      for (var i = 0; i < items.length; i++) {
+        var it = items.at(i);
+        if (!it || isAddon(it)) continue;
+        var nm = String(it.nm || '');
+        var gr = Math.max(1, Number(it.gr) || 100);
+        var carbsPer100 = (Number(it.c) || 0) / gr * 100;
+        if (highCarbRe.test(nm) || carbsPer100 > 9) {
+          var rep = ketoSwapPool.at((shift + swapIdx) % ketoSwapPool.length);
+          swapIdx++;
+          var tgK = Math.max(180, Math.min(550, Number(it.k) || 320));
+          var newGr = Math.max(120, Math.min(340, Math.round((tgK / rep.k) * 100)));
+          var m = newGr / 100;
+          items.splice(i, 1, {
+            nm: rep.nm,
+            gr: newGr,
+            k: Math.round(rep.k * m),
+            p: Math.round(rep.p * m),
+            f: Math.round(rep.f * m),
+            c: Math.round(rep.c * m),
+            eaten: false,
+            mealType: it.mealType || 'lu'
+          });
+        }
+      }
+
+      var maxSingleGr = 380;
+      for (var j = 0; j < items.length; j++) {
+        var row = items.at(j);
+        if (!row || isAddon(row)) continue;
+        if ((Number(row.gr) || 0) > maxSingleGr) {
+          scaleItem(row, maxSingleGr);
+        }
+      }
+
+      var ak = Number(dy && dy.akcal) || 0;
+      var tgTotalK = Math.round(B.baseC + ak);
+      var foodRows = items.filter(function(x) { return x && !isAddon(x); });
+      if (foodRows.length) {
+        for (var pass = 0; pass < 3; pass++) {
+          var curK = items.reduce(function(s, x) { return s + (Number(x.k) || 0); }, 0);
+          var diff = tgTotalK - curK;
+          if (Math.abs(diff) <= 10) break;
+          var roomRows = foodRows.filter(function(x) {
+            var g = Number(x.gr) || 0;
+            return diff > 0 ? g < maxSingleGr - 5 : g > 90;
+          });
+          if (!roomRows.length) break;
+          var share = diff / roomRows.length;
+          roomRows.forEach(function(x) {
+            var g = Math.max(1, Number(x.gr) || 100);
+            var kcalPerG = Math.max(0.5, (Number(x.k) || 100) / g);
+            var nextG = Math.max(80, Math.min(maxSingleGr, g + share / kcalPerG));
+            scaleItem(x, nextG);
+          });
+        }
+      }
+
+      return items;
+    };
+    wrappedBuild._strictKetoCap = true;
+    window.buildOneDayMenu = wrappedBuild;
+  }
+})();
 
 </script>
 </body>
