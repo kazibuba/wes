@@ -9106,6 +9106,102 @@ rnd();
 
   bindBtn();
 })();
+(function capAvocadoPortionPatch(){
+  'use strict';
+  if (window._capAvocadoV1) return;
+  window._capAvocadoV1 = true;
+
+  var MAX_AVOCADO_GR = 110;
+  var avocadoRe = /авокадо|awokado|avocado/i;
+
+  function isAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function scaleItem(it, nextGr) {
+    var oldGr = Math.max(1, Number(it.gr) || 1);
+    var gr = Math.max(20, Math.round(nextGr));
+    var ratio = gr / oldGr;
+    it.gr = gr;
+    it.k = Math.max(0, Math.round((Number(it.k) || 0) * ratio));
+    it.p = Math.max(0, Math.round((Number(it.p) || 0) * ratio));
+    it.f = Math.max(0, Math.round((Number(it.f) || 0) * ratio));
+    it.c = Math.max(0, Math.round((Number(it.c) || 0) * ratio));
+    if (it.recipeId && typeof it.recipeScale === 'number') {
+      it.recipeScale = it.recipeScale * ratio;
+    }
+  }
+
+  var prevBuild = window.buildOneDayMenu;
+  if (typeof prevBuild === 'function' && !prevBuild._capAvocado) {
+    var wrapped = function(vIdx, c, B, dy) {
+      var items = prevBuild(vIdx, c, B, dy);
+      if (!Array.isArray(items) || !items.length) return items;
+
+      var excess = Array.of();
+      for (var i = 0; i < items.length; i++) {
+        var it = items.at(i);
+        if (!it || !avocadoRe.test(String(it.nm || ''))) continue;
+        var curGr = Number(it.gr) || 0;
+        if (curGr <= MAX_AVOCADO_GR) continue;
+
+        var oldK = Number(it.k) || 0;
+        var oldP = Number(it.p) || 0;
+        var oldF = Number(it.f) || 0;
+        var oldC = Number(it.c) || 0;
+        scaleItem(it, MAX_AVOCADO_GR);
+
+        var remGr = curGr - MAX_AVOCADO_GR;
+        var remK = Math.max(0, oldK - (Number(it.k) || 0));
+        var remP = Math.max(0, oldP - (Number(it.p) || 0));
+        var remF = Math.max(0, oldF - (Number(it.f) || 0));
+        var remC = Math.max(0, oldC - (Number(it.c) || 0));
+
+        var usedSlots = {};
+        items.forEach(function(x) {
+          if (x && avocadoRe.test(String(x.nm || ''))) {
+            usedSlots[x.mealType || 'br'] = true;
+          }
+        });
+        var freeSlot = Array.of('br', 'lu', 'di', 'as', 'sn1', 'sn2').find(function(sl) {
+          return !usedSlots[sl] && items.some(function(x) { return x && x.mealType === sl; });
+        });
+
+        if (freeSlot && remGr >= 40 && remGr <= MAX_AVOCADO_GR) {
+          excess.push({
+            nm: it.nm,
+            gr: remGr,
+            k: remK,
+            p: remP,
+            f: remF,
+            c: remC,
+            eaten: false,
+            mealType: freeSlot
+          });
+        } else {
+          var targets = items.filter(function(x) {
+            return x && !isAddon(x) && !avocadoRe.test(String(x.nm || '')) && (Number(x.k) || 0) > 0;
+          });
+          if (targets.length) {
+            var pick = targets.slice().sort(function(a, b) {
+              return (Number(b.f) || 0) - (Number(a.f) || 0);
+            }).at(0);
+            var addG = Math.min(80, Math.round(remK / Math.max(0.8, (Number(pick.k) || 100) / Math.max(1, Number(pick.gr) || 100))));
+            pick.gr = Math.max(1, (Number(pick.gr) || 0) + addG);
+            pick.k = Math.max(0, (Number(pick.k) || 0) + remK);
+            pick.p = Math.max(0, (Number(pick.p) || 0) + remP);
+            pick.f = Math.max(0, (Number(pick.f) || 0) + remF);
+            pick.c = Math.max(0, (Number(pick.c) || 0) + remC);
+          }
+        }
+      }
+
+      return items.concat(excess);
+    };
+    wrapped._capAvocado = true;
+    window.buildOneDayMenu = wrapped;
+  }
+})();
 
 </script>
 </body>
