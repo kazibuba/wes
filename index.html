@@ -8350,6 +8350,18 @@ rnd();
 
   syncBgVisibility();
 })();
+(function wrapChipsNoClipPatch(){
+  'use strict';
+  if (window._wrapChipsNoClipV1) return;
+  window._wrapChipsNoClipV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'wrap_chips_no_clip_css';
+  css.textContent =
+    '.modal .chips{display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;gap:5px!important;padding-bottom:2px!important}' +
+    '.modal .chip{white-space:normal!important;text-align:center!important;line-height:1.2!important;padding:5px 8px!important;font-size:11px!important;max-width:100%!important}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
