@@ -9455,6 +9455,26 @@ rnd();
     '}';
   document.head.appendChild(css);
 })();
+(function removeAllVisualBordersAndRingsPatch(){
+  'use strict';
+  if (window._removeAllVisualBordersV2) return;
+  window._removeAllVisualBordersV2 = true;
+
+  var css = document.createElement('style');
+  css.id = 'remove_all_visual_borders_v2_css';
+  css.textContent =
+    '*,*::before,*::after,' +
+    '.dark *,.dark *::before,.dark *::after,' +
+    'body:not(.dark) *,body:not(.dark) *::before,body:not(.dark) *::after{' +
+      'border-width:0!important;' +
+      'border-style:none!important;' +
+      'border-color:transparent!important;' +
+      'outline:0!important;' +
+      'outline-offset:0!important;' +
+      'box-shadow:none!important' +
+    '}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
