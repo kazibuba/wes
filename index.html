@@ -9424,6 +9424,37 @@ rnd();
     '}';
   document.head.appendChild(css);
 })();
+(function removeAllButtonOutlinesAndBordersPatch(){
+  'use strict';
+  if (window._removeBtnBordersV1) return;
+  window._removeBtnBordersV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'remove_all_button_borders_css';
+  css.textContent =
+    'button,button:hover,button:focus,button:focus-visible,button:active,' +
+    '.btn,.btn:hover,.btn:focus,.btn:focus-visible,.btn:active,' +
+    '.cbtn,.dayb,.chip,.gchip,.bfbtn,.supp-chip,.ob-lbtn,.cp-day,.ph-del,' +
+    '.btn-del-prof,.btn-save-prof,.btn-cp-top,.btn-act-sm,.btn-gear-sm,' +
+    '.btn-cust-top,.btn-add-big,.btn-txt-link,.adv-btn,.mgrp-add,.fchk,' +
+    '.fdel,.au-seg-btn,.seg button,.bnav button,' +
+    '.dark button,.dark .btn,.dark .cbtn,.dark .dayb,.dark .chip,' +
+    '.dark .gchip,.dark .bfbtn,.dark .supp-chip,.dark .ob-lbtn,.dark .cp-day,' +
+    '.dark .ph-del,.dark .btn-del-prof,.dark .btn-save-prof,.dark .btn-cp-top,' +
+    '.dark .btn-act-sm,.dark .btn-gear-sm,.dark .btn-cust-top,' +
+    '.dark .btn-add-big,.dark .btn-txt-link,.dark .adv-btn,.dark .mgrp-add,' +
+    '.dark .fchk,.dark .fdel,.dark .au-seg-btn,.dark .seg button,.dark .bnav button,' +
+    'body:not(.dark) button,body:not(.dark) .btn,body:not(.dark) .cbtn,' +
+    'body:not(.dark) .dayb,body:not(.dark) .chip,body:not(.dark) .gchip,' +
+    'body:not(.dark) .bfbtn,body:not(.dark) .supp-chip,body:not(.dark) .ob-lbtn,' +
+    'body:not(.dark) .cp-day,body:not(.dark) .btn-del-prof,' +
+    'body:not(.dark) .seg button,body:not(.dark) .bnav button{' +
+      'border:none!important;' +
+      'outline:none!important;' +
+      'box-shadow:none!important' +
+    '}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
