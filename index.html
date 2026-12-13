@@ -7441,6 +7441,149 @@ rnd();
   run._capSnacksV1 = true;
   window.buildOneDayMenu = run;
 })();
+(function exactTwoByTwoBalancePatch(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._exact2x2V1) return;
+
+  function isAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function itemCap(it) {
+    var nm = String((it && it.nm) || '');
+    if (isAddon(it)) return 60;
+    if (/масло|олія|olej|oliwa|\boil\b|butter/i.test(nm)) return 15;
+    if (/орех|горіх|orzech|walnut|almond|cashew|миндал|мигдал|кешью|фундук|фисташ|семечк|насіння|pestki|арахис|шоколад|czekolad|chocolate|паста\s+100%|мёд|мед\b|miód|honey/i.test(nm)) return 40;
+    if (/хлебц|хлібц|wafle|crispbread|pieczywo\s+chrupk|knäckebrot|печень|печив|галет|ciastk|cookie|cracker|keks/i.test(nm)) return 60;
+    if (/финик|фінік|daktyl|date|изюм|родзинк|кураг|сухофрукт/i.test(nm)) return 55;
+    if (/смородин|porzeczk|currant|яблок|яблук|jabłk|apple|apfel|груш|gruszk|pear|birne|банан|banan|клубник|полуниц|truskawk|strawberr|малин|malin|raspberr|голубик|черник|лохин|borówk|blueberr|ежевик|ожин|крыжовник|аґрус|вишн|wiśni|cherr|слив|śliwk|plum|абрикос|morel/i.test(nm)) return 220;
+    return 950;
+  }
+
+  function applyGrams(row, nextGr) {
+    var gr = Math.max(row.minG, Math.min(row.maxG, Math.round(nextGr)));
+    var prevGr = Math.max(1, Number(row.it.gr) || 1);
+    row.gr = gr;
+    row.it.gr = gr;
+    row.it.k = Math.max(0, Math.round(row.dk * gr / 100));
+    row.it.p = Math.max(0, Math.round(row.dp * gr / 100));
+    row.it.f = Math.max(0, Math.round(row.df * gr / 100));
+    row.it.c = Math.max(0, Math.round(row.dc * gr / 100));
+    if (row.it.recipeId && typeof row.it.recipeScale === 'number') {
+      row.it.recipeScale = row.it.recipeScale * (gr / prevGr);
+    }
+  }
+
+  function run(vIdx, c, B, dy) {
+    var items = prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var mainsCfg = (c && typeof c.autoMains === 'number') ? c.autoMains : 0;
+    var snacksCfg = (c && typeof c.autoSnacks === 'number') ? c.autoSnacks : -1;
+    if (mainsCfg === 0 && snacksCfg === -1) return items;
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var tgK = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round((c.diet === 'lc' || c.diet === 'keto') ? B.nC : Math.max(0, (tgK - tgP * 4 - tgF * 9) / 4));
+
+    var rows = Array.of();
+    for (var i = 0; i < items.length; i++) {
+      var it = items.at(i);
+      if (!it || isAddon(it)) continue;
+      var g = Math.max(1, Number(it.gr) || 100);
+      var k100 = (Number(it.k) || 0) / g * 100;
+      if (k100 <= 0) continue;
+      rows.push({
+        it: it,
+        gr: g,
+        dk: k100,
+        dp: (Number(it.p) || 0) / g * 100,
+        df: (Number(it.f) || 0) / g * 100,
+        dc: (Number(it.c) || 0) / g * 100,
+        minG: it.recipeId ? 100 : 10,
+        maxG: itemCap(it)
+      });
+    }
+    if (!rows.length) return items;
+
+    function totals() {
+      var k = 0, p = 0, f = 0, cb = 0;
+      for (var i = 0; i < items.length; i++) {
+        var x = items.at(i);
+        k += Number(x.k) || 0;
+        p += Number(x.p) || 0;
+        f += Number(x.f) || 0;
+        cb += Number(x.c) || 0;
+      }
+      return { k: k, p: p, f: f, c: cb };
+    }
+
+    function loss(t) {
+      return Math.pow(t.k - tgK, 2) * 8
+        + Math.pow(t.p - tgP, 2) * 32
+        + Math.pow(t.f - tgF, 2) * 36
+        + Math.pow(t.c - tgC, 2) * 24;
+    }
+
+    var initTot = totals();
+    var addonK = 0;
+    for (var a = 0; a < items.length; a++) {
+      if (isAddon(items.at(a))) addonK += Number(items.at(a).k) || 0;
+    }
+    var curFoodK = Math.max(1, initTot.k - addonK);
+    var ratio = Math.max(0.4, Math.min(2.6, (tgK - addonK) / curFoodK));
+    for (var r0 = 0; r0 < rows.length; r0++) {
+      var rw = rows.at(r0);
+      applyGrams(rw, rw.gr * ratio);
+    }
+
+    var steps = Array.of(25, 10, 5, 1);
+    for (var si = 0; si < steps.length; si++) {
+      var st = steps.at(si);
+      for (var pass = 0; pass < 140; pass++) {
+        var curL = loss(totals());
+        if (curL === 0) break;
+        var moved = false;
+        for (var idx = 0; idx < rows.length && !moved; idx++) {
+          var row = rows.at(idx);
+          for (var dir = -1; dir <= 1; dir += 2) {
+            var nextG = row.gr + dir * st;
+            if (nextG < row.minG || nextG > row.maxG) continue;
+            var oldG = row.gr;
+            applyGrams(row, nextG);
+            if (loss(totals()) < curL) {
+              moved = true;
+              break;
+            }
+            applyGrams(row, oldG);
+          }
+        }
+        if (!moved) break;
+      }
+    }
+
+    var fin = totals();
+    var dk = tgK - fin.k;
+    var dp = tgP - fin.p;
+    var df = tgF - fin.f;
+    var dc = tgC - fin.c;
+    if (Math.abs(dk) <= 15 && Math.abs(dp) <= 4 && Math.abs(df) <= 4 && Math.abs(dc) <= 4) {
+      var anchor = rows.slice().sort(function(x, y) { return y.it.k - x.it.k; }).at(0).it;
+      anchor.k = Math.max(0, anchor.k + dk);
+      anchor.p = Math.max(0, anchor.p + dp);
+      anchor.f = Math.max(0, anchor.f + df);
+      anchor.c = Math.max(0, anchor.c + dc);
+    }
+
+    return items;
+  }
+
+  run._exact2x2V1 = true;
+  window.buildOneDayMenu = run;
+})();
 
 </script>
 </body>
