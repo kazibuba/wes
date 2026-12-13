@@ -9342,6 +9342,48 @@ rnd();
 
   applyInlineBlackText();
 })();
+(function fixDarkButtonsTextColorPatch(){
+  'use strict';
+  if (window._fixDarkBtnsTextV1) return;
+  window._fixDarkBtnsTextV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'fix_dark_buttons_text_css';
+  css.textContent =
+    '.dark .btn.bmut,.dark .bmut,.dark button.bmut,' +
+    '.dark .btn.br,.dark button.br{' +
+      'color:#c7c7cc!important' +
+    '}';
+  document.head.appendChild(css);
+
+  var accentBgRe = /(rgb\(\s*(22|34|48|50|52|0|10|100)\s*,|#16a34a|#22c55e|#30d158|#34c759|#007aff|#0a84ff|#32ade6|#64d2ff)/i;
+
+  function syncButtonTextColors() {
+    var isDark = document.body.classList.contains('dark');
+    var nodes = document.querySelectorAll('button,a,.btn,.chip,.au-seg-btn,.adv-btn');
+    nodes.forEach(function(el) {
+      var st = window.getComputedStyle(el);
+      var bg = String((st && st.backgroundColor) || '');
+      if (accentBgRe.test(bg)) {
+        el.style.setProperty('color', '#000', 'important');
+      } else if (isDark && (el.classList.contains('bmut') || el.classList.contains('br'))) {
+        el.style.setProperty('color', '#c7c7cc', 'important');
+      } else if (isDark && el.style.color === 'rgb(0, 0, 0)') {
+        el.style.setProperty('color', '#c7c7cc', 'important');
+      }
+    });
+  }
+
+  var obs = new MutationObserver(syncButtonTextColors);
+  obs.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: Array.of('class', 'style')
+  });
+
+  syncButtonTextColors();
+})();
 
 </script>
 </body>
