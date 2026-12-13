@@ -7313,7 +7313,7 @@ rnd();
     if (!snackPool.length) snackPool = favObjs;
 
     var rows = new Array();
-    function pushProd(prod, slot, initGr) {
+        function pushProd(prod, slot, initGr) {
       if (!prod) return;
       var sameSlot = rows.filter(function(r){ return r.slot === slot; });
       if (sameSlot.some(function(r){ return r.prod.id === prod.id; })) return;
@@ -7327,15 +7327,20 @@ rnd();
       })) return;
       var lim = portionBounds(prod);
       var gr = Math.max(lim.min, Math.min(lim.max, Math.round(initGr)));
-      rows.push({ prod: prod, slot: slot, gr: gr, lim: lim });
+      rows.push({ prod: prod, slot: slot, gr: gr, lim: { min: lim.min, max: lim.max, step: lim.step } });
     }
 
     var pureFatPool = fatPool.filter(function(p){
       return p.cat !== 'mt' && p.cat !== 'sf' && p.cat !== 'pb' && p.cat !== 'cn';
     });
+    var richFatProt = favObjs.filter(function(p){
+      return (p.f || 0) >= 8 && (p.cat === 'sf' || p.cat === 'mt' || p.id === 'd1' || p.cat === 'da');
+    });
 
     mainSlots.forEach(function(slot, i){
-      var pItem = protPool.at((vIdx + i) % protPool.length);
+      var pItem = (pureFatPool.length === 0 && richFatProt.length && (i === 0 || i === mainSlots.length - 1))
+        ? richFatProt.at((vIdx + i) % richFatProt.length)
+        : protPool.at((vIdx + i) % protPool.length);
       var cItem = carbPool.at((vIdx + i * 2) % carbPool.length);
       pushProd(pItem, slot, pItem.id === 'd1' ? 110 : 150);
       if (cItem && cItem.id !== pItem.id) {
@@ -7343,7 +7348,7 @@ rnd();
       }
       if (pureFatPool.length && (i === 0 || i === mainSlots.length - 1)) {
         var fItem = pureFatPool.at((vIdx + i) % pureFatPool.length);
-        pushProd(fItem, slot, fItem.cat === 'sc' ? 10 : 20);
+        pushProd(fItem, slot, fItem.cat === 'sc' ? 10 : (fItem.id === 'd1' ? 110 : 20));
       }
     });
 
@@ -7380,40 +7385,54 @@ rnd();
     }
 
     function loss(s) {
-      return Math.pow((s.k - totC) / 4, 2) * 3.0
-        + Math.pow(s.p - tgP, 2) * 2.0
-        + Math.pow(s.f - tgF, 2) * 3.0
-        + Math.pow(s.c - tgC, 2) * 1.8;
+      return Math.pow((s.k - totC) / 3, 2) * 4.0
+        + Math.pow(s.p - tgP, 2) * 3.0
+        + Math.pow(s.f - tgF, 2) * 4.0
+        + Math.pow(s.c - tgC, 2) * 2.5;
     }
 
-    for (var pass = 0; pass < 360; pass++) {
-      var cur = sumRows();
-      var best = loss(cur);
-      var bestIdx = -1;
-      var bestDir = 0;
-      for (var rIdx = 0; rIdx < rows.length; rIdx++) {
-        var r = rows.at(rIdx);
-        var step = pass < 200 ? r.lim.step : 1;
-        for (var dir = -1; dir <= 1; dir += 2) {
-          var nextGr = r.gr + dir * step;
-          if (nextGr < r.lim.min || nextGr > r.lim.max) continue;
-          var dm = (dir * step) / 100;
-          var sc = loss({
-            k: cur.k + r.prod.k * dm,
-            p: cur.p + r.prod.p * dm,
-            f: cur.f + r.prod.f * dm,
-            c: cur.c + r.prod.c * dm
-          });
-          if (sc < best - 0.0005) {
-            best = sc;
-            bestIdx = rIdx;
-            bestDir = dir * step;
+    function optimize(maxPasses, useFineStep) {
+      for (var pass = 0; pass < maxPasses; pass++) {
+        var cur = sumRows();
+        var best = loss(cur);
+        var bestIdx = -1;
+        var bestDelta = 0;
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          var r = rows.at(rIdx);
+          var step = (useFineStep && pass >= 160) ? 1 : r.lim.step;
+          for (var dir = -1; dir <= 1; dir += 2) {
+            var nextGr = r.gr + dir * step;
+            if (nextGr < r.lim.min || nextGr > r.lim.max) continue;
+            var dm = (dir * step) / 100;
+            var sc = loss({
+              k: cur.k + r.prod.k * dm,
+              p: cur.p + r.prod.p * dm,
+              f: cur.f + r.prod.f * dm,
+              c: cur.c + r.prod.c * dm
+            });
+            if (sc < best - 0.0002) {
+              best = sc;
+              bestIdx = rIdx;
+              bestDelta = dir * step;
+            }
           }
         }
+        if (bestIdx === -1) break;
+        rows.at(bestIdx).gr += bestDelta;
       }
-      if (bestIdx === -1) break;
-      rows.at(bestIdx).gr += bestDir;
     }
+
+    optimize(320, true);
+
+    var check = sumRows();
+    if (Math.abs(check.k - totC) > 20 || Math.abs(check.f - tgF) > 5 || Math.abs(check.p - tgP) > 5) {
+      rows.forEach(function(r){
+        r.lim.min = Math.max(5, Math.round(r.lim.min * 0.5));
+        r.lim.max = r.prod.id === 'd1' ? 330 : Math.round(r.lim.max * 1.6);
+      });
+      optimize(420, true);
+    }
+
 
 
     var builtFood = rows.map(function(r){
