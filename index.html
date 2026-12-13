@@ -9363,6 +9363,39 @@ rnd();
     '}';
   document.head.appendChild(css);
 })();
+(function safeButtonColorsPatch(){
+  'use strict';
+  if (window._safeButtonColorsV3) return;
+  window._safeButtonColorsV3 = true;
+
+  var old = document.getElementById('safe_button_colors_css');
+  if (old) old.remove();
+
+  var css = document.createElement('style');
+  css.id = 'safe_button_colors_css';
+  css.textContent =
+    '.btn,.btn.bg,.btn.bw,.btn-add-big,.btn-cust-top,.btn-done-top,.btn-cp-top,' +
+    '.btn-act-sm,.btn-save-prof.dirty,.btn-save-prof.saved,.adv-btn,.chip.act,' +
+    '.gchip.act,.dayb.act,.cp-day.act,.fchk.yes,.au-seg-btn.act,.ob-lbtn.act,' +
+    '#bcusttop,.dark .btn.bg,.dark .btn.bw,.dark .btn-add-big,' +
+    '.dark .btn-cust-top,.dark .btn-done-top,.dark .btn-cp-top,.dark .btn-act-sm,' +
+    '.dark .btn-save-prof.dirty,.dark .btn-save-prof.saved,.dark .adv-btn,' +
+    '.dark .chip.act,.dark .gchip.act,.dark .dayb.act,.dark .cp-day.act,' +
+    '.dark .fchk.yes,.dark .au-seg-btn.act,.dark .ob-lbtn.act,.dark #bcusttop{' +
+      'color:#000!important' +
+    '}' +
+    '.dark .btn.bmut,.dark .bmut,.dark button.bmut,' +
+    '.dark .btn.br,.dark button.br,' +
+    '.dark .seg button,.dark .seg button.act,' +
+    '.dark #wk_sel button,.dark #wk_sel button.act,' +
+    '.dark .dayb:not(.act),.dark #wstrip .dayb:not(.act){' +
+      'color:#c7c7cc!important' +
+    '}' +
+    '.dark .dayb.act,.dark #wstrip .dayb.act{' +
+      'color:#000!important' +
+    '}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
