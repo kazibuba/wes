@@ -7315,12 +7315,24 @@ rnd();
     var rows = new Array();
     function pushProd(prod, slot, initGr) {
       if (!prod) return;
-      var dup = rows.some(function(r){ return r.slot === slot && r.prod.id === prod.id; });
-      if (dup) return;
+      var sameSlot = rows.filter(function(r){ return r.slot === slot; });
+      if (sameSlot.some(function(r){ return r.prod.id === prod.id; })) return;
+      var isMainProt = prod.cat === 'mt' || prod.cat === 'sf' || prod.cat === 'pb' || prod.cat === 'cn';
+      if (isMainProt && sameSlot.some(function(r){
+        return r.prod.cat === 'mt' || r.prod.cat === 'sf' || r.prod.cat === 'pb' || r.prod.cat === 'cn';
+      })) return;
+      var isSide = prod.cat === 'gr' || prod.cat === 'bk' || prod.id === 'v1' || prod.id === 'v2';
+      if (isSide && sameSlot.some(function(r){
+        return r.prod.cat === 'gr' || r.prod.cat === 'bk' || r.prod.id === 'v1' || r.prod.id === 'v2';
+      })) return;
       var lim = portionBounds(prod);
       var gr = Math.max(lim.min, Math.min(lim.max, Math.round(initGr)));
       rows.push({ prod: prod, slot: slot, gr: gr, lim: lim });
     }
+
+    var pureFatPool = fatPool.filter(function(p){
+      return p.cat !== 'mt' && p.cat !== 'sf' && p.cat !== 'pb' && p.cat !== 'cn';
+    });
 
     mainSlots.forEach(function(slot, i){
       var pItem = protPool.at((vIdx + i) % protPool.length);
@@ -7329,8 +7341,8 @@ rnd();
       if (cItem && cItem.id !== pItem.id) {
         pushProd(cItem, slot, cItem.cat === 'gr' ? 75 : (cItem.cat === 'fr' ? 120 : 65));
       }
-      if (fatPool.length && (i === 0 || i === mainSlots.length - 1)) {
-        var fItem = fatPool.at((vIdx + i) % fatPool.length);
+      if (pureFatPool.length && (i === 0 || i === mainSlots.length - 1)) {
+        var fItem = pureFatPool.at((vIdx + i) % pureFatPool.length);
         pushProd(fItem, slot, fItem.cat === 'sc' ? 10 : 20);
       }
     });
@@ -7368,39 +7380,41 @@ rnd();
     }
 
     function loss(s) {
-      return Math.pow((s.k - totC) / 10, 2) * 2.4
-        + Math.pow(s.p - tgP, 2) * 1.4
-        + Math.pow(s.f - tgF, 2) * 2.4
-        + Math.pow(s.c - tgC, 2) * 1.0;
+      return Math.pow((s.k - totC) / 4, 2) * 3.0
+        + Math.pow(s.p - tgP, 2) * 2.0
+        + Math.pow(s.f - tgF, 2) * 3.0
+        + Math.pow(s.c - tgC, 2) * 1.8;
     }
 
-    for (var pass = 0; pass < 260; pass++) {
+    for (var pass = 0; pass < 360; pass++) {
       var cur = sumRows();
       var best = loss(cur);
       var bestIdx = -1;
       var bestDir = 0;
       for (var rIdx = 0; rIdx < rows.length; rIdx++) {
         var r = rows.at(rIdx);
+        var step = pass < 200 ? r.lim.step : 1;
         for (var dir = -1; dir <= 1; dir += 2) {
-          var nextGr = r.gr + dir * r.lim.step;
+          var nextGr = r.gr + dir * step;
           if (nextGr < r.lim.min || nextGr > r.lim.max) continue;
-          var dm = (dir * r.lim.step) / 100;
+          var dm = (dir * step) / 100;
           var sc = loss({
             k: cur.k + r.prod.k * dm,
             p: cur.p + r.prod.p * dm,
             f: cur.f + r.prod.f * dm,
             c: cur.c + r.prod.c * dm
           });
-          if (sc < best - 0.001) {
+          if (sc < best - 0.0005) {
             best = sc;
             bestIdx = rIdx;
-            bestDir = dir;
+            bestDir = dir * step;
           }
         }
       }
       if (bestIdx === -1) break;
-      rows.at(bestIdx).gr += bestDir * rows.at(bestIdx).lim.step;
+      rows.at(bestIdx).gr += bestDir;
     }
+
 
     var builtFood = rows.map(function(r){
       var m = r.gr / 100;
