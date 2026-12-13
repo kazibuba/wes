@@ -7768,6 +7768,99 @@ rnd();
   run._exactAnyComboV1 = true;
   window.buildOneDayMenu = run;
 })();
+(function manualMacroColorsPatch(){
+  'use strict';
+  var prev = window.updMRem;
+  if (typeof prev !== 'function' || prev._manualColorsV1) return;
+
+  var labelsByLang = {
+    ru: { got: 'Собрано', left: 'Добрать', over: 'Перебор', goal: 'Норма' },
+    uk: { got: 'Зібрано', left: 'Добрати', over: 'Перебір', goal: 'Норма' },
+    pl: { got: 'Zebrano', left: 'Brakuje', over: 'Nadwyżka', goal: 'Cel' },
+    en: { got: 'Collected', left: 'Left', over: 'Over', goal: 'Target' },
+    de: { got: 'Gesammelt', left: 'Offen', over: 'Drüber', goal: 'Ziel' }
+  };
+
+  function makeCell(title, curVal, goalVal, unit, t) {
+    var diff = Math.round(goalVal - curVal);
+    var box = document.createElement('div');
+    box.style.cssText = 'background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:9px;padding:6px 7px;font-size:11px;line-height:1.35';
+
+    var hd = document.createElement('div');
+    hd.style.cssText = 'font-weight:800;margin-bottom:3px;color:var(--text)';
+    hd.textContent = title;
+    box.appendChild(hd);
+
+    var r1 = document.createElement('div');
+    r1.style.color = '#30d158';
+    r1.style.fontWeight = '700';
+    r1.textContent = t.got + ': ' + Math.round(curVal) + ' ' + unit;
+    box.appendChild(r1);
+
+    var r2 = document.createElement('div');
+    r2.style.color = diff >= 0 ? '#ff9f0a' : '#ff453a';
+    r2.style.fontWeight = '700';
+    r2.textContent = (diff >= 0 ? t.left : t.over) + ': ' + Math.abs(diff) + ' ' + unit;
+    box.appendChild(r2);
+
+    var r3 = document.createElement('div');
+    r3.style.color = '#64d2ff';
+    r3.style.fontWeight = '700';
+    r3.textContent = t.goal + ': ' + Math.round(goalVal) + ' ' + unit;
+    box.appendChild(r3);
+
+    return box;
+  }
+
+  function wrapped() {
+    var out = prev.apply(this, arguments);
+    var card = document.getElementById('prevcard');
+    if (!card || typeof window.C !== 'function' || typeof window.getBase !== 'function') return out;
+
+    var lg = (window.G && G.lang) || 'ru';
+    var L = (window.T && (T[lg] || T.ru)) || { kc: 'ккал', g: 'г', bju: Array.of('Б', 'Ж', 'У') };
+    var t = labelsByLang[lg] || labelsByLang.ru;
+
+    var c = C();
+    var di = parseInt((document.getElementById('smday') && document.getElementById('smday').value) || '0', 10) || 0;
+    var dy = (c.week && c.week.at(di)) || D();
+    var B = getBase(c);
+    var ak = Number(dy && dy.akcal) || 0;
+    var tgK = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round((c.diet === 'lc' || c.diet === 'keto') ? B.nC : Math.max(0, (tgK - tgP * 4 - tgF * 9) / 4));
+
+    var sumK = 0, sumP = 0, sumF = 0, sumC = 0;
+    ((dy && dy.items) || Array.of()).forEach(function(it) {
+      sumK += Number(it.k) || 0;
+      sumP += Number(it.p) || 0;
+      sumF += Number(it.f) || 0;
+      sumC += Number(it.c) || 0;
+    });
+
+    var grid = document.getElementById('manual_macro_color_grid');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.id = 'manual_macro_color_grid';
+      grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px';
+      card.appendChild(grid);
+    }
+    grid.textContent = '';
+    grid.appendChild(makeCell(L.kc, sumK, tgK, L.kc, t));
+    grid.appendChild(makeCell(L.bju.at(0), sumP, tgP, L.g, t));
+    grid.appendChild(makeCell(L.bju.at(1), sumF, tgF, L.g, t));
+    grid.appendChild(makeCell(L.bju.at(2), sumC, tgC, L.g, t));
+
+    return out;
+  }
+
+  wrapped._manualColorsV1 = true;
+  window.updMRem = wrapped;
+  if (document.getElementById('mod') && document.getElementById('mod').classList.contains('show')) {
+    wrapped();
+  }
+})();
 
 </script>
 </body>
