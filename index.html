@@ -8671,6 +8671,183 @@ rnd();
   moveSleepBlock();
   syncEmptyLists();
 })();
+(function extraWorkoutPortionOfferPatch(){
+  'use strict';
+  if (window._extraWorkoutOfferV1) return;
+  window._extraWorkoutOfferV1 = true;
+
+  var dict = {
+    ru: {
+      tit: '➕ Добавлена доп. тренировка — готовая порция:',
+      btn: 'Добавить в день',
+      added: '✅ Доп. порция добавлена'
+    },
+    uk: {
+      tit: '➕ Додано дод. тренування — готова порція:',
+      btn: 'Додати в день',
+      added: '✅ Дод. порцію додано'
+    },
+    pl: {
+      tit: '➕ Dodano dodatkowy trening — gotowa porcja:',
+      btn: 'Dodaj do dnia',
+      added: '✅ Dodatkowa porcja dodana'
+    },
+    en: {
+      tit: '➕ Extra workout added — ready portion:',
+      btn: 'Add to day',
+      added: '✅ Extra portion added'
+    },
+    de: {
+      tit: '➕ Zusätzliches Training — fertige Portion:',
+      btn: 'Zum Tag hinzufügen',
+      added: '✅ Extraportion hinzugefügt'
+    }
+  };
+
+  var pool = Array.of(
+    { nm: 'Изолят протеина с бананом', k: 220, p: 27, f: 1, c: 26 },
+    { nm: 'Греческий йогурт 2% с ягодами и мёдом', k: 210, p: 17, f: 4, c: 26 },
+    { nm: 'Творог 2% с бананом', k: 205, p: 22, f: 3, c: 23 },
+    { nm: 'Овсянка на воде с изолятом протеина', k: 235, p: 26, f: 3.5, c: 25 }
+  );
+
+  var prevBuild = window.buildOneDayMenu;
+  if (typeof prevBuild === 'function' && !prevBuild._extraWkSnap) {
+    var wrappedBuild = function(vIdx, c, B, dy) {
+      var res = prevBuild.apply(this, arguments);
+      if (dy && typeof dy === 'object') {
+        dy._planBaseAkcal = Number(dy.akcal) || 0;
+        dy._extraWkPending = false;
+      }
+      return res;
+    };
+    wrappedBuild._extraWkSnap = true;
+    window.buildOneDayMenu = wrappedBuild;
+  }
+
+  function trackActivityChange(beforeAk, beforeItemsLen) {
+    if (typeof window.D !== 'function') return;
+    var dy = D();
+    if (!dy) return;
+    var afterAk = Number(dy.akcal) || 0;
+    var hadPlan = beforeItemsLen > 0;
+    if (hadPlan && afterAk > beforeAk) {
+      var baseAk = typeof dy._planBaseAkcal === 'number' ? dy._planBaseAkcal : beforeAk;
+      dy._planBaseAkcal = baseAk;
+      dy._extraWkDelta = Math.max(0, Math.round(afterAk - baseAk));
+      dy._extraWkPending = dy._extraWkDelta >= 30;
+    } else if (!hadPlan) {
+      dy._planBaseAkcal = afterAk;
+      dy._extraWkPending = false;
+    }
+  }
+
+  Array.of('saveActivity', 'saveA', 'addA').forEach(function(fnName) {
+    var orig = window[fnName];
+    if (typeof orig === 'function' && !orig._extraWkHook) {
+      var wrapped = function() {
+        var dy = typeof window.D === 'function' ? D() : null;
+        var beforeAk = dy ? (Number(dy.akcal) || 0) : 0;
+        var beforeLen = (dy && Array.isArray(dy.items)) ? dy.items.length : 0;
+        var out = orig.apply(this, arguments);
+        trackActivityChange(beforeAk, beforeLen);
+        renderOfferBanner();
+        return out;
+      };
+      wrapped._extraWkHook = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  function renderOfferBanner() {
+    var old = document.getElementById('extra_wk_offer_box');
+    if (typeof window.D !== 'function') {
+      if (old) old.remove();
+      return;
+    }
+    var dy = D();
+    var items = (dy && Array.isArray(dy.items)) ? dy.items : Array.of();
+    var delta = Number(dy && dy._extraWkDelta) || 0;
+    if (!dy || !dy._extraWkPending || !items.length || delta < 30) {
+      if (old) old.remove();
+      return;
+    }
+
+    var host = document.getElementById('advbox');
+    if (!host || !host.parentNode) return;
+
+    var lg = (window.G && G.lang && dict[G.lang]) ? G.lang : 'ru';
+    var t = dict[lg];
+    var L = (window.T && (T[lg] || T.ru)) || { kc: 'ккал', g: 'г', bju: Array.of('Б', 'Ж', 'У') };
+
+    var pick = pool.at(Math.abs(delta) % pool.length);
+    var scale = Math.max(0.6, Math.min(2.2, delta / pick.k));
+    var gr = Math.round(180 * scale);
+    var pk = Math.round(delta);
+    var pp = Math.round(pick.p * scale);
+    var pf = Math.round(pick.f * scale);
+    var pc = Math.round(pick.c * scale);
+
+    var box = old || document.createElement('div');
+    box.id = 'extra_wk_offer_box';
+    box.className = 'advbox';
+    box.style.cssText = 'background:rgba(48,209,88,.12);border:1px solid rgba(48,209,88,.45);margin-bottom:8px';
+    box.textContent = '';
+
+    var tit = document.createElement('div');
+    tit.style.cssText = 'font-weight:800;color:#30d158;margin-bottom:3px';
+    tit.textContent = t.tit;
+    box.appendChild(tit);
+
+    var desc = document.createElement('div');
+    desc.style.cssText = 'font-size:11.5px;margin-bottom:6px;color:var(--text)';
+    desc.textContent = pick.nm + ' (' + gr + ' ' + L.g + ') · +' + pk + ' ' + L.kc
+      + ' (' + L.bju.at(0) + ':' + pp + ' ' + L.bju.at(1) + ':' + pf + ' ' + L.bju.at(2) + ':' + pc + ')';
+    box.appendChild(desc);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'adv-btn';
+    btn.style.cssText = 'margin:0;background:#30d158;color:#000';
+    btn.textContent = t.btn;
+    btn.onclick = function() {
+      dy.items.push({
+        nm: pick.nm,
+        gr: gr,
+        k: pk,
+        p: pp,
+        f: pf,
+        c: pc,
+        eaten: false,
+        mealType: 'sn'
+      });
+      dy._planBaseAkcal = Number(dy.akcal) || 0;
+      dy._extraWkPending = false;
+      dy._extraWkDelta = 0;
+      if (typeof window.sv === 'function') sv();
+      if (typeof window.rnd === 'function') rnd();
+      if (typeof window.toast === 'function') toast(t.added);
+    };
+    box.appendChild(btn);
+
+    if (!old) {
+      host.parentNode.insertBefore(box, host.nextSibling);
+    }
+  }
+
+  var prevRnd = window.rnd;
+  if (typeof prevRnd === 'function' && !prevRnd._extraWkOffer) {
+    var wrappedRnd = function() {
+      var res = prevRnd.apply(this, arguments);
+      renderOfferBanner();
+      return res;
+    };
+    wrappedRnd._extraWkOffer = true;
+    window.rnd = wrappedRnd;
+  }
+
+  renderOfferBanner();
+})();
 
 </script>
 </body>
