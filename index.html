@@ -8228,6 +8228,268 @@ rnd();
   polished._macroPolishV3 = true;
   window.buildOneDayMenu = polished;
 })();
+(function favMacroBalancePolishV5(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._macroPolishV5) return;
+
+  function isProtAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function isSavoryProt(p) {
+    return Boolean(p && (p.cat === 'mt' || p.cat === 'sf' || p.cat === 'pb' || p.cat === 'cn' || p.id === 'd1' || p.id === 'd2'));
+  }
+
+  function isGrainSide(p) {
+    return Boolean(p && (p.cat === 'gr' || p.cat === 'bk' || p.id === 'v1' || p.id === 'v2'));
+  }
+
+  function isSnackFood(p) {
+    return Boolean(p && !isSavoryProt(p) && !isGrainSide(p) && p.cat !== 'sc' && p.cat !== 'sp');
+  }
+
+  function bounds(p, relaxed) {
+    if (p.cat === 'sc') return { min: 1, max: relaxed ? 65 : 40 };
+    if (p.cat === 'sw') return { min: 3, max: relaxed ? 95 : 65 };
+    if (p.cat === 'fr') return { min: 40, max: relaxed ? 260 : 190 };
+    if (p.cat === 'gr') return { min: 25, max: relaxed ? 280 : 210 };
+    if (p.id === 'd1') return { min: 55, max: relaxed ? 385 : 275 };
+    return { min: 30, max: relaxed ? 420 : 300 };
+  }
+
+  function solve3x3(A, b) {
+    var M = [
+      [A[0][0], A[0][1], A[0][2], b[0]],
+      [A[1][0], A[1][1], A[1][2], b[1]],
+      [A[2][0], A[2][1], A[2][2], b[2]]
+    ];
+    for (var col = 0; col < 3; col++) {
+      var pivot = col;
+      for (var r = col + 1; r < 3; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+      }
+      if (Math.abs(M[pivot][col]) < 1e-6) return null;
+      var tmp = M[col];
+      M[col] = M[pivot];
+      M[pivot] = tmp;
+      var div = M[col][col];
+      for (var j = col; j < 4; j++) M[col][j] /= div;
+      for (var r2 = 0; r2 < 3; r2++) {
+        if (r2 === col) continue;
+        var factor = M[r2][col];
+        for (var j2 = col; j2 < 4; j2++) M[r2][j2] -= factor * M[col][j2];
+      }
+    }
+    return [M[0][3], M[1][3], M[2][3]];
+  }
+
+  function wrapped(vIdx, c, B, dy) {
+    var items = prev(vIdx, c, B, dy);
+    if (!(c && c.onlyFavFoods && Array.isArray(c.favFoods) && c.favFoods.length > 0)) {
+      return items;
+    }
+
+    var lg = (window.G && G.lang) || 'ru';
+    var mainCount = (typeof c.autoMains === 'number' && c.autoMains > 0) ? c.autoMains : 3;
+    var snackCount = (typeof c.autoSnacks === 'number' && c.autoSnacks >= 0) ? c.autoSnacks : 1;
+
+    var mainSlots = mainCount === 2
+      ? ['br', 'di']
+      : (mainCount === 4 ? ['br', 'lu', 'as', 'di'] : ['br', 'lu', 'di']);
+    var snackSlots = [];
+    for (var s = 0; s < snackCount; s++) snackSlots.push('sn' + (s + 1));
+
+    var addons = Array.isArray(items) ? items.filter(isProtAddon) : [];
+    addons.forEach(function(pa, idx) {
+      pa.mealType = snackSlots.length
+        ? snackSlots[idx % snackSlots.length]
+        : mainSlots[mainSlots.length - 1];
+    });
+
+    var favObjs = c.favFoods
+      .map(function(id) { return typeof window.byId === 'function' ? byId(id) : null; })
+      .filter(function(p) { return p && p.k > 0 && p.cat !== 'sp'; });
+    if (!favObjs.length) return items;
+
+    var mainProts = favObjs.filter(isSavoryProt);
+    if (!mainProts.length) {
+      mainProts = favObjs.filter(function(p) { return (p.p || 0) >= 12; });
+    }
+    var mainSides = favObjs.filter(isGrainSide);
+    var snackPool = favObjs.filter(isSnackFood);
+    if (!snackPool.length) snackPool = favObjs.filter(function(p) { return !isSavoryProt(p); });
+    if (!snackPool.length) snackPool = favObjs;
+
+    var editable = [];
+    var shift = Math.abs(Number(vIdx) || 0);
+
+    mainSlots.forEach(function(slot, i) {
+      if (mainProts.length) {
+        var mp = mainProts[(shift + i) % mainProts.length];
+        var b1 = bounds(mp, false);
+        editable.push({ prod: mp, slot: slot, gr: Math.min(b1.max, Math.max(b1.min, 140)), minG: b1.min, maxG: b1.max });
+      }
+      if (mainSides.length) {
+        var ms = mainSides[(shift + i) % mainSides.length];
+        var b2 = bounds(ms, false);
+        editable.push({ prod: ms, slot: slot, gr: Math.min(b2.max, Math.max(b2.min, 85)), minG: b2.min, maxG: b2.max });
+      }
+    });
+
+    snackSlots.forEach(function(slot, i) {
+      var sn = snackPool[(shift + i) % snackPool.length];
+      if (!sn) return;
+      var bs = bounds(sn, false);
+      editable.push({ prod: sn, slot: slot, gr: Math.min(bs.max, Math.max(bs.min, 130)), minG: bs.min, maxG: bs.max });
+    });
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var addK = addons.reduce(function(sum, x) { return sum + (Number(x.k) || 0); }, 0);
+    var addP = addons.reduce(function(sum, x) { return sum + (Number(x.p) || 0); }, 0);
+    var addF = addons.reduce(function(sum, x) { return sum + (Number(x.f) || 0); }, 0);
+    var addC = addons.reduce(function(sum, x) { return sum + (Number(x.c) || 0); }, 0);
+
+    function roundedTotals() {
+      var k = addK, p = addP, f = addF, cb = addC;
+      for (var idx = 0; idx < editable.length; idx++) {
+        var r = editable[idx];
+        var m = r.gr / 100;
+        k += Math.round(r.prod.k * m);
+        p += Math.round(r.prod.p * m);
+        f += Math.round(r.prod.f * m);
+        cb += Math.round(r.prod.c * m);
+      }
+      return { k: k, p: p, f: f, c: cb };
+    }
+
+    function loss(t) {
+      return Math.pow(t.p - tgP, 2) * 35
+        + Math.pow(t.f - tgF, 2) * 40
+        + Math.pow(t.c - tgC, 2) * 28
+        + Math.pow(t.k - totC, 2) * 6;
+    }
+
+    function fitTriplet() {
+      if (editable.length < 3) return false;
+      var best = null;
+      var bestL = Infinity;
+      for (var i = 0; i < editable.length; i++) {
+        for (var j = i + 1; j < editable.length; j++) {
+          for (var k = j + 1; k < editable.length; k++) {
+            var fixP = addP, fixF = addF, fixC = addC;
+            for (var m = 0; m < editable.length; m++) {
+              if (m === i || m === j || m === k) continue;
+              var ratio = editable[m].gr / 100;
+              fixP += editable[m].prod.p * ratio;
+              fixF += editable[m].prod.f * ratio;
+              fixC += editable[m].prod.c * ratio;
+            }
+            var ei = editable[i], ej = editable[j], ek = editable[k];
+            var sol = solve3x3(
+              [
+                [ei.prod.p / 100, ej.prod.p / 100, ek.prod.p / 100],
+                [ei.prod.f / 100, ej.prod.f / 100, ek.prod.f / 100],
+                [ei.prod.c / 100, ej.prod.c / 100, ek.prod.c / 100]
+              ],
+              [tgP - fixP, tgF - fixF, tgC - fixC]
+            );
+            if (!sol) continue;
+            var g0 = Math.round(sol[0]);
+            var g1 = Math.round(sol[1]);
+            var g2 = Math.round(sol[2]);
+            if (g0 < ei.minG || g0 > ei.maxG) continue;
+            if (g1 < ej.minG || g1 > ej.maxG) continue;
+            if (g2 < ek.minG || g2 > ek.maxG) continue;
+            var o0 = ei.gr, o1 = ej.gr, o2 = ek.gr;
+            ei.gr = g0;
+            ej.gr = g1;
+            ek.gr = g2;
+            var curL = loss(roundedTotals());
+            ei.gr = o0;
+            ej.gr = o1;
+            ek.gr = o2;
+            if (curL < bestL) {
+              bestL = curL;
+              best = { i: i, j: j, k: k, g0: g0, g1: g1, g2: g2 };
+            }
+          }
+        }
+      }
+      if (!best) return false;
+      editable[best.i].gr = best.g0;
+      editable[best.j].gr = best.g1;
+      editable[best.k].gr = best.g2;
+      return true;
+    }
+
+    if (!fitTriplet()) {
+      editable.forEach(function(r) {
+        var rb = bounds(r.prod, true);
+        r.minG = rb.min;
+        r.maxG = rb.max;
+      });
+      fitTriplet();
+    }
+
+    for (var pass = 0; pass < 200; pass++) {
+      var curLoss = loss(roundedTotals());
+      if (curLoss === 0) break;
+      var improved = false;
+      for (var a = 0; a < editable.length && !improved; a++) {
+        for (var da = -1; da <= 1; da++) {
+          var ga = editable[a].gr + da;
+          if (ga < editable[a].minG || ga > editable[a].maxG) continue;
+          for (var b = a; b < editable.length && !improved; b++) {
+            for (var db = -1; db <= 1; db++) {
+              if (da === 0 && db === 0) continue;
+              if (a === b && db !== 0) continue;
+              var gb = editable[b].gr + db;
+              if (gb < editable[b].minG || gb > editable[b].maxG) continue;
+              var oldA = editable[a].gr;
+              var oldB = editable[b].gr;
+              editable[a].gr = ga;
+              editable[b].gr = gb;
+              if (loss(roundedTotals()) < curLoss) {
+                improved = true;
+              } else {
+                editable[a].gr = oldA;
+                editable[b].gr = oldB;
+              }
+            }
+          }
+        }
+      }
+      if (!improved) break;
+    }
+
+    return editable.map(function(r) {
+      var m = r.gr / 100;
+      return {
+        nm: (r.prod.n && (r.prod.n[lg] || r.prod.n.ru || r.prod.n.en)) || r.prod.id,
+        gr: Math.round(r.gr),
+        k: Math.round(r.prod.k * m),
+        p: Math.round(r.prod.p * m),
+        f: Math.round(r.prod.f * m),
+        c: Math.round(r.prod.c * m),
+        eaten: false,
+        mealType: r.slot
+      };
+    }).concat(addons);
+  }
+
+  wrapped._macroPolishV5 = true;
+  window.buildOneDayMenu = wrapped;
+})();
 
 </script>
 </body>
