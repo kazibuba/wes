@@ -7861,6 +7861,169 @@ rnd();
     wrapped();
   }
 })();
+(function manualTrimAndUncheckedPatch(){
+  'use strict';
+  if (window._manualTrimUncheckedV1) return;
+  window._manualTrimUncheckedV1 = true;
+
+  var dict = {
+    ru: { trimTit: 'Перебор — что можно убрать:', cut: 'убрать', del: 'Убрать' },
+    uk: { trimTit: 'Перебір — що можна прибрати:', cut: 'прибрати', del: 'Прибрати' },
+    pl: { trimTit: 'Nadwyżka — co można usunąć:', cut: 'usunąć', del: 'Usuń' },
+    en: { trimTit: 'Over target — suggested to remove:', cut: 'remove', del: 'Remove' },
+    de: { trimTit: 'Überschuss — zum Entfernen:', cut: 'entfernen', del: 'Entfernen' }
+  };
+
+  function forcePlannedStatus() {
+    var b2 = document.getElementById('et2');
+    if (typeof window.setEat === 'function' && b2) {
+      setEat(false, b2);
+    } else {
+      window.eatSt = false;
+    }
+  }
+
+  var _prevOpenM = window.openM;
+  if (typeof _prevOpenM === 'function') {
+    window.openM = function() {
+      var res = _prevOpenM.apply(this, arguments);
+      forcePlannedStatus();
+      if (typeof window.updMRem === 'function') updMRem();
+      return res;
+    };
+  }
+
+  var _prevAddM = window.addM;
+  if (typeof _prevAddM === 'function') {
+    window.addM = function() {
+      var res = _prevAddM.apply(this, arguments);
+      if (typeof window.updMRem === 'function') updMRem();
+      return res;
+    };
+  }
+
+  var smday = document.getElementById('smday');
+  if (smday) {
+    smday.addEventListener('change', function() {
+      setTimeout(forcePlannedStatus, 0);
+    });
+  }
+
+  function renderTrimSuggestions() {
+    var card = document.getElementById('prevcard');
+    if (!card || typeof window.C !== 'function' || typeof window.getBase !== 'function') return;
+
+    var lg = (window.G && G.lang) || 'ru';
+    var L = (window.T && (T[lg] || T.ru)) || { kc: 'ккал', g: 'г', bju: Array.of('Б', 'Ж', 'У') };
+    var t = dict[lg] || dict.ru;
+
+    var c = C();
+    var di = parseInt((document.getElementById('smday') && document.getElementById('smday').value) || '0', 10) || 0;
+    var dy = (c.week && c.week.at(di)) || D();
+    var B = getBase(c);
+    var ak = Number(dy && dy.akcal) || 0;
+    var tgK = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round((c.diet === 'lc' || c.diet === 'keto') ? B.nC : Math.max(0, (tgK - tgP * 4 - tgF * 9) / 4));
+
+    var items = (dy && Array.isArray(dy.items)) ? dy.items : Array.of();
+    var sumK = 0, sumP = 0, sumF = 0, sumC = 0;
+    items.forEach(function(it) {
+      sumK += Number(it.k) || 0;
+      sumP += Number(it.p) || 0;
+      sumF += Number(it.f) || 0;
+      sumC += Number(it.c) || 0;
+    });
+
+    var overK = Math.max(0, Math.round(sumK - tgK));
+    var overP = Math.max(0, Math.round(sumP - tgP));
+    var overF = Math.max(0, Math.round(sumF - tgF));
+    var overC = Math.max(0, Math.round(sumC - tgC));
+
+    var oldBox = document.getElementById('manual_trim_box');
+    if ((overK <= 0 && overP <= 0 && overF <= 0 && overC <= 0) || !items.length) {
+      if (oldBox) oldBox.remove();
+      return;
+    }
+
+    var needParts = Array.of();
+    if (overK > 0) needParts.push(L.kc + ': ' + t.cut + ' ' + overK + ' ' + L.kc);
+    if (overP > 0) needParts.push(L.bju.at(0) + ': ' + t.cut + ' ' + overP + ' ' + L.g);
+    if (overF > 0) needParts.push(L.bju.at(1) + ': ' + t.cut + ' ' + overF + ' ' + L.g);
+    if (overC > 0) needParts.push(L.bju.at(2) + ': ' + t.cut + ' ' + overC + ' ' + L.g);
+
+    var ranked = items.map(function(it, idx) {
+      var score = (overP > 0 ? (Number(it.p) || 0) * 6 : 0)
+        + (overF > 0 ? (Number(it.f) || 0) * 9 : 0)
+        + (overC > 0 ? (Number(it.c) || 0) * 4 : 0)
+        + (overK > 0 ? (Number(it.k) || 0) * 0.5 : 0);
+      return { it: it, idx: idx, score: score };
+    }).filter(function(x) {
+      return x.score > 0;
+    }).sort(function(a, b) {
+      return b.score - a.score;
+    }).slice(0, 3);
+
+    if (!ranked.length) {
+      if (oldBox) oldBox.remove();
+      return;
+    }
+
+    var box = oldBox || document.createElement('div');
+    box.id = 'manual_trim_box';
+    box.style.cssText = 'margin-top:8px;padding:7px 8px;border-radius:9px;background:rgba(255,69,58,.1);border:1px solid rgba(255,69,58,.35);font-size:11px;line-height:1.35';
+    box.textContent = '';
+
+    var hd = document.createElement('div');
+    hd.style.cssText = 'color:#ff453a;font-weight:800;margin-bottom:3px';
+    hd.textContent = t.trimTit;
+    box.appendChild(hd);
+
+    var summary = document.createElement('div');
+    summary.style.cssText = 'color:#ff9f0a;font-weight:700;margin-bottom:6px';
+    summary.textContent = needParts.join(' · ');
+    box.appendChild(summary);
+
+    ranked.forEach(function(entry) {
+      var it = entry.it;
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-radius:7px;background:rgba(0,0,0,.22);margin-top:4px';
+
+      var info = document.createElement('span');
+      info.style.cssText = 'flex:1;min-width:0;color:var(--text)';
+      info.textContent = (it.nm || '') + ' (' + (it.gr || 0) + ' ' + L.g + ') · -' + (it.k || 0) + ' ' + L.kc
+        + ' (' + L.bju.at(0) + ':' + (it.p || 0) + ' ' + L.bju.at(1) + ':' + (it.f || 0) + ' ' + L.bju.at(2) + ':' + (it.c || 0) + ')';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = t.del;
+      btn.style.cssText = 'flex:0 0 auto;border:none;border-radius:7px;padding:4px 8px;background:#ff453a;color:#fff;font-size:10.5px;font-weight:800;cursor:pointer';
+      btn.onclick = function() {
+        dy.items.splice(entry.idx, 1);
+        if (typeof window.sv === 'function') sv();
+        if (typeof window.rnd === 'function') rnd();
+        if (typeof window.rndSession === 'function') rndSession();
+        if (typeof window.updMRem === 'function') updMRem();
+      };
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+
+    if (!oldBox) card.appendChild(box);
+  }
+
+  var _prevUpdMRem = window.updMRem;
+  if (typeof _prevUpdMRem === 'function') {
+    window.updMRem = function() {
+      var res = _prevUpdMRem.apply(this, arguments);
+      renderTrimSuggestions();
+      return res;
+    };
+  }
+})();
 
 </script>
 </body>
