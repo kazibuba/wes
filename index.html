@@ -8390,6 +8390,34 @@ rnd();
 
   cleanSnackChips();
 })();
+(function hideNumberedSnackChipsKeepPlusV2(){
+  'use strict';
+  if (window._hideNumberedSnackChipsV2) return;
+  window._hideNumberedSnackChipsV2 = true;
+
+  var numberedSnackRe = /(Перекус|Przekąska|Snack)\s*\d+/i;
+
+  function cleanSnackChips() {
+    var chips = document.querySelectorAll('.modal .chip');
+    chips.forEach(function(btn) {
+      if (btn.classList && btn.classList.contains('addm')) return;
+      var txt = String(btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (numberedSnackRe.test(txt)) {
+        btn.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  var obs = new MutationObserver(cleanSnackChips);
+  obs.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: Array.of('class')
+  });
+
+  cleanSnackChips();
+})();
 
 </script>
 </body>
