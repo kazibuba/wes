@@ -9280,6 +9280,26 @@ rnd();
 
   enhanceArchiveCard();
 })();
+(function softenDarkTextContrastPatch(){
+  'use strict';
+  if (window._softenDarkTextV1) return;
+  window._softenDarkTextV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'soften_dark_text_css';
+  css.textContent =
+    '.dark{--text:#c7c7cc;--sec:#7f7f87}' +
+    '.dark b,.dark strong,.dark h1,.dark h2,.dark h3,.dark .mhead,.dark .mhead b,' +
+    '.dark .sheet,.dark .modal,.dark .card,.dark .fitem,.dark .sritem,.dark .sess-it,' +
+    '.dark .chip,.dark .gchip,.dark .seg button.act,.dark input,.dark select,.dark textarea{' +
+      'color:#c7c7cc' +
+    '}' +
+    '.dark .btn,.dark .btn-add-big,.dark .btn-cust-top,.dark .chip.act,.dark .gchip.act,' +
+    '.dark .dayb.act,.dark .fchk.yes,.dark .au-seg-btn.act,.dark .adv-btn{' +
+      'color:#e5e5ea' +
+    '}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
