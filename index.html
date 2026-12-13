@@ -9396,6 +9396,34 @@ rnd();
     '}';
   document.head.appendChild(css);
 })();
+(function darkenLightThemeTextPatch(){
+  'use strict';
+  if (window._darkenLightTextV1) return;
+  window._darkenLightTextV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'darken_light_theme_text_css';
+  css.textContent =
+    ':root:not(.dark),body:not(.dark){--text:#111113;--sec:#3a3a3c}' +
+    'body:not(.dark) .tit,body:not(.dark) .sub,body:not(.dark) label,' +
+    'body:not(.dark) .fld label,body:not(.dark) .box span,' +
+    'body:not(.dark) .mgrp-sub,body:not(.dark) .wtr-note,' +
+    'body:not(.dark) .start-row,body:not(.dark) .diet-desc,' +
+    'body:not(.dark) .disc,body:not(.dark) .seg button:not(.act),' +
+    'body:not(.dark) .bnav button:not(.act),body:not(.dark) .clbl,' +
+    'body:not(.dark) .ckc,body:not(.dark) .prev-mac,' +
+    'body:not(.dark) .act-day-tit,body:not(.dark) .supp-today-tit,' +
+    'body:not(.dark) .supp-grp-memo{' +
+      'color:#3a3a3c!important' +
+    '}' +
+    'body:not(.dark) .seg button.act,body:not(.dark) .card,' +
+    'body:not(.dark) input,body:not(.dark) select,body:not(.dark) textarea,' +
+    'body:not(.dark) .mgrp-tit,body:not(.dark) .act-day-st,' +
+    'body:not(.dark) .chk-it,body:not(.dark) .fitem{' +
+      'color:#111113!important' +
+    '}';
+  document.head.appendChild(css);
+})();
 
 </script>
 </body>
