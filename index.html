@@ -8613,6 +8613,64 @@ rnd();
     window.buildOneDayMenu = wrappedBuild;
   }
 })();
+(function moveSleepToTodayAndHideEmptyFoodListPatch(){
+  'use strict';
+  if (window._moveSleepHideEmptyV1) return;
+  window._moveSleepHideEmptyV1 = true;
+
+  function moveSleepBlock() {
+    var todayTab = document.getElementById('tab_today');
+    var slpTit = document.getElementById('lslp');
+    if (!todayTab || !slpTit) return;
+    var slpCard = slpTit.nextElementSibling;
+    if (slpTit.parentNode !== todayTab) {
+      todayTab.appendChild(slpTit);
+      if (slpCard && slpCard.classList && slpCard.classList.contains('card')) {
+        todayTab.appendChild(slpCard);
+      }
+    }
+  }
+
+  function hasFoodItems() {
+    if (typeof window.D === 'function') {
+      var dy = D();
+      if (dy && Array.isArray(dy.items)) return dy.items.length > 0;
+    }
+    var pf = document.getElementById('plan_flist');
+    var tf = document.getElementById('flist');
+    return Boolean((pf && pf.querySelector('.fitem')) || (tf && tf.querySelector('.fitem')));
+  }
+
+  function syncEmptyLists() {
+    var hasItems = hasFoodItems();
+    Array.of('flist', 'plan_flist').forEach(function(id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      if (hasItems) {
+        box.classList.remove('hide');
+        box.style.removeProperty('display');
+      } else {
+        box.classList.add('hide');
+        box.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  var prevRnd = window.rnd;
+  if (typeof prevRnd === 'function' && !prevRnd._sleepAndEmptyList) {
+    var wrappedRnd = function() {
+      var out = prevRnd.apply(this, arguments);
+      moveSleepBlock();
+      syncEmptyLists();
+      return out;
+    };
+    wrappedRnd._sleepAndEmptyList = true;
+    window.rnd = wrappedRnd;
+  }
+
+  moveSleepBlock();
+  syncEmptyLists();
+})();
 
 </script>
 </body>
