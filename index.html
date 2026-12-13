@@ -7452,6 +7452,254 @@ rnd();
     return builtFood.concat(protAddons);
   };
 })();
+(function favMenuCleanFix(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._favCleanFix) return;
+
+  function isProtAddon(it) {
+    if (!it) return false;
+    if (it._protAuto) return true;
+    return /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow|proteinriegel/i.test(String(it.nm || ''));
+  }
+
+  function boundsFor(p) {
+    if (!p) return { min: 30, max: 220, step: 5 };
+    if (p.id === 'd1') return { min: 55, max: 220, step: 55 };
+    if (p.cat === 'sc') return { min: 5, max: 15, step: 1 };
+    if (p.cat === 'sw') return p.f > 25 ? { min: 15, max: 35, step: 1 } : { min: 10, max: 30, step: 1 };
+    if (p.cat === 'gr') return { min: 45, max: 120, step: 1 };
+    if (p.cat === 'bk') return { min: 30, max: 85, step: 1 };
+    if (p.cat === 'da') {
+      return (p.id === 'd17' || p.id === 'd18' || p.id === 'd19')
+        ? { min: 25, max: 60, step: 1 }
+        : { min: 100, max: 240, step: 5 };
+    }
+    if (p.cat === 'mt' || p.cat === 'sf' || p.cat === 'pb' || p.cat === 'cn') {
+      return { min: 90, max: 200, step: 5 };
+    }
+    if (p.cat === 'fr') return { min: 80, max: 180, step: 5 };
+    if (p.cat === 'vg') return p.id === 'v13' ? { min: 45, max: 110, step: 5 } : { min: 80, max: 180, step: 10 };
+    return { min: 30, max: 200, step: 5 };
+  }
+
+  function isMainProtCat(cat) {
+    return cat === 'mt' || cat === 'sf' || cat === 'pb' || cat === 'cn';
+  }
+
+  function isSideProd(p) {
+    return p.cat === 'gr' || p.cat === 'bk' || p.id === 'v1' || p.id === 'v2';
+  }
+
+  function wrapped(vIdx, c, B, dy) {
+    var favIds = (c && Array.isArray(c.favFoods)) ? c.favFoods.slice() : new Array();
+    if (!(c && c.onlyFavFoods && favIds.length > 0)) {
+      return prev(vIdx, c, B, dy);
+    }
+
+    var savedSlot = window._cardSlotCounter;
+    window._cardSlotCounter = 0;
+    var baseItems = prev(vIdx, c, B, dy);
+    window._cardSlotCounter = savedSlot;
+
+    var mainCount = (typeof c.autoMains === 'number' && c.autoMains > 0) ? c.autoMains : 3;
+    var snackCount = (typeof c.autoSnacks === 'number' && c.autoSnacks >= 0) ? c.autoSnacks : 1;
+
+    var protAddons = Array.isArray(baseItems) ? baseItems.filter(isProtAddon) : new Array();
+    protAddons.forEach(function(pa, idx) {
+      pa.mealType = snackCount > 0 ? ('sn' + ((idx % snackCount) + 1)) : 'di';
+    });
+
+    var lg = (window.G && G.lang) || 'ru';
+    var noCook = (Number(vIdx) % 3) === 1;
+    var favObjs = favIds
+      .map(function(id) { return typeof window.byId === 'function' ? byId(id) : null; })
+      .filter(function(p) { return p && p.k > 0 && p.cat !== 'sp' && isItemCompat(p, c, noCook); });
+
+    if (!favObjs.length) {
+      favObjs = favIds
+        .map(function(id) { return typeof window.byId === 'function' ? byId(id) : null; })
+        .filter(function(p) { return p && p.k > 0 && p.cat !== 'sp'; });
+    }
+    if (!favObjs.length) return baseItems;
+
+    var mainSlots = mainCount === 2
+      ? new Array('br', 'di')
+      : (mainCount === 4 ? new Array('br', 'lu', 'as', 'di') : new Array('br', 'lu', 'di'));
+    var snackSlots = new Array();
+    for (var s = 0; s < snackCount; s++) snackSlots.push('sn' + (s + 1));
+
+    var protPool = favObjs.filter(function(p) {
+      return p.p >= 10 || isMainProtCat(p.cat) || p.cat === 'da';
+    });
+    var carbPool = favObjs.filter(function(p) {
+      return p.c >= 12 || isSideProd(p) || p.cat === 'fr';
+    });
+    var mainCarbPool = carbPool.filter(isSideProd);
+    var pureFatPool = favObjs.filter(function(p) {
+      return !isMainProtCat(p.cat) && (p.f >= 15 || p.cat === 'sw' || p.cat === 'sc' || p.id === 'v13');
+    });
+    var richFatProt = favObjs.filter(function(p) {
+      return (p.f || 0) >= 8 && (isMainProtCat(p.cat) || p.id === 'd1' || p.cat === 'da');
+    });
+    var snackPool = favObjs.filter(function(p) {
+      return p.cat === 'fr' || p.cat === 'da' || p.cat === 'sw' || p.cat === 'bk';
+    });
+
+    if (!protPool.length) protPool = favObjs;
+    if (!carbPool.length) carbPool = favObjs;
+    if (!mainCarbPool.length) mainCarbPool = carbPool;
+    if (!snackPool.length) snackPool = favObjs;
+
+    var usedCount = {};
+    function pickRotated(pool, offset) {
+      if (!pool.length) return null;
+      var bestItem = null;
+      var bestUses = 9999;
+      for (var k = 0; k < pool.length; k++) {
+        var cand = pool.at((offset + k) % pool.length);
+        var u = usedCount[cand.id] || 0;
+        if (u < bestUses) {
+          bestUses = u;
+          bestItem = cand;
+        }
+      }
+      if (bestItem) usedCount[bestItem.id] = (usedCount[bestItem.id] || 0) + 1;
+      return bestItem;
+    }
+
+    var rows = new Array();
+    function pushProd(prod, slot, initGr) {
+      if (!prod) return;
+      var sameSlot = rows.filter(function(r) { return r.slot === slot; });
+      if (sameSlot.some(function(r) { return r.prod.id === prod.id; })) return;
+      if (isMainProtCat(prod.cat) && sameSlot.some(function(r) { return isMainProtCat(r.prod.cat); })) return;
+      if (isSideProd(prod) && sameSlot.some(function(r) { return isSideProd(r.prod); })) return;
+      var lim = boundsFor(prod);
+      var gr = Math.max(lim.min, Math.min(lim.max, Math.round(initGr)));
+      rows.push({ prod: prod, slot: slot, gr: gr, lim: { min: lim.min, max: lim.max, step: lim.step } });
+    }
+
+    var dayShift = Math.abs(Number(vIdx) || 0);
+    mainSlots.forEach(function(slot, i) {
+      var pPool = (!pureFatPool.length && richFatProt.length && (i === 0 || i === mainSlots.length - 1))
+        ? richFatProt
+        : protPool;
+      var pItem = pickRotated(pPool, dayShift + i);
+      var cItem = pickRotated(mainCarbPool, dayShift + i);
+      if (pItem) pushProd(pItem, slot, pItem.id === 'd1' ? 110 : 145);
+      if (cItem && (!pItem || cItem.id !== pItem.id)) {
+        pushProd(cItem, slot, cItem.cat === 'gr' ? 75 : (cItem.cat === 'fr' ? 120 : 65));
+      }
+      if (pureFatPool.length && (i === 0 || i === mainSlots.length - 1)) {
+        var fItem = pickRotated(pureFatPool, dayShift + i);
+        if (fItem) pushProd(fItem, slot, fItem.cat === 'sc' ? 10 : (fItem.id === 'd1' ? 110 : 20));
+      }
+    });
+
+    snackSlots.forEach(function(slot, i) {
+      var sn = pickRotated(snackPool, dayShift + i + 1);
+      if (sn) pushProd(sn, slot, sn.cat === 'sw' ? 20 : 125);
+    });
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var protK = protAddons.reduce(function(s, x) { return s + (Number(x.k) || 0); }, 0);
+    var protP = protAddons.reduce(function(s, x) { return s + (Number(x.p) || 0); }, 0);
+    var protF = protAddons.reduce(function(s, x) { return s + (Number(x.f) || 0); }, 0);
+    var protC = protAddons.reduce(function(s, x) { return s + (Number(x.c) || 0); }, 0);
+
+    function sumRows() {
+      var k = protK, p = protP, f = protF, cb = protC;
+      rows.forEach(function(r) {
+        var m = r.gr / 100;
+        k += r.prod.k * m;
+        p += r.prod.p * m;
+        f += r.prod.f * m;
+        cb += r.prod.c * m;
+      });
+      return { k: k, p: p, f: f, c: cb };
+    }
+
+    function loss(s) {
+      return Math.pow((s.k - totC) / 3, 2) * 4.0
+        + Math.pow(s.p - tgP, 2) * 3.0
+        + Math.pow(s.f - tgF, 2) * 4.0
+        + Math.pow(s.c - tgC, 2) * 2.5;
+    }
+
+    function optimize(maxPasses) {
+      for (var pass = 0; pass < maxPasses; pass++) {
+        var cur = sumRows();
+        var best = loss(cur);
+        var bestIdx = -1;
+        var bestDelta = 0;
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          var r = rows.at(rIdx);
+          var step = pass >= 160 ? 1 : r.lim.step;
+          for (var dir = -1; dir <= 1; dir += 2) {
+            var nextGr = r.gr + dir * step;
+            if (nextGr < r.lim.min || nextGr > r.lim.max) continue;
+            var dm = (dir * step) / 100;
+            var sc = loss({
+              k: cur.k + r.prod.k * dm,
+              p: cur.p + r.prod.p * dm,
+              f: cur.f + r.prod.f * dm,
+              c: cur.c + r.prod.c * dm
+            });
+            if (sc < best - 0.0002) {
+              best = sc;
+              bestIdx = rIdx;
+              bestDelta = dir * step;
+            }
+          }
+        }
+        if (bestIdx === -1) break;
+        rows.at(bestIdx).gr += bestDelta;
+      }
+    }
+
+    optimize(320);
+
+    var check = sumRows();
+    if (Math.abs(check.k - totC) > 20 || Math.abs(check.f - tgF) > 5 || Math.abs(check.p - tgP) > 5) {
+      rows.forEach(function(r) {
+        r.lim.min = Math.max(5, Math.round(r.lim.min * 0.5));
+        if (r.prod.cat === 'fr') r.lim.max = 180;
+        else if (r.prod.id === 'd1') r.lim.max = 330;
+        else r.lim.max = Math.round(r.lim.max * 1.5);
+      });
+      optimize(420);
+    }
+
+    var builtFood = rows.map(function(r) {
+      var m = r.gr / 100;
+      return {
+        nm: (r.prod.n && (r.prod.n[lg] || r.prod.n.ru || r.prod.n.en)) || r.prod.id,
+        gr: Math.round(r.gr),
+        k: Math.round(r.prod.k * m),
+        p: Math.round(r.prod.p * m),
+        f: Math.round(r.prod.f * m),
+        c: Math.round(r.prod.c * m),
+        eaten: false,
+        mealType: r.slot
+      };
+    });
+
+    return builtFood.concat(protAddons);
+  }
+
+  wrapped._favCleanFix = true;
+  window.buildOneDayMenu = wrapped;
+})();
 
 </script>
 </body>
