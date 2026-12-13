@@ -8024,6 +8024,89 @@ rnd();
     };
   }
 })();
+(function manualMacroSourcesSideHintsPatch(){
+  'use strict';
+  if (window._manualMacroSideHintsV1) return;
+  window._manualMacroSideHintsV1 = true;
+
+  var hintsByLang = {
+    ru: {
+      k: 'Баланс Б/Ж/У по целям ниже',
+      p: 'Куриная грудка, индейка, треска, тунец, творог 0–2%, яичный белок, изолят',
+      f: 'Оливковое масло, грецкий орех, миндаль, авокадо, желток, лосось',
+      c: 'Гречка, рис, овсянка, макароны тв. сортов, картофель, ржаной хлеб, банан'
+    },
+    uk: {
+      k: 'Баланс Б/Ж/В за цілями нижче',
+      p: 'Куряча грудка, індичка, тріска, тунець, сир 0–2%, яєчний білок, ізолят',
+      f: 'Оливкова олія, волоський горіх, мигдаль, авокадо, жовток, лосось',
+      c: 'Гречка, рис, вівсянка, макарони тв. сортів, картопля, житній хліб, банан'
+    },
+    pl: {
+      k: 'Bilans B/T/W według celów poniżej',
+      p: 'Pierś z kurczaka, indyk, dorsz, tuńczyk, twaróg chudy, białko jaja, izolat',
+      f: 'Oliwa z oliwek, orzechy włoskie, migdały, awokado, żółtko, łosoś',
+      c: 'Kasza gryczana, ryż, płatki owsiane, makaron durum, ziemniaki, chleb żytni, banan'
+    },
+    en: {
+      k: 'Balance P/F/C using the cards below',
+      p: 'Chicken breast, turkey, cod, tuna, low-fat quark, egg whites, whey isolate',
+      f: 'Olive oil, walnuts, almonds, avocado, egg yolk, salmon',
+      c: 'Buckwheat, rice, oats, durum pasta, potatoes, rye bread, banana'
+    },
+    de: {
+      k: 'E/F/K-Balance über die Karten unten',
+      p: 'Hähnchenbrust, Pute, Kabeljau, Thunfisch, Magerquark, Eiklar, Isolat',
+      f: 'Olivenöl, Walnüsse, Mandeln, Avocado, Eigelb, Lachs',
+      c: 'Buchweizen, Reis, Haferflocken, Hartweizennudeln, Kartoffeln, Roggenbrot, Banane'
+    }
+  };
+
+  function applySideHints() {
+    var grid = document.getElementById('manual_macro_color_grid');
+    if (!grid || grid.children.length < 4) return;
+    var lg = (window.G && G.lang && hintsByLang[G.lang]) ? G.lang : 'ru';
+    var h = hintsByLang[lg];
+    var keys = Array.of('k', 'p', 'f', 'c');
+
+    for (var i = 0; i < 4; i++) {
+      var cell = grid.children.item(i);
+      if (!cell) continue;
+      cell.style.display = 'flex';
+      cell.style.alignItems = 'stretch';
+      cell.style.justifyContent = 'space-between';
+      cell.style.gap = '6px';
+
+      var left = cell.querySelector('.mmc-left');
+      if (!left) {
+        left = document.createElement('div');
+        left.className = 'mmc-left';
+        left.style.cssText = 'flex:0 0 auto;min-width:0';
+        while (cell.firstChild) left.appendChild(cell.firstChild);
+        cell.appendChild(left);
+      }
+
+      var side = cell.querySelector('.mmc-side');
+      if (!side) {
+        side = document.createElement('div');
+        side.className = 'mmc-side';
+        side.style.cssText = 'flex:1;min-width:0;font-size:9px;line-height:1.25;color:var(--sec);border-left:1px solid rgba(255,255,255,.1);padding-left:6px;display:flex;align-items:center;word-break:break-word';
+        cell.appendChild(side);
+      }
+      side.textContent = h[keys.at(i)];
+    }
+  }
+
+  var _prevUpd = window.updMRem;
+  if (typeof _prevUpd === 'function') {
+    window.updMRem = function() {
+      var res = _prevUpd.apply(this, arguments);
+      applySideHints();
+      return res;
+    };
+  }
+  applySideHints();
+})();
 
 </script>
 </body>
