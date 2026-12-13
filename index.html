@@ -6873,6 +6873,63 @@ rnd();
     console.error('enforceCleanSequentialRecipesEverywhere:', e);
   }
 })();
+(function fixDbCollisionsAndRecipeRefs(){
+  try {
+    if (Array.isArray(window.DB)) {
+      var restore = {
+        g25: { k: 362, p: 8.5, f: 1.2, c: 78.0 },
+        g26: { k: 350, p: 11.0, f: 2.0, c: 70.0 },
+        s16: { k: 140, p: 20.5, f: 6.5, c: 0 },
+        cx12: { k: 352, p: 24.6, f: 1.1, c: 63.4 },
+        cx13: { k: 378, p: 20.5, f: 6.0, c: 63.0 },
+        cx15: { k: 85, p: 20.1, f: 0.5, c: 0 }
+      };
+      window.DB.forEach(function(it){
+        if (it && restore[it.id]) {
+          it.k = restore[it.id].k;
+          it.p = restore[it.id].p;
+          it.f = restore[it.id].f;
+          it.c = restore[it.id].c;
+        }
+      });
+      var uniqueExtras = [
+        {id:'g31',cat:'gr',k:352,p:9.9,f:1.2,c:77.7,r:2.6,vg:1,vn:1,gf:0,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Перловая крупа (сухая)',uk:'Перлова крупа (суха)',pl:'Kasza pęczak (sucha)',en:'Pearl Barley (dry)',de:'Graupen (trocken)'}},
+        {id:'g32',cat:'gr',k:378,p:11.0,f:4.2,c:72.9,r:2.7,vg:1,vn:1,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Пшено (сухое)',uk:'Пшоно (сухе)',pl:'Kasza jaglana (sucha)',en:'Millet (dry)',de:'Hirse (trocken)'}},
+        {id:'s22',cat:'sf',k:82,p:17.8,f:0.7,c:0,r:.8,vg:0,vn:0,gf:1,lf:1,lgi:1,lfat:1,lsod:1,cook:1,n:{ru:'Треска филе',uk:'Тріска філе',pl:'Dorsz filet',en:'Cod Fillet',de:'Kabeljaufilet'}}
+      ];
+      uniqueExtras.forEach(function(u){
+        if (!window.DB.some(function(x){ return x && x.id === u.id; })) window.DB.push(u);
+      });
+    }
+
+    function patchRecipeList(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function(r){
+        if (!r || !Array.isArray(r.ings)) return;
+        var title = String((r.n && (r.n.ru || r.n.en)) || '');
+        r.ings.forEach(function(ig){
+          if (/перлов|перлотт/i.test(title) && ig.id === 'g25') ig.id = 'g31';
+          if (/пш[ёе]н/i.test(title) && ig.id === 'g26') ig.id = 'g32';
+          if (/треск/i.test(title) && ig.id === 's16') ig.id = 's22';
+          if (/индейк/i.test(title) && ig.id === 'm2') ig.id = 'm5';
+          if (/говядин/i.test(title) && ig.id === 'm5') ig.id = 'm7';
+          if (/макарон/i.test(title) && ig.id === 'g4') ig.id = 'g7';
+        });
+      });
+    }
+
+    patchRecipeList(window.RECIPES);
+    var _prevAuto = window.rndAutoVars;
+    if (typeof _prevAuto === 'function') {
+      window.rndAutoVars = function() {
+        patchRecipeList(window.RECIPES);
+        return _prevAuto.apply(this, arguments);
+      };
+    }
+  } catch (e) {
+    console.error('fixDbCollisionsAndRecipeRefs:', e);
+  }
+})();
 </script>
 </body>
 </html>
