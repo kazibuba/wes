@@ -7700,6 +7700,160 @@ rnd();
   wrapped._favCleanFix = true;
   window.buildOneDayMenu = wrapped;
 })();
+(function favMacroBalancePolish(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._macroPolish) return;
+
+  function isProtAddon(it) {
+    return Boolean(it && (it._protAuto || /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer/i.test(String(it.nm || ''))));
+  }
+
+  function findProdByTitle(nm) {
+    var list = (typeof window.allDB === 'function') ? allDB() : (window.DB || []);
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || !p.n) continue;
+      if (p.n.ru === nm || p.n.uk === nm || p.n.pl === nm || p.n.en === nm || p.n.de === nm) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function polished(vIdx, c, B, dy) {
+    var items = prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+    if (!(c && c.onlyFavFoods && Array.isArray(c.favFoods) && c.favFoods.length > 0)) {
+      return items;
+    }
+
+    var lg = (window.G && G.lang) || 'ru';
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var addons = items.filter(isProtAddon);
+    var editable = [];
+    items.filter(function(it){ return !isProtAddon(it); }).forEach(function(it){
+      var prod = findProdByTitle(it.nm);
+      if (!prod) return;
+      var minG = prod.cat === 'sc' ? 5 : (prod.cat === 'gr' ? 35 : (prod.cat === 'da' ? 80 : 40));
+      var maxG = prod.cat === 'fr'
+        ? 180
+        : (prod.cat === 'sc'
+          ? 20
+          : (prod.id === 'd1'
+            ? 330
+            : (prod.cat === 'da' ? 350 : (prod.cat === 'gr' ? 140 : 280))));
+      editable.push({
+        prod: prod,
+        slot: it.mealType || 'lu',
+        gr: Math.max(minG, Math.min(maxG, Number(it.gr) || 100)),
+        minG: minG,
+        maxG: maxG
+      });
+    });
+
+    var hasLunchProt = editable.some(function(r){
+      return r.slot === 'lu' && (r.prod.p || 0) >= 14;
+    });
+    if (!hasLunchProt) {
+      var leanFavs = c.favFoods
+        .map(function(id){ return typeof window.byId === 'function' ? byId(id) : null; })
+        .filter(function(p){ return p && p.cat !== 'sp' && (p.p || 0) >= 14; })
+        .sort(function(a, b){ return (b.p / Math.max(1, b.k)) - (a.p / Math.max(1, a.k)); });
+      if (leanFavs.length) {
+        var lp = leanFavs[0];
+        editable.push({
+          prod: lp,
+          slot: 'lu',
+          gr: lp.cat === 'da' ? 180 : 140,
+          minG: 60,
+          maxG: lp.cat === 'da' ? 350 : 260
+        });
+      }
+    }
+
+    var addK = addons.reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0);
+    var addP = addons.reduce(function(s, x){ return s + (Number(x.p) || 0); }, 0);
+    var addF = addons.reduce(function(s, x){ return s + (Number(x.f) || 0); }, 0);
+    var addC = addons.reduce(function(s, x){ return s + (Number(x.c) || 0); }, 0);
+
+    function totals() {
+      var k = addK, p = addP, f = addF, cb = addC;
+      editable.forEach(function(r){
+        var m = r.gr / 100;
+        k += r.prod.k * m;
+        p += r.prod.p * m;
+        f += r.prod.f * m;
+        cb += r.prod.c * m;
+      });
+      return { k: k, p: p, f: f, c: cb };
+    }
+
+    function loss(s) {
+      return Math.pow((s.k - totC) / 3, 2) * 3.5
+        + Math.pow(s.p - tgP, 2) * 5.0
+        + Math.pow(s.f - tgF, 2) * 4.5
+        + Math.pow(s.c - tgC, 2) * 3.2;
+    }
+
+    for (var pass = 0; pass < 600; pass++) {
+      var cur = totals();
+      var best = loss(cur);
+      var bestIdx = -1;
+      var bestDelta = 0;
+      var step = pass < 250 ? 5 : 1;
+      for (var i = 0; i < editable.length; i++) {
+        var r = editable[i];
+        for (var dir = -1; dir <= 1; dir += 2) {
+          var ng = r.gr + dir * step;
+          if (ng < r.minG || ng > r.maxG) continue;
+          var dm = (dir * step) / 100;
+          var sc = loss({
+            k: cur.k + r.prod.k * dm,
+            p: cur.p + r.prod.p * dm,
+            f: cur.f + r.prod.f * dm,
+            c: cur.c + r.prod.c * dm
+          });
+          if (sc < best - 0.0001) {
+            best = sc;
+            bestIdx = i;
+            bestDelta = dir * step;
+          }
+        }
+      }
+      if (bestIdx === -1) break;
+      editable[bestIdx].gr += bestDelta;
+    }
+
+    var out = editable.map(function(r){
+      var m = r.gr / 100;
+      return {
+        nm: (r.prod.n && (r.prod.n[lg] || r.prod.n.ru || r.prod.n.en)) || r.prod.id,
+        gr: Math.round(r.gr),
+        k: Math.round(r.prod.k * m),
+        p: Math.round(r.prod.p * m),
+        f: Math.round(r.prod.f * m),
+        c: Math.round(r.prod.c * m),
+        eaten: false,
+        mealType: r.slot
+      };
+    });
+
+    return out.concat(addons);
+  }
+
+  polished._macroPolish = true;
+  window.buildOneDayMenu = polished;
+})();
 
 </script>
 </body>
