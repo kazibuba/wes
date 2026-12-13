@@ -8107,6 +8107,135 @@ rnd();
   }
   applySideHints();
 })();
+(function directProductTypeaheadSearchPatch(){
+  'use strict';
+  if (window._directProductTypeaheadV1) return;
+  window._directProductTypeaheadV1 = true;
+
+  var phByLang = {
+    ru: '🔎 Введите название продукта или рецепта...',
+    uk: '🔎 Введіть назву продукту або рецепта...',
+    pl: '🔎 Wpisz nazwę produktu lub przepisu...',
+    en: '🔎 Type product or recipe name...',
+    de: '🔎 Produkt- oder Rezeptname eingeben...'
+  };
+
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/ё/g, 'е').trim();
+  }
+
+  function mountInlineSearch() {
+    var sel = document.getElementById('sprod');
+    if (!sel || !sel.parentNode || !sel.parentNode.parentNode) return;
+    var fld = sel.parentNode.parentNode;
+    var lg = (window.G && G.lang && phByLang[G.lang]) ? G.lang : 'ru';
+    var L = (window.T && (T[lg] || T.ru)) || { kc: 'ккал', g: 'г', bju: Array.of('Б', 'Ж', 'У') };
+
+    var inp = document.getElementById('sprod_quick_inp');
+    var list = document.getElementById('sprod_quick_list');
+
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.id = 'sprod_quick_inp';
+      inp.type = 'text';
+      inp.autocomplete = 'off';
+      inp.style.cssText = 'width:100%;margin-bottom:6px';
+
+      list = document.createElement('div');
+      list.id = 'sprod_quick_list';
+      list.className = 'sres hide';
+      list.style.cssText = 'max-height:170px;overflow-y:auto;margin-bottom:6px';
+
+      fld.insertBefore(inp, sel.parentNode);
+      fld.insertBefore(list, sel.parentNode);
+
+      inp.addEventListener('input', function() {
+        var q = norm(inp.value);
+        list.textContent = '';
+        if (!q) {
+          list.classList.add('hide');
+          return;
+        }
+
+        var dbList = typeof window.allDB === 'function' ? allDB() : (window.DB || Array.of());
+        var matches = dbList.filter(function(item) {
+          if (!item) return false;
+          var allN = typeof window.prodAllNames === 'function'
+            ? prodAllNames(item)
+            : norm((item.name || '') + ' ' + ((item.n && Object.values(item.n).join(' ')) || ''));
+          return allN.indexOf(q) !== -1;
+        }).slice(0, 30);
+
+        list.classList.remove('hide');
+        if (!matches.length) {
+          var emptyRow = document.createElement('div');
+          emptyRow.className = 'sritem';
+          emptyRow.style.color = 'var(--grn)';
+          emptyRow.textContent = (L.srchnone || '+ ' + inp.value.trim());
+          emptyRow.onclick = function() {
+            var val = inp.value.trim();
+            inp.value = '';
+            list.classList.add('hide');
+            if (typeof window.openCustomTab === 'function') openCustomTab(val);
+          };
+          list.appendChild(emptyRow);
+          return;
+        }
+
+        matches.forEach(function(item) {
+          var row = document.createElement('div');
+          row.className = 'sritem';
+
+          var left = document.createElement('span');
+          left.textContent = typeof window.prodTitle === 'function'
+            ? prodTitle(item)
+            : ((item.n && (item.n[lg] || item.n.ru)) || item.name || item.id);
+
+          var right = document.createElement('span');
+          right.style.cssText = 'color:var(--sec);font-size:11px;white-space:nowrap;margin-left:8px';
+          right.textContent = Math.round(Number(item.k) || 0) + ' ' + L.kc
+            + ' · ' + L.bju.at(0) + ':' + item.p + ' ' + L.bju.at(1) + ':' + item.f + ' ' + L.bju.at(2) + ':' + item.c;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          row.onclick = function() {
+            inp.value = '';
+            list.classList.add('hide');
+            if (typeof window.pickProd === 'function') {
+              pickProd(item.id);
+            } else {
+              var scat = document.getElementById('scat');
+              if (scat && item.cat) {
+                scat.value = item.cat;
+                if (typeof window.chCat === 'function') chCat();
+              }
+              sel.value = item.id;
+              if (typeof window.calc === 'function') calc();
+            }
+          };
+          list.appendChild(row);
+        });
+      });
+    }
+
+    inp.placeholder = phByLang[lg];
+  }
+
+  var _prevOpenM = window.openM;
+  if (typeof _prevOpenM === 'function') {
+    window.openM = function() {
+      var res = _prevOpenM.apply(this, arguments);
+      mountInlineSearch();
+      var inp = document.getElementById('sprod_quick_inp');
+      var list = document.getElementById('sprod_quick_list');
+      if (inp) inp.value = '';
+      if (list) list.classList.add('hide');
+      return res;
+    };
+  }
+
+  mountInlineSearch();
+})();
 
 </script>
 </body>
