@@ -8283,6 +8283,46 @@ rnd();
 
   cleanModalTop();
 })();
+(function inlineCustomProductBtnPatch(){
+  'use strict';
+  if (window._inlineCustomProductBtnV1) return;
+  window._inlineCustomProductBtnV1 = true;
+
+  function placeBtn() {
+    var btn = document.getElementById('bcusttop');
+    var inp = document.getElementById('sprod_quick_inp');
+    if (!btn || !inp || !inp.parentNode) return;
+
+    var oldRow = btn.parentNode;
+    if (oldRow && oldRow.id === 'sprod_quick_row') return;
+
+    var row = document.createElement('div');
+    row.id = 'sprod_quick_row';
+    row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px';
+
+    inp.parentNode.insertBefore(row, inp);
+    inp.style.cssText = 'flex:1;min-width:0;margin:0';
+    btn.style.cssText = 'flex:0 0 auto;background:#16a34a;color:#fff;border:1px solid #22c55e;border-radius:10px;padding:10px 11px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.1';
+
+    row.appendChild(inp);
+    row.appendChild(btn);
+
+    if (oldRow && oldRow.classList && oldRow.classList.contains('srow')) {
+      oldRow.style.display = 'none';
+    }
+  }
+
+  var _prevOpenM = window.openM;
+  if (typeof _prevOpenM === 'function') {
+    window.openM = function() {
+      var res = _prevOpenM.apply(this, arguments);
+      placeBtn();
+      return res;
+    };
+  }
+
+  placeBtn();
+})();
 
 </script>
 </body>
