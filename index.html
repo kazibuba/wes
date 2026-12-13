@@ -8236,6 +8236,53 @@ rnd();
 
   mountInlineSearch();
 })();
+(function hideOldSearchAndRecipesBoxPatch(){
+  'use strict';
+  if (window._hideOldSearchAndRecipesV1) return;
+  window._hideOldSearchAndRecipesV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'hide_old_search_and_recipes_css';
+  css.textContent = '#rec_sug_box,#isearch,#sres{display:none!important}';
+  document.head.appendChild(css);
+
+  function cleanModalTop() {
+    var rec = document.getElementById('rec_sug_box');
+    if (rec) rec.remove();
+
+    var oldInp = document.getElementById('isearch');
+    if (oldInp) {
+      oldInp.value = '';
+      oldInp.style.display = 'none';
+      var srow = oldInp.parentNode;
+      if (srow && srow.classList && srow.classList.contains('srow')) {
+        srow.style.justifyContent = 'flex-end';
+      }
+    }
+
+    var oldRes = document.getElementById('sres');
+    if (oldRes) {
+      oldRes.innerHTML = '';
+      oldRes.classList.add('hide');
+    }
+  }
+
+  window.renderRecipeSuggestions = function() {
+    var rec = document.getElementById('rec_sug_box');
+    if (rec) rec.remove();
+  };
+
+  var _prevOpenM = window.openM;
+  if (typeof _prevOpenM === 'function') {
+    window.openM = function() {
+      var res = _prevOpenM.apply(this, arguments);
+      cleanModalTop();
+      return res;
+    };
+  }
+
+  cleanModalTop();
+})();
 
 </script>
 </body>
