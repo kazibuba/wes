@@ -7371,6 +7371,479 @@ rnd();
     return result;
   };
 })();
+  (function fitMacroAllInOneUpgrade() {
+  'use strict';
+
+  var SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+  new Array('pwa-icon', 'apple-icon').forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.href) {
+      el.href = el.href.replace(/xmlns='http:\/\/w3\.org'/g, "xmlns='" + SVG_NS + "'");
+    }
+  });
+
+  if (window.T) {
+    if (T.ru) T.ru.copied = '✅ План скопирован!';
+    if (T.uk) {
+      T.uk.auVars = new Array(
+        'Варіант 1: Класичний',
+        'Варіант 2: Швидкий / без готування',
+        'Варіант 3: Різноманітний'
+      );
+      T.uk.recPick = '🎯 Рекомендоване під залишок БЖВ';
+      T.uk.nw = '💧 Норма води:';
+      T.uk.c3 = '♨️ Запікання';
+    }
+    if (T.de) {
+      T.de.awkl = 'Training oder Sauna / Dampfbad';
+    }
+  }
+
+  window.auditFitMacroData = function () {
+    var seenDb = {};
+    var dupDb = new Array();
+    var badKcal = new Array();
+    (window.DB || new Array()).forEach(function (it) {
+      if (!it || !it.id) return;
+      if (seenDb[it.id]) dupDb.push(it.id);
+      seenDb[it.id] = true;
+      var calcK = Math.round(
+        (Number(it.p) || 0) * 4 +
+        (Number(it.f) || 0) * 9 +
+        (Number(it.c) || 0) * 4
+      );
+      var k = Number(it.k) || 0;
+      if (calcK > 0 && Math.abs(k - calcK) > Math.max(15, calcK * 0.15)) {
+        badKcal.push({ id: it.id, k: k, calcK: calcK });
+      }
+    });
+
+    var seenRec = {};
+    var dupRec = new Array();
+    var missingIngs = new Array();
+    (window.RECIPES || new Array()).forEach(function (r) {
+      if (!r || !r.id) return;
+      if (seenRec[r.id]) dupRec.push(r.id);
+      seenRec[r.id] = true;
+      (r.ings || new Array()).forEach(function (ig) {
+        if (!seenDb[ig.id]) missingIngs.push({ recipe: r.id, ing: ig.id });
+      });
+    });
+
+    return {
+      dupDb: dupDb,
+      badKcal: badKcal,
+      dupRec: dupRec,
+      missingIngs: missingIngs
+    };
+  };
+
+  function scaleItemByGrams(it, nextGr) {
+    var oldGr = Math.max(1, Number(it.gr) || 1);
+    var safeGr = Math.max(5, Math.round(nextGr));
+    var ratio = safeGr / oldGr;
+    it.gr = safeGr;
+    it.k = Math.max(0, Math.round((Number(it.k) || 0) * ratio));
+    it.p = Math.max(0, Math.round((Number(it.p) || 0) * ratio));
+    it.f = Math.max(0, Math.round((Number(it.f) || 0) * ratio));
+    it.c = Math.max(0, Math.round((Number(it.c) || 0) * ratio));
+    if (it.recipeId && typeof it.recipeScale === 'number') {
+      it.recipeScale = it.recipeScale * ratio;
+    }
+  }
+
+  var _prevBuild = window.buildOneDayMenu;
+  if (typeof _prevBuild === 'function') {
+    window.buildOneDayMenu = function (vIdx, c, B, dy) {
+      var list = _prevBuild(vIdx, c, B, dy);
+      if (!Array.isArray(list) || !list.length) return list;
+
+      var ak = Number(dy && dy.akcal) || 0;
+      var targetK = Math.round(B.baseC + ak);
+      var dense = list.filter(function (it) {
+        return !it._protAuto && (Number(it.gr) || 0) > 0 && ((Number(it.k) || 0) / Number(it.gr) * 100) > 40;
+      });
+      var anchor = dense.sort(function (a, b) { return (b.k || 0) - (a.k || 0); }).at(0);
+      if (anchor && (Number(anchor.k) || 0) > 0) {
+        var totalK = list.reduce(function (s, x) { return s + (Number(x.k) || 0); }, 0);
+        var diffK = targetK - totalK;
+        if (Math.abs(diffK) >= 20) {
+          var kcalPerGram = Number(anchor.k) / Math.max(1, Number(anchor.gr));
+          var nextGr = Math.min(600, Math.max(20, Number(anchor.gr) + diffK / kcalPerGram));
+          scaleItemByGrams(anchor, nextGr);
+        }
+      }
+      return list;
+    };
+  }
+
+  function downloadPhotoFromSupabase(cloudPath) {
+    if (!cloudPath || typeof sbClient === 'undefined' || !sbClient) return Promise.resolve(null);
+    return sbClient.auth.getSession().then(function (res) {
+      var tok = res && res.data && res.data.session && res.data.session.access_token;
+      if (!tok || typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined') {
+        return null;
+      }
+      return fetch(SUPABASE_URL + '/storage/v1/object/progress-photos/' + cloudPath, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok }
+      }).then(function (r) {
+        if (!r.ok) return null;
+        return r.blob().then(function (blob) {
+          return new Promise(function (resolve) {
+            var rdr = new FileReader();
+            rdr.onload = function () { resolve(rdr.result || null); };
+            rdr.onerror = function () { resolve(null); };
+            rdr.readAsDataURL(blob);
+          });
+        });
+      }).catch(function () { return null; });
+    });
+  }
+
+  window.bindPhotoSrc = function (imgEl, ph) {
+    if (!ph || !imgEl) return;
+    if (ph.img) {
+      imgEl.src = ph.img;
+      return;
+    }
+    idbGetPhoto(ph.id).then(function (data) {
+      if (data) {
+        imgEl.src = data;
+        return;
+      }
+      if (ph.cloudPath) {
+        downloadPhotoFromSupabase(ph.cloudPath).then(function (remoteDataUrl) {
+          if (remoteDataUrl) {
+            idbPutPhoto(ph.id, remoteDataUrl);
+            imgEl.src = remoteDataUrl;
+          }
+        });
+      }
+    });
+  };
+
+  window.openEditEntryModal = function (idx) {
+    var dy = D();
+    var it = dy && dy.items && dy.items.at(idx);
+    if (!it) return;
+    var L = T[G.lang || 'ru'] || T.ru;
+    var old = document.getElementById('edit_entry_modal');
+    if (old) old.remove();
+
+    var ov = document.createElement('div');
+    ov.id = 'edit_entry_modal';
+    ov.className = 'modal show';
+
+    var sheet = document.createElement('div');
+    sheet.className = 'sheet compact';
+
+    var head = document.createElement('div');
+    head.className = 'mhead';
+
+    var canBtn = document.createElement('button');
+    canBtn.type = 'button';
+    canBtn.className = 'btn br';
+    canBtn.textContent = L.cn;
+
+    var tit = document.createElement('b');
+    tit.textContent = it.nm || '';
+
+    var okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'btn bg';
+    okBtn.textContent = L.ok;
+
+    head.appendChild(canBtn);
+    head.appendChild(tit);
+    head.appendChild(okBtn);
+
+    var fldGr = document.createElement('div');
+    fldGr.className = 'fld';
+    var lblGr = document.createElement('label');
+    lblGr.textContent = L.gr;
+    var inpGr = document.createElement('input');
+    inpGr.type = 'number';
+    inpGr.min = '1';
+    inpGr.step = '5';
+    inpGr.value = String(it.gr || 100);
+    fldGr.appendChild(lblGr);
+    fldGr.appendChild(inpGr);
+
+    var fldMeal = document.createElement('div');
+    fldMeal.className = 'fld';
+    fldMeal.style.margin = '0';
+    var lblMeal = document.createElement('label');
+    lblMeal.textContent = L.mmeall;
+    var selMeal = document.createElement('select');
+    getMealDefs(L).forEach(function (m) {
+      var opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.name;
+      if ((it.mealType || 'br') === m.id) opt.selected = true;
+      selMeal.appendChild(opt);
+    });
+    fldMeal.appendChild(lblMeal);
+    fldMeal.appendChild(selMeal);
+
+    sheet.appendChild(head);
+    sheet.appendChild(fldGr);
+    sheet.appendChild(fldMeal);
+    ov.appendChild(sheet);
+    document.body.appendChild(ov);
+    syncModLock();
+
+    function close() {
+      ov.remove();
+      syncModLock();
+    }
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    canBtn.onclick = close;
+    okBtn.onclick = function () {
+      var nextGr = parseFloat(String(inpGr.value).replace(',', '.'));
+      if (!isNaN(nextGr) && nextGr > 0) scaleItemByGrams(it, nextGr);
+      it.mealType = selMeal.value || 'br';
+      sv();
+      rnd();
+      close();
+    };
+  };
+
+  function bindEntryEditButtons() {
+    var dy = D();
+    if (!dy || !Array.isArray(dy.items)) return;
+    var L = T[G.lang] || T.ru;
+    var mDefs = getMealDefs(L);
+    var knownIds = mDefs.map(function (x) { return x.id; });
+    var ordered = new Array();
+    mDefs.concat(new Array({ id: 'oth' })).forEach(function (g) {
+      dy.items.forEach(function (it, idx) {
+        var m = g.id === 'oth'
+          ? (!it.mealType || knownIds.indexOf(it.mealType) === -1)
+          : (it.mealType === g.id);
+        if (m) ordered.push(idx);
+      });
+    });
+
+    new Array('flist', 'plan_flist').forEach(function (hostId) {
+      var host = document.getElementById(hostId);
+      if (!host) return;
+      host.querySelectorAll('.fitem').forEach(function (row, pos) {
+        var realIdx = ordered.at(pos);
+        if (typeof realIdx !== 'number' || row.querySelector('.fedit-btn')) return;
+        var delBtn = row.querySelector('.fdel');
+        var eb = document.createElement('button');
+        eb.type = 'button';
+        eb.className = 'fdel fedit-btn';
+        eb.style.color = 'var(--blue)';
+        eb.style.fontSize = '13px';
+        eb.textContent = '✎';
+        eb.onclick = function (ev) {
+          ev.stopPropagation();
+          openEditEntryModal(realIdx);
+        };
+        if (delBtn) row.insertBefore(eb, delBtn);
+        else row.appendChild(eb);
+      });
+    });
+  }
+
+  function enhanceShopModal() {
+    var listBox = document.getElementById('shop_list_box');
+    if (!listBox || !listBox.parentNode) return;
+    var c = C();
+    if (!Array.isArray(c.customShop)) c.customShop = new Array();
+
+    if (!document.getElementById('shop_extra_bar')) {
+      var ctrl = document.createElement('div');
+      ctrl.id = 'shop_extra_bar';
+      ctrl.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-bottom:10px';
+
+      var filterInp = document.createElement('input');
+      filterInp.type = 'text';
+      filterInp.placeholder = '🔍 Фильтр по списку...';
+      filterInp.oninput = function () {
+        var q = String(this.value || '').trim().toLowerCase();
+        listBox.querySelectorAll('.chk-it').forEach(function (row) {
+          var txt = String(row.textContent || '').toLowerCase();
+          row.style.display = (!q || txt.indexOf(q) !== -1) ? 'flex' : 'none';
+        });
+      };
+
+      var addRow = document.createElement('div');
+      addRow.style.cssText = 'display:flex;gap:6px';
+      var custInp = document.createElement('input');
+      custInp.type = 'text';
+      custInp.placeholder = '＋ Своя покупка (специи, вода...)';
+      custInp.style.flex = '1';
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn bg';
+      addBtn.style.cssText = 'flex:0 0 44px;padding:0';
+      addBtn.textContent = '＋';
+      addBtn.onclick = function () {
+        var val = String(custInp.value || '').trim();
+        if (!val) return;
+        c.customShop.push({ id: 'cs_' + Date.now(), name: val, done: false });
+        custInp.value = '';
+        sv();
+        renderCustomShopItems();
+      };
+
+      addRow.appendChild(custInp);
+      addRow.appendChild(addBtn);
+      ctrl.appendChild(filterInp);
+      ctrl.appendChild(addRow);
+      listBox.parentNode.insertBefore(ctrl, listBox);
+    }
+    renderCustomShopItems();
+  }
+
+  function renderCustomShopItems() {
+    var listBox = document.getElementById('shop_list_box');
+    if (!listBox) return;
+    var old = document.getElementById('shop_custom_grp');
+    if (old) old.remove();
+    var c = C();
+    if (!Array.isArray(c.customShop) || !c.customShop.length) return;
+
+    var grp = document.createElement('div');
+    grp.id = 'shop_custom_grp';
+    grp.className = 'mgrp';
+    var tit = document.createElement('div');
+    tit.className = 'mgrp-tit';
+    tit.style.marginBottom = '6px';
+    tit.textContent = '📝 Свои покупки';
+    grp.appendChild(tit);
+
+    c.customShop.forEach(function (item, idx) {
+      var row = document.createElement('label');
+      row.className = 'chk-it';
+      row.style.cssText = 'justify-content:space-between;margin-bottom:4px;' + (item.done ? 'opacity:.5;text-decoration:line-through' : '');
+      var left = document.createElement('span');
+      left.style.cssText = 'display:flex;align-items:center;gap:8px';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!item.done;
+      cb.onchange = function () {
+        item.done = this.checked;
+        sv();
+        renderCustomShopItems();
+      };
+      var nm = document.createElement('span');
+      nm.textContent = item.name;
+      left.appendChild(cb);
+      left.appendChild(nm);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'fdel';
+      del.textContent = '✕';
+      del.onclick = function (ev) {
+        ev.preventDefault();
+        c.customShop.splice(idx, 1);
+        sv();
+        renderCustomShopItems();
+      };
+
+      row.appendChild(left);
+      row.appendChild(del);
+      grp.appendChild(row);
+    });
+    listBox.appendChild(grp);
+  }
+
+  var _prevOpenShop = window.openShopModal;
+  if (typeof _prevOpenShop === 'function') {
+    window.openShopModal = function () {
+      _prevOpenShop.apply(this, arguments);
+      enhanceShopModal();
+    };
+  }
+
+  var _prevEndDay = window.endDay;
+  if (typeof _prevEndDay === 'function') {
+    window.endDay = function () {
+      var c = C();
+      var dy = D();
+      if (!Array.isArray(c.dayHistory)) c.dayHistory = new Array();
+      var eaten = { k: 0, p: 0, f: 0, c: 0 };
+      (dy.items || new Array()).forEach(function (it) {
+        if (it.eaten) {
+          eaten.k += Number(it.k) || 0;
+          eaten.p += Number(it.p) || 0;
+          eaten.f += Number(it.f) || 0;
+          eaten.c += Number(it.c) || 0;
+        }
+      });
+      c.dayHistory.unshift({
+        date: fmtDate(),
+        kcal: Math.round(eaten.k),
+        p: Math.round(eaten.p),
+        f: Math.round(eaten.f),
+        c: Math.round(eaten.c),
+        water: Number(dy.water) || 0,
+        steps: Number(dy.steps) || 0
+      });
+      if (c.dayHistory.length > 60) c.dayHistory.length = 60;
+      _prevEndDay.apply(this, arguments);
+    };
+  }
+
+  function renderDayHistoryCard() {
+    var progTab = document.getElementById('tab_prog');
+    if (!progTab) return;
+    var c = C();
+    var hist = Array.isArray(c.dayHistory) ? c.dayHistory : new Array();
+    var card = document.getElementById('day_history_card');
+    if (!hist.length) {
+      if (card) card.remove();
+      return;
+    }
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'day_history_card';
+      card.className = 'card';
+      progTab.appendChild(card);
+    }
+    card.textContent = '';
+    var L = T[G.lang] || T.ru;
+    var title = document.createElement('div');
+    title.className = 'mgrp-tit';
+    title.style.marginBottom = '6px';
+    title.textContent = '🗂 Архив итогов дня';
+    card.appendChild(title);
+
+    hist.slice(0, 7).forEach(function (h) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.style.fontSize = '12px';
+      var left = document.createElement('span');
+      var boldDate = document.createElement('b');
+      boldDate.textContent = h.date;
+      left.appendChild(boldDate);
+      left.appendChild(document.createTextNode(' · ' + h.kcal + ' ' + L.kc));
+      var right = document.createElement('span');
+      right.textContent = '💧 ' + (h.water / 1000).toFixed(1) + ' ' + L.l + ' · 👟 ' + h.steps;
+      row.appendChild(left);
+      row.appendChild(right);
+      card.appendChild(row);
+    });
+  }
+
+  var _prevRnd = window.rnd;
+  if (typeof _prevRnd === 'function') {
+    window.rnd = function () {
+      var out = _prevRnd.apply(this, arguments);
+      bindEntryEditButtons();
+      renderDayHistoryCard();
+      return out;
+    };
+  }
+
+  window.dataAudit = window.auditFitMacroData();
+  if (typeof window.rnd === 'function') rnd();
+})();
+
 </script>
 </body>
 </html>
