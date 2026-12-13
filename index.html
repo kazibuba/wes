@@ -8418,6 +8418,89 @@ rnd();
 
   cleanSnackChips();
 })();
+(function strictVeganDietFilterPatch(){
+  'use strict';
+  if (window._strictVeganDietV1) return;
+  window._strictVeganDietV1 = true;
+
+  var nonVeganRe = /куриц|курин|курк|куряч|kurczak|chicken|hähnchen|huhn|индейк|індич|indyk|turkey|pute|говядин|яловичин|wołowin|beef|rind|телятин|cielęcin|veal|kalb|свинин|свиняч|wieprzow|pork|schwein|баранин|ягн|jagni|lamb|lamm|утк|качк|kaczk|duck|ente|кролик|кріл|królik|rabbit|kaninchen|печен|печінк|wątrób|liver|leber|ветчин|шинк|szynk|ham|schinken|колбас|ковбас|kiełbas|sausage|wurst|бекон|bekon|bacon|speck|фарш|mielon|mince|hackfleisch|филе\s+кур|мяс|м'яс|mięs|\bmeat\b|fleisch|рыб|риб|\bryb|fish|fisch|лосос|сьомг|łosoś|losos|salmon|lachs|форел|pstrąg|trout|forelle|тунец|тунець|tuńczyk|tuna|thunfisch|треск|тріск|dorsz|cod|kabeljau|сельдь|селёдк|оселед|śledź|herring|hering|скумбр|makrel|mackerel|горбуш|кета|нерка|судак|щук|карп|короп|дорадо|сибас|минтай|хек|камбал|палтус|кревет|krewetk|shrimp|prawn|garnele|кальмар|kalmar|squid|tintenfisch|миди|міді|małż|mussel|muschel|осьминог|восьминіг|octopus|krake|краб|krab|crab|икр|ікр|kawior|caviar|kaviar|морепродукт|яйц|яєц|яйцо|яйце|яичн|яєчн|желток|жовток|белок\s+я|jajk|jajo|\begg|hühnerei|eigelb|eiklar|омлет|omlet|omelet|яичниц|яєчн|творог|сир\s+кисломолоч|twaróg|twarog|cottage\s+cheese|quark|сыр\b|сир\b|\bser\b|cheese|käse|брынз|фета|feta|моцарел|mozzarella|пармезан|parmezan|parmesan|рикотт|ricotta|сулугуни|чеддер|cheddar|гауда|gouda|камамбер|camembert|молоко|молочн|mleko|mleczn|\bmilk\b|milch|кефир|кефір|kefir|ряженк|ряжанк|йогурт|jogurt|yogurt|joghurt|скир|скір|skyr|сметан|śmietan|sour\s+cream|schmand|сливк|вершк|śmietank|cream|sahne|масло\s+сливоч|вершков\S*\s+масл|masło|butter|сыворот|сироват|serwatk|\bwhey\b|molke|казеин|казеїн|kazein|casein|мёд|\bмед\b|miód|honey|honig|желатин|żelatyn|gelatin/i;
+
+  var veganSwapPool = Array.of(
+    { nm: 'Тофу классический', k: 120, p: 13, f: 7, c: 2 },
+    { nm: 'Темпе соевый', k: 193, p: 19, f: 11, c: 9 },
+    { nm: 'Нут отварной', k: 164, p: 9, f: 2.6, c: 27 },
+    { nm: 'Чечевица красная отварная', k: 116, p: 9, f: 0.4, c: 20 },
+    { nm: 'Фасоль красная отварная', k: 127, p: 8.7, f: 0.5, c: 22.8 },
+    { nm: 'Эдамаме очищенные', k: 121, p: 11.9, f: 5.2, c: 8.9 },
+    { nm: 'Сейтан классический', k: 140, p: 25, f: 1.5, c: 6 }
+  );
+
+  function isVeganMode(c) {
+    if (!c) return false;
+    var d = String(c.diet || '').toLowerCase();
+    return d === 'vegan' || d === 'vgn' || d.indexOf('vegan') !== -1;
+  }
+
+  function isAnimalItem(it) {
+    if (!it) return false;
+    var nm = String(it.nm || '').trim();
+    if (!nm) return false;
+    if (/растительн|рослинн|roślinn|plant[\s-]*based|vegan|веган|соев|соєв|sojow|\bsoy\b|миндальн|мигдальн|migdałow|almond\s+milk|овсян\S*\s+молок|вівсян\S*\s+молок|owsian|oat\s+milk|кокосов\S*\s+молок|coconut\s+milk|тофу|tofu|темпе|tempeh|сейтан|seitan/i.test(nm)) {
+      if (!/куриц|индейк|говядин|свинин|рыб|лосос|форел|тунец|треск|сельдь|кревет|яйц|творог|сыр|кефир|йогурт|скир|сметан|whey|казеин/i.test(nm)) {
+        return false;
+      }
+    }
+    return nonVeganRe.test(nm);
+  }
+
+  var prevCompat = window.isItemCompat;
+  if (typeof prevCompat === 'function' && !prevCompat._strictVegan) {
+    var wrappedCompat = function(it, c) {
+      if (isVeganMode(c) && it) {
+        if (it.cat === 'mt' || it.cat === 'sf' || it.cat === 'da') return false;
+        var allNames = (it.name || '') + ' ' + ((it.n && Object.values(it.n).join(' ')) || '');
+        if (nonVeganRe.test(allNames)) return false;
+      }
+      return prevCompat.apply(this, arguments);
+    };
+    wrappedCompat._strictVegan = true;
+    window.isItemCompat = wrappedCompat;
+  }
+
+  var prevBuild = window.buildOneDayMenu;
+  if (typeof prevBuild === 'function' && !prevBuild._strictVegan) {
+    var wrappedBuild = function(vIdx, c, B, dy) {
+      var items = prevBuild(vIdx, c, B, dy);
+      if (!Array.isArray(items) || !isVeganMode(c)) return items;
+
+      var shift = Math.abs(Number(vIdx) || 0);
+      var swapIdx = 0;
+      for (var i = 0; i < items.length; i++) {
+        var it = items.at(i);
+        if (!isAnimalItem(it)) continue;
+        var targetK = Math.max(60, Number(it.k) || 160);
+        var rep = veganSwapPool.at((shift + swapIdx) % veganSwapPool.length);
+        swapIdx++;
+        var gr = Math.max(40, Math.min(350, Math.round((targetK / rep.k) * 100)));
+        var m = gr / 100;
+        items.splice(i, 1, {
+          nm: rep.nm,
+          gr: gr,
+          k: Math.round(rep.k * m),
+          p: Math.round(rep.p * m),
+          f: Math.round(rep.f * m),
+          c: Math.round(rep.c * m),
+          eaten: false,
+          mealType: it.mealType || 'lu'
+        });
+      }
+      return items;
+    };
+    wrappedBuild._strictVegan = true;
+    window.buildOneDayMenu = wrappedBuild;
+  }
+})();
+
 
 </script>
 </body>
