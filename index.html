@@ -7107,9 +7107,131 @@ rnd();
     console.error('autoModalCollapsibleRecipePatch:', e);
   }
 })();
+(function strictFavFoodsOverrideToEnd(){
+  var _prev = window.buildOneDayMenu;
+  if (typeof _prev !== 'function') return;
+
+  function normName(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .split('(')[0]
+      .split('[')[0]
+      .trim();
+  }
+
+  function isProtItem(it) {
+    if (!it) return false;
+    if (it._protAuto) return true;
+    var nm = String(it.nm || '');
+    return /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow|proteinriegel/i.test(nm);
+  }
+
+  function matchesFav(it, favIds) {
+    if (!it) return false;
+    if (isProtItem(it)) return true;
+    var itemBase = normName(it.nm);
+    if (!itemBase) return false;
+
+    for (var i = 0; i < favIds.length; i++) {
+      var p = typeof window.byId === 'function' ? byId(favIds[i]) : null;
+      if (!p || !p.n) continue;
+      var names = [p.n.ru, p.n.uk, p.n.pl, p.n.en, p.n.de];
+      for (var j = 0; j < names.length; j++) {
+        var favBase = normName(names[j]);
+        if (!favBase) continue;
+        if (itemBase === favBase || itemBase.indexOf(favBase) === 0 || favBase.indexOf(itemBase) === 0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  window.buildOneDayMenu = function(vIdx, c, B, dy) {
+    var favIds = (c && Array.isArray(c.favFoods)) ? c.favFoods.slice() : [];
+    var strictFav = Boolean(c && c.onlyFavFoods && favIds.length > 0);
+    if (!strictFav) {
+      return _prev(vIdx, c, B, dy);
+    }
+
+    var savedSlot = window._cardSlotCounter;
+    window._cardSlotCounter = 0;
+    var items = _prev(vIdx, c, B, dy);
+    window._cardSlotCounter = savedSlot;
+
+    if (!Array.isArray(items)) return items;
+
+    var lg = (window.G && G.lang) || 'ru';
+    var protAddons = items.filter(function(it){ return it && isProtItem(it); });
+    var allowedFood = items.filter(function(it){ return it && !isProtItem(it) && matchesFav(it, favIds); });
+
+    if (!allowedFood.length) {
+      var favObjs = favIds.map(function(id){ return byId(id); }).filter(Boolean);
+      var slots = ['br', 'lu', 'di', 'sn'];
+      allowedFood = favObjs.slice(0, Math.min(6, favObjs.length)).map(function(p, idx){
+        var gr = p.cat === 'gr' ? 75 : (p.cat === 'vg' ? 120 : 140);
+        var m = gr / 100;
+        var title = (p.n && (p.n[lg] || p.n.ru || p.n.en)) || p.id;
+        return {
+          nm: title,
+          gr: gr,
+          k: Math.round(p.k * m),
+          p: Math.round(p.p * m),
+          f: Math.round(p.f * m),
+          c: Math.round(p.c * m),
+          eaten: false,
+          mealType: slots[idx % slots.length]
+        };
+      });
+    }
+
+    var result = allowedFood.concat(protAddons);
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var protK = protAddons.reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0);
+    var foodK = allowedFood.reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0);
+    if (allowedFood.length && foodK > 0) {
+      var scale = Math.max(0.25, (totC - protK) / foodK);
+      allowedFood.forEach(function(it){
+        it.gr = Math.max(20, Math.round((Number(it.gr) || 100) * scale));
+        it.k = Math.max(0, Math.round((Number(it.k) || 0) * scale));
+        it.p = Math.max(0, Math.round((Number(it.p) || 0) * scale));
+        it.f = Math.max(0, Math.round((Number(it.f) || 0) * scale));
+        it.c = Math.max(0, Math.round((Number(it.c) || 0) * scale));
+      });
+    }
+
+    var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+    result.forEach(function(it){
+      sumP += Number(it.p) || 0;
+      sumF += Number(it.f) || 0;
+      sumC += Number(it.c) || 0;
+      sumK += Number(it.k) || 0;
+    });
+    var anchor = allowedFood.slice().sort(function(a, b){ return b.k - a.k; })[0];
+    if (anchor) {
+      anchor.p = Math.max(0, anchor.p + (tgP - sumP));
+      anchor.f = Math.max(0, anchor.f + (tgF - sumF));
+      anchor.c = Math.max(0, anchor.c + (tgC - sumC));
+      anchor.k = Math.max(0, anchor.k + (totC - sumK));
+    }
+
+    return result;
+  };
+})();
 </script>
 </body>
 </html>
+
 
 
 
