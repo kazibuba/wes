@@ -7045,31 +7045,29 @@ rnd();
             oldHint.remove();
           }
 
-          var mItems = sample.filter(function(x){ return (x.mealType || 'br') === mid; });
+                   var mItems = sample.filter(function(x){ return (x.mealType || 'br') === mid; });
+          var recItems = mItems.filter(function(x){
+            return x.recipeId && Array.isArray(window.RECIPES) && window.RECIPES.some(function(r){ return r && r.id === x.recipeId; });
+          });
+          if (!recItems.length) continue;
+
           var detailsLines = Array.of();
-
-          for (var mi = 0; mi < mItems.length; mi++) {
-            var it = mItems.at(mi);
-            var rec = (it.recipeId && Array.isArray(window.RECIPES))
-              ? window.RECIPES.find(function(r){ return r && r.id === it.recipeId; })
-              : null;
-
-            if (rec) {
-              var bGr = rec.ings.reduce(function(s, x){ return s + x.gr; }, 0);
-              var sc = it.recipeScale || (bGr > 0 ? (it.gr / bGr) : 1);
-              var ingsStr = rec.ings.map(function(ig){
-                var p = typeof window.byId === 'function' ? byId(ig.id) : null;
-                return p ? (((p.n && (p.n[lg] || p.n.ru)) || ig.id) + ' — ' + Math.round(ig.gr * sc) + ' ' + L.g) : '';
-              }).filter(Boolean).join(' • ');
-              var prepTxt = (rec.prep && (rec.prep[lg] || rec.prep.ru || rec.prep.en)) || '';
-              detailsLines.push(
-                '<b>' + (it.nm || '') + '</b>' +
-                (ingsStr ? ('<div style="opacity:.85;margin-top:2px">' + dict.ing + ' ' + ingsStr + '</div>') : '') +
-                (prepTxt ? ('<div style="white-space:pre-line;margin-top:4px">' + prepTxt + '</div>') : '')
-              );
-            } else {
-              detailsLines.push('<b>' + (it.nm || '') + '</b>: ' + dict.ready);
-            }
+          for (var mi = 0; mi < recItems.length; mi++) {
+            var it = recItems.at(mi);
+            var rec = window.RECIPES.find(function(r){ return r && r.id === it.recipeId; });
+            if (!rec) continue;
+            var bGr = rec.ings.reduce(function(s, x){ return s + x.gr; }, 0);
+            var sc = it.recipeScale || (bGr > 0 ? (it.gr / bGr) : 1);
+            var ingsStr = rec.ings.map(function(ig){
+              var p = typeof window.byId === 'function' ? byId(ig.id) : null;
+              return p ? (((p.n && (p.n[lg] || p.n.ru)) || ig.id) + ' — ' + Math.round(ig.gr * sc) + ' ' + L.g) : '';
+            }).filter(Boolean).join(' • ');
+            var prepTxt = (rec.prep && (rec.prep[lg] || rec.prep.ru || rec.prep.en)) || '';
+            detailsLines.push(
+              '<b>' + (it.nm || '') + '</b>' +
+              (ingsStr ? ('<div style="opacity:.85;margin-top:2px">' + dict.ing + ' ' + ingsStr + '</div>') : '') +
+              (prepTxt ? ('<div style="white-space:pre-line;margin-top:4px">' + prepTxt + '</div>') : '')
+            );
           }
 
           var toggleBtn = document.createElement('button');
@@ -7112,6 +7110,7 @@ rnd();
 </script>
 </body>
 </html>
+
 
 
 
