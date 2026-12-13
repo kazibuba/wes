@@ -8323,6 +8323,33 @@ rnd();
 
   placeBtn();
 })();
+(function fullScreenOpaqueModalsPatch(){
+  'use strict';
+  if (window._fullScreenOpaqueModalsV1) return;
+  window._fullScreenOpaqueModalsV1 = true;
+
+  var css = document.createElement('style');
+  css.id = 'fullscreen_opaque_modals_css';
+  css.textContent =
+    '.modal.show{background:var(--bg)!important;align-items:stretch!important;justify-content:center!important}' +
+    '.modal.show>.sheet{width:100%!important;max-width:480px!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;box-shadow:none!important;background:var(--bg)!important}' +
+    'body.fm-modal-open>.wrap,body.fm-modal-open>.bnav{visibility:hidden!important;pointer-events:none!important}';
+  document.head.appendChild(css);
+
+  function syncBgVisibility() {
+    var hasOpen = Boolean(document.querySelector('.modal.show'));
+    document.body.classList.toggle('fm-modal-open', hasOpen);
+  }
+
+  var obs = new MutationObserver(syncBgVisibility);
+  obs.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: Array.of('class')
+  });
+
+  syncBgVisibility();
+})();
 
 </script>
 </body>
