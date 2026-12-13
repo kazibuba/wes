@@ -7371,6 +7371,77 @@ rnd();
     return result;
   };
 })();
+  (function capInflatedSnackPortionsPatch(){
+  'use strict';
+  var prev = window.buildOneDayMenu;
+  if (typeof prev !== 'function' || prev._capSnacksV1) return;
+
+  function maxGramsForItem(it) {
+    var nm = String((it && it.nm) || '');
+    if (/изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein/i.test(nm)) return 60;
+    if (/гейнер|gainer/i.test(nm)) return 120;
+    if (/батончик|baton|proteinriegel/i.test(nm)) return 65;
+    if (/масло|олія|olej|oliwa|\boil\b|butter/i.test(nm)) return 15;
+    if (/орех|горіх|orzech|walnut|almond|cashew|миндал|мигдал|кешью|фундук|фисташ|семечк|насіння|pestki|арахис|шоколад|czekolad|chocolate|паста\s+100%|мёд|мед\b|miód|honey/i.test(nm)) return 35;
+    if (/хлебц|хлібц|wafle|crispbread|pieczywo\s+chrupk|knäckebrot|печень|печив|галет|ciastk|cookie|cracker|keks/i.test(nm)) return 45;
+    if (/финик|фінік|daktyl|date|изюм|родзинк|кураг|сухофрукт/i.test(nm)) return 40;
+    if (/смородин|porzeczk|currant|яблок|яблук|jabłk|apple|apfel|груш|gruszk|pear|birne|банан|banan|клубник|полуниц|truskawk|strawberr|малин|malin|raspberr|голубик|черник|лохин|borówk|blueberr|ежевик|ожин|крыжовник|аґрус|вишн|wiśni|cherr|слив|śliwk|plum|абрикос|morel/i.test(nm)) return 180;
+    if (String((it && it.mealType) || '').indexOf('sn') === 0) return 200;
+    return 0;
+  }
+
+  function scaleItem(it, nextGr) {
+    var oldGr = Math.max(1, Number(it.gr) || 1);
+    var gr = Math.max(5, Math.round(nextGr));
+    var ratio = gr / oldGr;
+    it.gr = gr;
+    it.k = Math.max(0, Math.round((Number(it.k) || 0) * ratio));
+    it.p = Math.max(0, Math.round((Number(it.p) || 0) * ratio));
+    it.f = Math.max(0, Math.round((Number(it.f) || 0) * ratio));
+    it.c = Math.max(0, Math.round((Number(it.c) || 0) * ratio));
+    if (it.recipeId && typeof it.recipeScale === 'number') {
+      it.recipeScale = it.recipeScale * ratio;
+    }
+  }
+
+  function run(vIdx, c, B, dy) {
+    var items = prev(vIdx, c, B, dy);
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var freedK = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items.at(i);
+      var cap = maxGramsForItem(it);
+      var curGr = Number(it && it.gr) || 0;
+      if (cap > 0 && curGr > cap) {
+        var oldK = Number(it.k) || 0;
+        scaleItem(it, cap);
+        freedK += Math.max(0, oldK - (Number(it.k) || 0));
+      }
+    }
+
+    if (freedK >= 15) {
+      var mains = items.filter(function(x) {
+        var mt = String((x && x.mealType) || '');
+        return mt.indexOf('sn') !== 0 && maxGramsForItem(x) === 0 && (Number(x.k) || 0) > 0;
+      });
+      if (mains.length) {
+        var curMainK = mains.reduce(function(s, x) { return s + (Number(x.k) || 0); }, 0);
+        var mult = curMainK > 0 ? Math.min(2.2, (curMainK + freedK) / curMainK) : 1;
+        for (var j = 0; j < mains.length; j++) {
+          var mItem = mains.at(j);
+          scaleItem(mItem, (Number(mItem.gr) || 100) * mult);
+        }
+      }
+    }
+
+    return items;
+  }
+
+  run._capSnacksV1 = true;
+  window.buildOneDayMenu = run;
+})();
+
 </script>
 </body>
 </html>
