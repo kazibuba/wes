@@ -8927,6 +8927,185 @@ rnd();
 
   syncExtraOfferButton();
 })();
+(function fixEndDayButtonPatch(){
+  'use strict';
+  if (window._fixEndDayBtnV1) return;
+  window._fixEndDayBtnV1 = true;
+
+  var dict = {
+    ru: {
+      empty: 'За сегодня ещё ничего не отмечено съеденным',
+      saved: '✅ Итог дня сохранён',
+      tit: '🗂 Архив итогов дня'
+    },
+    uk: {
+      empty: 'За сьогодні ще нічого не позначено з’їденим',
+      saved: '✅ Підсумок дня збережено',
+      tit: '🗂 Архів підсумків дня'
+    },
+    pl: {
+      empty: 'Dzisiaj nie oznaczono jeszcze żadnych posiłków',
+      saved: '✅ Podsumowanie dnia zapisane',
+      tit: '🗂 Archiwum podsumowań dnia'
+    },
+    en: {
+      empty: 'Nothing is marked as eaten today yet',
+      saved: '✅ Day summary saved',
+      tit: '🗂 Daily summary archive'
+    },
+    de: {
+      empty: 'Heute wurde noch nichts als gegessen markiert',
+      saved: '✅ Tagesbilanz gespeichert',
+      tit: '🗂 Archiv der Tagesbilanzen'
+    }
+  };
+
+  function getLangPack() {
+    var lg = (window.G && G.lang && dict[G.lang]) ? G.lang : 'ru';
+    return dict[lg];
+  }
+
+  function todayStr() {
+    if (typeof window.fmtDate === 'function') return fmtDate();
+    var d = new Date();
+    return String(d.getDate()).padStart(2, '0') + '.'
+      + String(d.getMonth() + 1).padStart(2, '0') + '.'
+      + d.getFullYear();
+  }
+
+  function renderArchive() {
+    var prog = document.getElementById('tab_prog');
+    if (!prog || typeof window.C !== 'function') return;
+    var c = C();
+    var hist = (c && Array.isArray(c.dayHistory)) ? c.dayHistory : Array.of();
+    var card = document.getElementById('day_history_card');
+    if (!hist.length) {
+      if (card) card.remove();
+      return;
+    }
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'day_history_card';
+      card.className = 'card';
+      prog.appendChild(card);
+    }
+    card.classList.remove('hide');
+    card.textContent = '';
+
+    var lg = (window.G && G.lang) || 'ru';
+    var L = (window.T && (T[lg] || T.ru)) || { kc: 'ккал', l: 'л', g: 'г', bju: Array.of('Б', 'Ж', 'У') };
+    var t = getLangPack();
+
+    var hd = document.createElement('div');
+    hd.className = 'mgrp-tit';
+    hd.style.marginBottom = '6px';
+    hd.textContent = t.tit;
+    card.appendChild(hd);
+
+    hist.slice(0, 14).forEach(function(h) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.style.cssText = 'font-size:12px;margin-bottom:4px';
+
+      var left = document.createElement('span');
+      var b = document.createElement('b');
+      b.textContent = h.date;
+      left.appendChild(b);
+      left.appendChild(document.createTextNode(
+        ' · ' + h.kcal + ' ' + L.kc
+        + ' (' + L.bju.at(0) + ':' + h.p + ' ' + L.bju.at(1) + ':' + h.f + ' ' + L.bju.at(2) + ':' + h.c + ')'
+      ));
+
+      var right = document.createElement('span');
+      right.style.cssText = 'color:var(--sec);white-space:nowrap';
+      right.textContent = '💧 ' + ((Number(h.water) || 0) / 1000).toFixed(1) + ' ' + L.l + ' · 👟 ' + (Number(h.steps) || 0);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      card.appendChild(row);
+    });
+  }
+
+  function handleEndDay(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    if (typeof window.C !== 'function' || typeof window.D !== 'function') return;
+    var c = C();
+    var dy = D();
+    var t = getLangPack();
+    var items = (dy && Array.isArray(dy.items)) ? dy.items : Array.of();
+    var water = Number(dy && dy.water) || 0;
+    var steps = Number(dy && dy.steps) || 0;
+
+    var ek = 0, ep = 0, ef = 0, ec = 0, eatenCount = 0;
+    items.forEach(function(it) {
+      if (it && it.eaten) {
+        eatenCount++;
+        ek += Number(it.k) || 0;
+        ep += Number(it.p) || 0;
+        ef += Number(it.f) || 0;
+        ec += Number(it.c) || 0;
+      }
+    });
+
+    if (eatenCount === 0 && water === 0 && steps === 0) {
+      if (typeof window.toast === 'function') toast(t.empty);
+      return;
+    }
+
+    if (!Array.isArray(c.dayHistory)) c.dayHistory = Array.of();
+    c.dayHistory.unshift({
+      date: todayStr(),
+      kcal: Math.round(ek),
+      p: Math.round(ep),
+      f: Math.round(ef),
+      c: Math.round(ec),
+      water: water,
+      steps: steps
+    });
+    if (c.dayHistory.length > 60) c.dayHistory.length = 60;
+
+    dy.items = Array.of();
+    dy.water = 0;
+    dy.steps = 0;
+    dy.akcal = 0;
+    dy.wkVal = 0;
+    dy._planBaseAkcal = 0;
+    dy._extraWkPending = false;
+    dy._extraWkDelta = 0;
+
+    if (typeof window.sv === 'function') sv();
+    if (typeof window.rnd === 'function') rnd();
+    renderArchive();
+    if (typeof window.toast === 'function') toast(t.saved);
+  }
+
+  window.endDay = handleEndDay;
+
+  function bindBtn() {
+    var btn = document.getElementById('bendd');
+    if (btn && !btn._fixedEndDay) {
+      btn._fixedEndDay = true;
+      btn.onclick = handleEndDay;
+    }
+    renderArchive();
+  }
+
+  var prevRnd = window.rnd;
+  if (typeof prevRnd === 'function' && !prevRnd._fixedEndDayHook) {
+    var wrappedRnd = function() {
+      var res = prevRnd.apply(this, arguments);
+      bindBtn();
+      return res;
+    };
+    wrappedRnd._fixedEndDayHook = true;
+    window.rnd = wrappedRnd;
+  }
+
+  bindBtn();
+})();
 
 </script>
 </body>
