@@ -9300,98 +9300,26 @@ rnd();
     '}';
   document.head.appendChild(css);
 })();
-(function darkTextOnAccentButtonsPatch(){
+(function safeButtonColorsPatch(){
   'use strict';
-  if (window._darkTextOnAccentsV1) return;
-  window._darkTextOnAccentsV1 = true;
+  if (window._safeButtonColorsV1) return;
+  window._safeButtonColorsV1 = true;
 
   var css = document.createElement('style');
-  css.id = 'dark_text_on_accent_buttons_css';
+  css.id = 'safe_button_colors_css';
   css.textContent =
     '.btn,.btn.bg,.btn.bw,.btn-add-big,.btn-cust-top,.btn-done-top,.btn-cp-top,' +
     '.btn-act-sm,.btn-save-prof.dirty,.btn-save-prof.saved,.adv-btn,.chip.act,' +
     '.gchip.act,.dayb.act,.cp-day.act,.fchk.yes,.au-seg-btn.act,.ob-lbtn.act,' +
-    '#bcusttop,.dark .btn,.dark .btn.bg,.dark .btn.bw,.dark .btn-add-big,' +
+    '#bcusttop,.dark .btn.bg,.dark .btn.bw,.dark .btn-add-big,' +
     '.dark .btn-cust-top,.dark .btn-done-top,.dark .btn-cp-top,.dark .btn-act-sm,' +
     '.dark .btn-save-prof.dirty,.dark .btn-save-prof.saved,.dark .adv-btn,' +
     '.dark .chip.act,.dark .gchip.act,.dark .dayb.act,.dark .cp-day.act,' +
     '.dark .fchk.yes,.dark .au-seg-btn.act,.dark .ob-lbtn.act,.dark #bcusttop{' +
       'color:#000!important' +
-    '}';
-  document.head.appendChild(css);
-
-  var bgRe = /(rgb\(\s*(22|34|48|50|52|0|10|100)\s*,|#16a34a|#22c55e|#30d158|#34c759|#007aff|#0a84ff|#32ade6|#64d2ff)/i;
-
-  function applyInlineBlackText() {
-    var nodes = document.querySelectorAll('button,a,.btn,.chip,.au-seg-btn,.adv-btn');
-    nodes.forEach(function(el) {
-      var st = window.getComputedStyle(el);
-      if (st && bgRe.test(String(st.backgroundColor || ''))) {
-        el.style.setProperty('color', '#000', 'important');
-      }
-    });
-  }
-
-  var obs = new MutationObserver(applyInlineBlackText);
-  obs.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: Array.of('class', 'style')
-  });
-
-  applyInlineBlackText();
-})();
-(function fixDarkButtonsTextColorPatch(){
-  'use strict';
-  if (window._fixDarkBtnsTextV1) return;
-  window._fixDarkBtnsTextV1 = true;
-
-  var css = document.createElement('style');
-  css.id = 'fix_dark_buttons_text_css';
-  css.textContent =
+    '}' +
     '.dark .btn.bmut,.dark .bmut,.dark button.bmut,' +
-    '.dark .btn.br,.dark button.br{' +
-      'color:#c7c7cc!important' +
-    '}';
-  document.head.appendChild(css);
-
-  var accentBgRe = /(rgb\(\s*(22|34|48|50|52|0|10|100)\s*,|#16a34a|#22c55e|#30d158|#34c759|#007aff|#0a84ff|#32ade6|#64d2ff)/i;
-
-  function syncButtonTextColors() {
-    var isDark = document.body.classList.contains('dark');
-    var nodes = document.querySelectorAll('button,a,.btn,.chip,.au-seg-btn,.adv-btn');
-    nodes.forEach(function(el) {
-      var st = window.getComputedStyle(el);
-      var bg = String((st && st.backgroundColor) || '');
-      if (accentBgRe.test(bg)) {
-        el.style.setProperty('color', '#000', 'important');
-      } else if (isDark && (el.classList.contains('bmut') || el.classList.contains('br'))) {
-        el.style.setProperty('color', '#c7c7cc', 'important');
-      } else if (isDark && el.style.color === 'rgb(0, 0, 0)') {
-        el.style.setProperty('color', '#c7c7cc', 'important');
-      }
-    });
-  }
-
-  var obs = new MutationObserver(syncButtonTextColors);
-  obs.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: Array.of('class', 'style')
-  });
-
-  syncButtonTextColors();
-})();
-(function fixInitialWeekAndDayBtnColorsPatch(){
-  'use strict';
-  if (window._fixInitWkDayColorsV1) return;
-  window._fixInitWkDayColorsV1 = true;
-
-  var css = document.createElement('style');
-  css.id = 'fix_init_wk_day_colors_css';
-  css.textContent =
+    '.dark .btn.br,.dark button.br,' +
     '.dark .seg button:not(.act),.dark #wk_sel button:not(.act),' +
     '.dark .dayb:not(.act),.dark #wstrip .dayb:not(.act){' +
       'color:#c7c7cc!important' +
@@ -9401,43 +9329,6 @@ rnd();
       'color:#000!important' +
     '}';
   document.head.appendChild(css);
-
-  function syncWeekAndDayButtons() {
-    var isDark = document.body.classList.contains('dark');
-    if (!isDark) return;
-    var nodes = document.querySelectorAll('.seg button, #wk_sel button, .dayb, #wstrip .dayb');
-    nodes.forEach(function(btn) {
-      if (btn.classList.contains('act')) {
-        btn.style.setProperty('color', '#000', 'important');
-      } else {
-        btn.style.setProperty('color', '#c7c7cc', 'important');
-      }
-    });
-  }
-
-  var prevRnd = window.rnd;
-  if (typeof prevRnd === 'function' && !prevRnd._initWkDayHook) {
-    var wrapped = function() {
-      var res = prevRnd.apply(this, arguments);
-      syncWeekAndDayButtons();
-      return res;
-    };
-    wrapped._initWkDayHook = true;
-    window.rnd = wrapped;
-  }
-
-  var obs = new MutationObserver(syncWeekAndDayButtons);
-  obs.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: Array.of('class', 'style')
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncWeekAndDayButtons);
-  }
-  syncWeekAndDayButtons();
 })();
 
 </script>
