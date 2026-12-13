@@ -7004,9 +7004,115 @@ rnd();
     console.error('directCleanBeefBulgurPatch:', e);
   }
 })();
+(function autoModalCollapsibleRecipePatch(){
+  try {
+    var uiLbl = {
+      ru: { show: '👨‍🍳 Рецепт приготовления ▾', hide: '👨‍🍳 Скрыть рецепт ▴', ing: 'Состав:', ready: 'Без готовки — готово к употреблению.' },
+      uk: { show: '👨‍🍳 Рецепт приготування ▾', hide: '👨‍🍳 Сховати рецепт ▴', ing: 'Склад:', ready: 'Без готування — готове до вживання.' },
+      pl: { show: '👨‍🍳 Przepis przygotowania ▾', hide: '👨‍🍳 Ukryj przepis ▴', ing: 'Skład:', ready: 'Bez gotowania — gotowe do spożycia.' },
+      en: { show: '👨‍🍳 Cooking recipe ▾', hide: '👨‍🍳 Hide recipe ▴', ing: 'Ingredients:', ready: 'No cooking required — ready to eat.' },
+      de: { show: '👨‍🍳 Zubereitung ▾', hide: '👨‍🍳 Rezept ausblenden ▴', ing: 'Zutaten:', ready: 'Ohne Kochen — verzehrfertig.' }
+    };
+
+    var mealOrder = Array.of('br', 'lu', 'as', 'di', 'sn', 'sn1', 'sn2', 'sn3', 'sn4', 'sn5');
+
+    function enhanceAutoVariantCards() {
+      var host = document.getElementById('au_variants');
+      if (!host || !Array.isArray(window.auPlans)) return;
+      var lg = (window.G && G.lang && uiLbl[G.lang]) ? G.lang : 'ru';
+      var dict = uiLbl[lg];
+      var L = (window.T && T[lg]) || (window.T && T.ru) || { g: 'г' };
+      var cards = host.querySelectorAll('.var-card');
+
+      for (var v = 0; v < cards.length; v++) {
+        var plan = window.auPlans.at(v);
+        var sample = plan && plan.at(0) && plan.at(0).items;
+        if (!Array.isArray(sample)) continue;
+
+        var rows = cards.item(v).querySelectorAll('.var-row');
+        var activeMeals = mealOrder.filter(function(mid){
+          return sample.some(function(x){ return (x.mealType || 'br') === mid; });
+        });
+
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          var row = rows.item(rIdx);
+          var mid = activeMeals.at(rIdx);
+          if (!row || !mid || row.dataset.auRecBound === '1') continue;
+          row.dataset.auRecBound = '1';
+
+          var oldHint = row.lastElementChild;
+          if (oldHint && oldHint.tagName === 'DIV') {
+            oldHint.remove();
+          }
+
+          var mItems = sample.filter(function(x){ return (x.mealType || 'br') === mid; });
+          var detailsLines = Array.of();
+
+          for (var mi = 0; mi < mItems.length; mi++) {
+            var it = mItems.at(mi);
+            var rec = (it.recipeId && Array.isArray(window.RECIPES))
+              ? window.RECIPES.find(function(r){ return r && r.id === it.recipeId; })
+              : null;
+
+            if (rec) {
+              var bGr = rec.ings.reduce(function(s, x){ return s + x.gr; }, 0);
+              var sc = it.recipeScale || (bGr > 0 ? (it.gr / bGr) : 1);
+              var ingsStr = rec.ings.map(function(ig){
+                var p = typeof window.byId === 'function' ? byId(ig.id) : null;
+                return p ? (((p.n && (p.n[lg] || p.n.ru)) || ig.id) + ' — ' + Math.round(ig.gr * sc) + ' ' + L.g) : '';
+              }).filter(Boolean).join(' • ');
+              var prepTxt = (rec.prep && (rec.prep[lg] || rec.prep.ru || rec.prep.en)) || '';
+              detailsLines.push(
+                '<b>' + (it.nm || '') + '</b>' +
+                (ingsStr ? ('<div style="opacity:.85;margin-top:2px">' + dict.ing + ' ' + ingsStr + '</div>') : '') +
+                (prepTxt ? ('<div style="white-space:pre-line;margin-top:4px">' + prepTxt + '</div>') : '')
+              );
+            } else {
+              detailsLines.push('<b>' + (it.nm || '') + '</b>: ' + dict.ready);
+            }
+          }
+
+          var toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.innerText = dict.show;
+          toggleBtn.style.cssText = 'display:inline-block;margin-top:4px;padding:3px 8px;border-radius:7px;border:1px solid rgba(10,132,255,.35);background:rgba(10,132,255,.12);color:var(--blue);font-size:10.5px;font-weight:700;cursor:pointer';
+
+          var bodyBox = document.createElement('div');
+          bodyBox.className = 'hide';
+          bodyBox.style.cssText = 'margin-top:5px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.05);font-size:11px;line-height:1.4;color:var(--text);display:flex;flex-direction:column;gap:6px';
+          bodyBox.innerHTML = detailsLines.join('');
+
+          toggleBtn.onclick = (function(btnEl, boxEl){
+            return function(ev){
+              ev.stopPropagation();
+              var isHidden = boxEl.classList.toggle('hide');
+              btnEl.innerText = isHidden ? dict.show : dict.hide;
+            };
+          })(toggleBtn, bodyBox);
+
+          row.appendChild(toggleBtn);
+          row.appendChild(bodyBox);
+        }
+      }
+    }
+
+    setTimeout(enhanceAutoVariantCards, 120);
+    var _prevRndAuto = window.rndAutoVars;
+    if (typeof _prevRndAuto === 'function') {
+      window.rndAutoVars = function() {
+        var res = _prevRndAuto.apply(this, arguments);
+        setTimeout(enhanceAutoVariantCards, 20);
+        return res;
+      };
+    }
+  } catch (e) {
+    console.error('autoModalCollapsibleRecipePatch:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
 
 
 
