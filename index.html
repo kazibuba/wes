@@ -8848,6 +8848,85 @@ rnd();
 
   renderOfferBanner();
 })();
+(function extraWorkoutExactMacrosPatch(){
+  'use strict';
+  if (window._extraWkExactMacrosV1) return;
+  window._extraWkExactMacrosV1 = true;
+
+  function calcDayTargets(c, dy) {
+    var B = typeof window.getBase === 'function' ? getBase(c) : { baseC: 2000, nP: 130, nF: 65, nC: 220 };
+    var ak = Number(dy && dy.akcal) || 0;
+    var tgK = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (tgK - tgP * 4 - tgF * 9) / 4)
+    );
+    return { k: tgK, p: tgP, f: tgF, c: tgC };
+  }
+
+  function sumItems(items) {
+    return (items || Array.of()).reduce(function(acc, it) {
+      acc.k += Number(it.k) || 0;
+      acc.p += Number(it.p) || 0;
+      acc.f += Number(it.f) || 0;
+      acc.c += Number(it.c) || 0;
+      return acc;
+    }, { k: 0, p: 0, f: 0, c: 0 });
+  }
+
+  function syncExtraOfferButton() {
+    var box = document.getElementById('extra_wk_offer_box');
+    if (!box || typeof window.D !== 'function' || typeof window.C !== 'function') return;
+    var btn = box.querySelector('button');
+    if (!btn || btn._exactMacroBound) return;
+
+    btn._exactMacroBound = true;
+    var origClick = btn.onclick;
+    btn.onclick = function(ev) {
+      var dy = D();
+      var c = C();
+      var beforeLen = (dy && Array.isArray(dy.items)) ? dy.items.length : 0;
+      if (typeof origClick === 'function') {
+        origClick.call(this, ev);
+      }
+      if (!dy || !Array.isArray(dy.items) || dy.items.length <= beforeLen) return;
+
+      var added = dy.items.at(dy.items.length - 1);
+      var prevItems = dy.items.slice(0, dy.items.length - 1);
+      var tg = calcDayTargets(c, dy);
+      var cur = sumItems(prevItems);
+
+      var needK = Math.max(0, Math.round(tg.k - cur.k));
+      var needP = Math.max(0, Math.round(tg.p - cur.p));
+      var needF = Math.max(0, Math.round(tg.f - cur.f));
+      var needC = Math.max(0, Math.round(tg.c - cur.c));
+
+      added.k = needK;
+      added.p = needP;
+      added.f = needF;
+      added.c = needC;
+
+      if (typeof window.sv === 'function') sv();
+      if (typeof window.rnd === 'function') rnd();
+    };
+  }
+
+  var prevRnd = window.rnd;
+  if (typeof prevRnd === 'function' && !prevRnd._extraWkExactHook) {
+    var wrappedRnd = function() {
+      var res = prevRnd.apply(this, arguments);
+      syncExtraOfferButton();
+      return res;
+    };
+    wrappedRnd._extraWkExactHook = true;
+    window.rnd = wrappedRnd;
+  }
+
+  syncExtraOfferButton();
+})();
 
 </script>
 </body>
