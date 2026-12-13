@@ -6727,9 +6727,156 @@ rnd();
     console.error('sanitizeAllRecipesAndVerifyMacrosPatch:', e);
   }
 })();
+(function enforceCleanSequentialRecipesEverywhere(){
+  try {
+    var staleChunkRe = /\s*\d*\.?\s*(Влейте в сковороду 80–120 мл[^.\n]*\.?|Доведите воду до лёгкого кипения[^.\n]*\.?|Тушите до мягкости,\s*перемешивая каждые[^.\n]*\.?|Влийте в сковороду 80–120 мл[^.\n]*\.?|Доведіть воду до легкого кипіння[^.\n]*\.?|Тушкуйте до м’якості,\s*перемішуючи кожні[^.\n]*\.?|Wlej na patelnię 80–120 ml[^.\n]*\.?|Doprowadź wodę do lekkiego wrzenia[^.\n]*\.?|Duś do miękkości,\s*mieszając co[^.\n]*\.?|Pour 80–120 ml of warm water[^.\n]*\.?|Bring to a gentle simmer[^.\n]*\.?|Stew until tender,\s*stirring every[^.\n]*\.?|80–120 ml warmes Wasser in die Pfanne[^.\n]*\.?|Kurz aufkochen lassen[^.\n]*\.?|Weich schmoren und alle 5–7 Minuten[^.\n]*\.?|Подготовка продуктов для[^.\n]*\.?|Підготовка продуктів для[^.\n]*\.?|Przygotowanie składników do[^.\n]*\.?|Ingredients to prep for[^.\n]*\.?|Zutaten für[^.\n]*\.?)/gi;
+
+    var stewPrepStep = {
+      ru: 'Влейте в сковороду 80–120 мл тёплой воды (слой 1–1,5 см на дне), доведите до лёгкого кипения, убавьте огонь до слабого и накройте крышкой.',
+      uk: 'Влийте в сковороду 80–120 мл теплої води (шар 1–1,5 см на дні), доведіть до легкого кипіння, зменште вогонь до слабкого та накрийте кришкою.',
+      pl: 'Wlej na patelnię 80–120 ml ciepłej wody (warstwa 1–1,5 cm na dnie), doprowadź do lekkiego wrzenia, zmniejsz ogień na mały i przykryj pokrywką.',
+      en: 'Pour 80–120 ml of warm water into the pan (1–1.5 cm deep), bring to a gentle simmer, lower the heat to low, and cover with a lid.',
+      de: '80–120 ml warmes Wasser in die Pfanne gießen (1–1,5 cm hoch), kurz aufkochen lassen, auf schwache Hitze stellen und mit einem Deckel abdecken.'
+    };
+
+    function stepRank(txt) {
+      if (/^(подготов|промой|нареж|очист|обсуш|разогрей|включ|підгот|промий|наріж|очист|розігр|umyj|pokrój|opłucz|rozgrzej|rinse|wash|chop|cut|preheat|abspül|schneid|vorheiz)/i.test(txt)) return 1;
+      if (/^(влей|влий|залей|залий|wlej|zalej|pour|add water|80–120|100–140)/i.test(txt)) return 2;
+      if (/^(подавай|вылож\S*\s+на\s+тарел|украс|посып|дайте\s+постоя|дайте\s+настоя|зніміть|снимите|podawaj|odstaw|serve|rest|servier|ruhen)/i.test(txt)) return 4;
+      return 3;
+    }
+
+    function rebuildSequence(raw, code) {
+      var lang = stewPrepStep[code] ? code : 'ru';
+      var stripped = String(raw || '')
+        .replace(/\r/g, '')
+        .replace(staleChunkRe, ' ')
+        .replace(/\n+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!stripped) return '';
+
+      var rawSteps = stripped
+        .split(/\s*(?=\d+\.\s)/)
+        .map(function(x){ return x.replace(/^\d+\.\s*/, '').trim(); })
+        .filter(Boolean);
+
+      var unique = Array.of();
+      var seen = {};
+      var alreadyHasLiquid = /\d+\s*(мл|ml|л\b|l\b)|с\s+водой|з\s+водою|z\s+wodą|with\s+water|mit\s+wasser/i.test(stripped);
+      var hasStewAction = /туш|тушк|dusz|stew|brais|schmor/i.test(stripped)
+        && !/запек|духов|bake|oven|piecz|backen/i.test(stripped);
+
+      if (hasStewAction && !alreadyHasLiquid) {
+        var wText = stewPrepStep[lang];
+        seen[wText.toLowerCase()] = true;
+        unique.push({ text: wText, rank: 2, idx: -1 });
+      }
+
+      for (var i = 0; i < rawSteps.length; i++) {
+        var st = rawSteps.at(i).replace(/\.+$/, '').trim() + '.';
+        var key = st.toLowerCase().replace(/[.,;:!?«»„“"']/g, '').trim();
+        if (!key || seen[key]) continue;
+        seen[key] = true;
+        unique.push({ text: st, rank: stepRank(st), idx: i });
+      }
+
+      unique.sort(function(a, b){
+        return a.rank !== b.rank ? (a.rank - b.rank) : (a.idx - b.idx);
+      });
+
+      return unique.map(function(item, n){
+        return (n + 1) + '. ' + item.text;
+      }).join('\n');
+    }
+
+    function cleanAllStores() {
+      var langs = Array.of('ru', 'uk', 'pl', 'en', 'de');
+      var curLang = (window.G && G.lang && stewPrepStep[G.lang]) ? G.lang : 'ru';
+
+      if (Array.isArray(window.RECIPES)) {
+        for (var i = 0; i < window.RECIPES.length; i++) {
+          var r = window.RECIPES.at(i);
+          if (!r || !r.prep || typeof r.prep !== 'object') continue;
+          for (var li = 0; li < langs.length; li++) {
+            var code = langs.at(li);
+            if (r.prep[code]) r.prep[code] = rebuildSequence(r.prep[code], code);
+          }
+        }
+      }
+
+      if (window.C && typeof window.C === 'function') {
+        var cfg = C();
+        var days = cfg && (cfg.days || cfg.log || cfg.history);
+        if (days && typeof days === 'object') {
+          var dKeys = Object.keys(days);
+          for (var dk = 0; dk < dKeys.length; dk++) {
+            var dayObj = days[dKeys.at(dk)];
+            var list = dayObj && (dayObj.items || dayObj.meals || dayObj.food);
+            if (!Array.isArray(list)) continue;
+            for (var fi = 0; fi < list.length; fi++) {
+              var entry = list.at(fi);
+              if (entry && typeof entry.prep === 'string') {
+                entry.prep = rebuildSequence(entry.prep, curLang);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function cleanVisibleRecipeBlocks() {
+      var curLang = (window.G && G.lang && stewPrepStep[G.lang]) ? G.lang : 'ru';
+      var els = document.querySelectorAll('div, p, span');
+      for (var i = 0; i < els.length; i++) {
+        var el = els.item(i);
+        if (!el || el.children.length > 0) continue;
+        if (el.closest && el.closest('select, option, button, label, input, textarea, #au_meal_cfg')) continue;
+        var txt = String(el.textContent || '');
+        if (!/(Рецепт|Recipe|Przepis|Rezept)/i.test(txt)) continue;
+        if (!/1\.\s/.test(txt)) continue;
+        var m = txt.match(/^([^0-9]{0,28}?\d*[:：]\s*)/);
+        var head = m ? m.at(1).trim() : '';
+        var body = head ? txt.slice(txt.indexOf(head) + head.length).trim() : txt;
+        var fixed = rebuildSequence(body, curLang);
+        if (fixed) {
+          el.style.whiteSpace = 'pre-line';
+          el.style.lineHeight = '1.45';
+          el.textContent = head ? (head + '\n' + fixed) : fixed;
+        }
+      }
+    }
+
+    cleanAllStores();
+    setTimeout(cleanVisibleRecipeBlocks, 120);
+
+    var _oldRnd = window.rnd;
+    if (typeof _oldRnd === 'function') {
+      window.rnd = function() {
+        cleanAllStores();
+        var out = _oldRnd.apply(this, arguments);
+        setTimeout(cleanVisibleRecipeBlocks, 25);
+        return out;
+      };
+    }
+
+    var _oldAuto = window.rndAutoVars;
+    if (typeof _oldAuto === 'function') {
+      window.rndAutoVars = function() {
+        cleanAllStores();
+        var out = _oldAuto.apply(this, arguments);
+        setTimeout(cleanVisibleRecipeBlocks, 25);
+        return out;
+      };
+    }
+  } catch (e) {
+    console.error('enforceCleanSequentialRecipesEverywhere:', e);
+  }
+})();
 </script>
 </body>
 </html>
+
 
 
       
