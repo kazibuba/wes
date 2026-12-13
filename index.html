@@ -7228,9 +7228,153 @@ rnd();
     return result;
   };
 })();
+(function strictFavAndVegCapFinal(){
+  var _prev = window.buildOneDayMenu;
+  if (typeof _prev !== 'function') return;
+
+  function normName(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .split('(')[0]
+      .split('[')[0]
+      .trim();
+  }
+
+  function isProtItem(it) {
+    if (!it) return false;
+    if (it._protAuto) return true;
+    return /изолят|ізолят|izolat|isolate|протеин|протеїн|białk|protein|whey|казеин|казеїн|kazein|casein|гейнер|gainer|протеинов\S*\s+батончик|baton\s+białkow|proteinriegel/i.test(String(it.nm || ''));
+  }
+
+  function isLowCalVeg(it) {
+    if (!it) return false;
+    var nm = normName(it.nm);
+    var kcal100 = (Number(it.gr) > 0) ? ((Number(it.k) || 0) / Number(it.gr) * 100) : 0;
+    return /помидор|томат|огурец|огірок|ogórek|cucumber|tomato|капуст|салат|шпинат|редис|сельдерей|перец|кабачок|брокколи/i.test(nm)
+      || (kcal100 > 0 && kcal100 <= 38 && !/кефир|йогурт|молоко/i.test(nm));
+  }
+
+  function matchesFav(it, favIds) {
+    if (!it) return false;
+    if (isProtItem(it)) return true;
+    var itemBase = normName(it.nm);
+    if (!itemBase) return false;
+    for (var i = 0; i < favIds.length; i++) {
+      var p = typeof window.byId === 'function' ? byId(favIds[i]) : null;
+      if (!p || !p.n) continue;
+      var names = [p.n.ru, p.n.uk, p.n.pl, p.n.en, p.n.de];
+      for (var j = 0; j < names.length; j++) {
+        var favBase = normName(names[j]);
+        if (favBase && (itemBase === favBase || itemBase.indexOf(favBase) === 0 || favBase.indexOf(itemBase) === 0)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function setItemGrams(it, newGr) {
+    var oldGr = Math.max(1, Number(it.gr) || 1);
+    var r = newGr / oldGr;
+    it.gr = Math.round(newGr);
+    it.k = Math.max(0, Math.round((Number(it.k) || 0) * r));
+    it.p = Math.max(0, Math.round((Number(it.p) || 0) * r));
+    it.f = Math.max(0, Math.round((Number(it.f) || 0) * r));
+    it.c = Math.max(0, Math.round((Number(it.c) || 0) * r));
+    if (it.recipeId && typeof it.recipeScale === 'number') {
+      it.recipeScale = it.recipeScale * r;
+    }
+  }
+
+  window.buildOneDayMenu = function(vIdx, c, B, dy) {
+    var favIds = (c && Array.isArray(c.favFoods)) ? c.favFoods.slice() : [];
+    var strictFav = Boolean(c && c.onlyFavFoods && favIds.length > 0);
+
+    var savedSlot = window._cardSlotCounter;
+    if (strictFav) window._cardSlotCounter = 0;
+    var items = _prev(vIdx, c, B, dy);
+    if (strictFav) window._cardSlotCounter = savedSlot;
+
+    if (!Array.isArray(items) || !items.length) return items;
+
+    var protAddons = items.filter(function(it){ return it && isProtItem(it); });
+    var food = items.filter(function(it){
+      if (!it || isProtItem(it)) return false;
+      return strictFav ? matchesFav(it, favIds) : true;
+    });
+
+    if (!food.length && strictFav) {
+      var lg = (window.G && G.lang) || 'ru';
+      var slots = ['br', 'lu', 'di', 'sn'];
+      food = favIds.map(function(id){ return byId(id); }).filter(Boolean).slice(0, 6).map(function(p, idx){
+        var gr = p.cat === 'gr' ? 75 : (p.cat === 'vg' ? 140 : 140);
+        var m = gr / 100;
+        return {
+          nm: (p.n && (p.n[lg] || p.n.ru || p.n.en)) || p.id,
+          gr: gr,
+          k: Math.round(p.k * m),
+          p: Math.round(p.p * m),
+          f: Math.round(p.f * m),
+          c: Math.round(p.c * m),
+          eaten: false,
+          mealType: slots[idx % slots.length]
+        };
+      });
+    }
+
+    var MAX_VEG_GR = 180;
+    food.forEach(function(it){
+      if (isLowCalVeg(it) && (Number(it.gr) || 0) > MAX_VEG_GR) {
+        setItemGrams(it, MAX_VEG_GR);
+      }
+    });
+
+    var ak = Number(dy && dy.akcal) || 0;
+    var totC = Math.round(B.baseC + ak);
+    var tgP = Math.round(B.nP + Math.round((ak * 0.18) / 4));
+    var tgF = Math.round(B.nF + Math.round((ak * 0.22) / 9));
+    var tgC = Math.round(
+      (c.diet === 'lc' || c.diet === 'keto')
+        ? B.nC
+        : Math.max(0, (totC - tgP * 4 - tgF * 9) / 4)
+    );
+
+    var denseFood = food.filter(function(it){ return !isLowCalVeg(it); });
+    var fixedK = protAddons.reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0)
+      + food.filter(isLowCalVeg).reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0);
+    var denseK = denseFood.reduce(function(s, x){ return s + (Number(x.k) || 0); }, 0);
+
+    if (denseFood.length && denseK > 0) {
+      var scale = Math.max(0.25, (totC - fixedK) / denseK);
+      denseFood.forEach(function(it){
+        setItemGrams(it, Math.max(25, (Number(it.gr) || 100) * scale));
+      });
+    }
+
+    var result = food.concat(protAddons);
+    var sumP = 0, sumF = 0, sumC = 0, sumK = 0;
+    result.forEach(function(it){
+      sumP += Number(it.p) || 0;
+      sumF += Number(it.f) || 0;
+      sumC += Number(it.c) || 0;
+      sumK += Number(it.k) || 0;
+    });
+    var anchor = (denseFood.length ? denseFood : food).slice().sort(function(a, b){ return b.k - a.k; })[0];
+    if (anchor) {
+      anchor.p = Math.max(0, anchor.p + (tgP - sumP));
+      anchor.f = Math.max(0, anchor.f + (tgF - sumF));
+      anchor.c = Math.max(0, anchor.c + (tgC - sumC));
+      anchor.k = Math.max(0, anchor.k + (totC - sumK));
+    }
+
+    return result;
+  };
+})();
 </script>
 </body>
 </html>
+
 
 
 
